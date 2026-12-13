@@ -1,0 +1,13 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="crest" viewBox="0 0 82 68">
+<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M7 42C3 23 18 6 36 5M45 6q13 3 19 14M12 53Q29 71 51 60Q59 57 63 51"/>
+<path d="M2 39Q19 18 40 25Q55 30 64 26Q67 19 78 16L73 27Q79 30 80 36Q71 35 65 31Q58 37 42 39Q36 54 17 56L29 41Q17 43 2 39Z" fill="currentColor" stroke-width="1.4"/>
+<path d="M32 27L45 17L44 29M8 46Q15 49 19 47M53 46Q62 42 68 36"/></g>
+<path d="M13 36Q26 27 45 32T68 28" fill="none" stroke="#064269" stroke-width="1.8" stroke-linecap="round" stroke-dasharray=".4 4.2"/>
+<circle cx="14" cy="37" r="1.25" fill="#064269"/><circle cx="54" cy="5" r="1.8" fill="currentColor"/><circle cx="63" cy="10" r="1.1" fill="currentColor"/>
+</symbol>
+<symbol id="arrow" viewBox="0 0 28 28"><path d="M2 14H25M16 5L25 14L16 23" stroke="currentColor" stroke-width="1.4" fill="none"/></symbol>
+<symbol id="wave" viewBox="0 0 54 18"><path d="M1 7q6-5 13 0t13 0 13 0 13 0M1 13q6-5 13 0t13 0 13 0 13 0" fill="none" stroke="currentColor" stroke-width="1.15"/></symbol>
+<symbol id="touch" viewBox="0 0 28 28"><circle cx="14" cy="14" r="3" fill="currentColor"/><g fill="none" stroke="currentColor"><circle cx="14" cy="14" r="8"/><circle cx="14" cy="14" r="13" opacity=".46"/></g></symbol>
+</defs></svg>

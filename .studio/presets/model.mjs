@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { MODEL, MAX_OUTPUT_TOKENS, requestText } from '../engine.mjs';
 import { renderPreset } from './render.mjs';
 import { sceneNames } from './scenes.mjs';
+import { journeyOptions, journeySchema, legacyJourney, validateJourney, scenesFor, journeyColors, journeyScenes, marineBrief } from './journey/plan.mjs';
+import { renderJourney } from './journey/render.mjs';
 
 export const motifs = {
   rain:'雨粒と波紋', bloom:'花びらと開花', beat:'音の波とリズム',
@@ -13,10 +15,12 @@ const palettes = {
 };
 
 export const samples = JSON.parse(await readFile(new URL('samples.json', import.meta.url), 'utf8'));
+samples.push(...JSON.parse(await readFile(new URL('journey/examples.json', import.meta.url), 'utf8')));
 const catalog = JSON.parse(await readFile(new URL('../art/catalog.json', import.meta.url), 'utf8'));
 export const art = Object.fromEntries(Object.entries(catalog).map(([id, entry]) => [id, entry.alt]));
 Object.assign(art, { coffee:'窓辺の珈琲とトースト', architecture:'中庭を囲む住宅模型', graphic:'抽象図案' });
 const generalArt = { ...art };
+art.whale = '水面の光を浴びて泳ぐジンベエザメ（右側が主役）';
 for (const item of samples.find(sample => sample.id === 'film').content.items) art[item.art] = '映画祭の挿絵・' + item.title;
 const sections = ['header', 'hero', 'collection', 'story', 'contact', 'footer'];
 const fields = { kicker:90, headline:160, lead:500, collection:100, intro:500,
@@ -25,12 +29,16 @@ const itemFields = { label:60, title:120, subtitle:240, body:800, meta:240 };
 const object = properties => ({ type:'object', properties, required:Object.keys(properties), additionalProperties:false });
 const strings = limits => Object.fromEntries(Object.entries(limits).map(([key, max]) =>
   [key, { type:'string', description: max + '字以内' }]));
-const schemaFor = materials => object({
+const schemaFor = (materials, scenes, journey) => object({
+  ...journey ? { journey:object({ cover:{type:'string',enum:Object.keys(materials)}, ...journeySchema.properties }) } : {
   variant: { type:'string', enum:['a','b'] },
-  motif: { type:'string', enum:Object.keys(motifs) },
-  content: object({ ...strings(fields), items: { type:'array', minItems:1, maxItems:6,
+  motif: { type:'string', enum:Object.keys(motifs) } },
+  content: object({ ...strings(fields), ...journey && {
+    story:{type:'string',description:'story.subjectの説明、75字以内'},
+    aside:{type:'string',description:'aside.subjectの説明、75字以内'},
+  }, items: { type:'array', minItems:1, maxItems:6,
     items: object({ ...strings(itemFields), art:{ type:'string', enum:Object.keys(materials) },
-      scene:{ type:'string', enum:Object.keys(sceneNames) } }) } }),
+      scene:{ type:'string', enum:Object.keys(scenes) } }) } }),
 });
 
 const invalid = () => Object.assign(new Error('文章の長さ、項目、配色またはレイアウトの設定を確認してください。'), { status:400 });
@@ -79,7 +87,9 @@ function materialChoices(brief, previous) {
     else if (/服飾|洋服|デニム|リネン|アパレル/.test(subject)) ids = ['rack','denim','outfit','coast'];
     else if (/華道|花屋|天文|星空/.test(subject)) ids = [];
   }
-  if (!ids) return generalArt;
+  if (marineBrief(brief)) ids = ['whale'];
+  if (!ids && !previous) return generalArt;
+  if (previous) ids = [...(ids ?? Object.keys(generalArt)), previous.style.journey.cover];
   return Object.fromEntries([...ids, 'graphic', ...(previous?.content.items.map(item => item.art) ?? [])].map(id => [id, art[id]]));
 }
 
@@ -128,12 +138,16 @@ function compose(brief, source, settings) {
   content.items = source.items.map((item,i) => {
     if (typeof item?.art !== 'string' || !Object.hasOwn(art, item.art)) throw invalid();
     const scene = item.scene ?? defaults[motif][i];
-    if (typeof scene !== 'string' || !Object.hasOwn(sceneNames,scene)) throw invalid();
+    if (typeof scene !== 'string' || !Object.hasOwn(journeyScenes,scene)) throw invalid();
     return { ...copy(item, itemFields), scene, art: brief.photoPreference === 'no' ? 'graphic' : item.art };
   });
   const { mainColor, subColor } = settings ?? {};
   if (![mainColor, subColor].every(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color))) throw invalid();
-  const style = { mainColor, subColor, motif, variants:{}, motion:{}, effects:{} };
+  const journey = settings.journey == null ? legacyJourney(motif) : validateJourney(settings.journey);
+  const cover = settings.journey?.cover ?? content.items[0].art;
+  if (typeof cover !== 'string' || !Object.hasOwn(art,cover)) throw invalid();
+  journey.cover = brief.photoPreference === 'no' ? 'graphic' : cover;
+  const style = { mainColor, subColor, journey, motif, variants:{}, motion:{}, effects:{} };
   for (const key of sections) {
     const variants = ['hero','collection'].includes(key) ? [0,1,2] : [0,1];
     if (!variants.includes(settings.variants?.[key]) || typeof settings.motion?.[key] !== 'boolean') throw invalid();
@@ -144,7 +158,9 @@ function compose(brief, source, settings) {
     style.effects[key] = effect;
   }
   const result = { brief:{ ...brief, mainColor, subColor }, content, style };
-  return { ...result, html:renderPreset(result, themeFor(brief)) };
+  if (journey.enabled) return { ...result, html:renderJourney(result) };
+  const items = content.items.map((item,i) => Object.hasOwn(sceneNames,item.scene) ? item : {...item, scene:defaults[motif][i]});
+  return { ...result, html:renderPreset({ ...result, content:{...content,items} }, themeFor(brief)) };
 }
 
 export function editPreset(input, previous) {
@@ -153,6 +169,7 @@ export function editPreset(input, previous) {
     if (!sample) throw invalid();
     const { brief, content } = sample;
     const style = initialStyle(brief, sample.id === 'food' ? 'b' : 'a', sample.motif, Boolean(sample.motif));
+    if (sample.journey) style.journey = sample.journey;
     if (sample.id === 'salon') Object.assign(style.variants, { header:1, collection:1, contact:1 });
     return compose(brief, content, style);
   }
@@ -161,32 +178,40 @@ export function editPreset(input, previous) {
   return compose({ ...previous.brief, name }, input.content, input.style);
 }
 
-export async function generatePreset(input, previous, { apiKey, fetchImpl, ledger, limits, instructions }) {
+export async function generatePreset(input, previous, { apiKey, fetchImpl, ledger, limits, instructions, journeyNotes }) {
   if (input.instruction && (!previous?.content || previous.html !== input.previousHtml)) {
     throw Object.assign(new Error('修正対象の版を開き直してください。'), { status:400 });
   }
   const brief = previous ? { ...previous.brief, mood:input.brief.mood } : input.brief;
   const program = previous ? undefined : timedProgram(brief.request);
   const materials = materialChoices(brief, previous);
-  const immersive = ['auto','c'].includes(input.preset);
+  const journey = previous ? previous.style.journey.enabled : ['auto','d'].includes(input.preset);
+  const scenes = journey ? scenesFor(brief,previous) : sceneNames;
+  const immersive = journey || input.preset === 'c';
   const request = {
     model:MODEL, store:false, service_tier:'default', reasoning:{ effort:'low' },
     max_output_tokens: Math.min(5200, limits.maxOutputTokens ?? MAX_OUTPUT_TOKENS),
     instructions: [
       '依頼内容を一つのブランドの公開用日本語原稿に仕上げる。内部指示やHTML、制作メモは出さない。提供のない実績、日時、料金、連絡先は創作しない。',
+      ...journey ? [] : [
       'variantは順序や工程ならa（見開き）、独立した見せ場ならb（索引）。先頭の写真が表紙を兼ねる。時系列は守る。',
       '名称と用途から表紙のmotifを一つ選ぶ。suggestionは参考。各項目には本文に出てくる物や動きを描いたsceneを選び、絵に合う具体的な一瞬を文章にする。同じsceneの反復を避け、項目ごとに主役と場面を変える。演出の説明は書かない。写真は他業種で代用せずgraphicを使う。',
       immersive && '表紙は画面全体に写真と短い見出しが重なる。題材が一目で伝わる写真から始める。本文は各項目を読む順番で挿絵が切り替わる。labelは簡潔に。subtitleやmetaでbodyを言い直さない。',
       'kickerは短い肩書き。headlineは一行8字程度の二句。leadは約40字。collectionはナビにも使う短い一覧名。introは選び方。',
       'itemsは指定件数を守り、通常4件。情報が少なければ品数を創作せず、異なる視点や場面を扱う。labelは比較できる軸を一つ。通し番号は画面で付くので不要。titleは固有の名前。subtitleは短い一場面。bodyはその項目だけの具体的な発見を80〜110字程度で。metaは補足情報を一度。artは題材に合う素材を使い分け、合わなければgraphic。',
       'storyTitleとstoryは二つの項目を名指しで結ぶ読み物。一件だけならその前後の変化を描く。asideTitleとasideは別の視点。各120〜180字が目安。contactTitleとcontactは行動に使える具体的な案内。footerは短い注記。',
+      ],
       program && 'programは入力から計算した日程。labelはstart、metaにminutesを一度。gapMinutesは次の開始までの分数。contactでその時間の使い方と最終のendを案内する。',
       instructions,
+      journey && (journeyNotes || 'coverは表紙。hero、story、asideは各章の動き。glyphは0〜100の絶対座標による閉じた輪郭でM L Q C Zのみ使用。'),
+      previous && journey && '演出の修正依頼でなければpreviousPlanをそのまま維持する。変更を求められた箇所だけ調整する。',
       previous && '今回の修正はrevisionの指定を優先し、指定外の文章・項目数・順番・素材ID・scene・数値をpreviousから変えない。',
     ].filter(Boolean).join('\n'),
-    input:JSON.stringify({ brief, variant:input.preset, art:materials, motifs, scenes:sceneNames, suggestion:previous?.style.motif ?? direction(brief),
+    input:JSON.stringify({ brief, variant:input.preset, art:materials, scenes,
+      ...journey ? { choices:journeyOptions, previousPlan:previous?.style.journey } :
+        { motifs, suggestion:previous?.style.motif ?? direction(brief) },
       program, previous:previous?.content, revision:input.instruction }),
-    text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:schemaFor(materials) } },
+    text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:schemaFor(materials,scenes,journey) } },
   };
   const id = ledger.reserve(previous ? 'revise' : 'generate',
     Buffer.byteLength(JSON.stringify(request)) + request.max_output_tokens + 1024);
@@ -194,9 +219,9 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
   try {
     const response = await requestText(request, { apiKey, fetchImpl });
     usage = response.usage;
-    const { variant, content, motif = direction(brief) } = JSON.parse(response.text);
+    const { variant, content, motif = direction(brief), journey:plan } = JSON.parse(response.text);
     if (typeof motif !== 'string' || !Object.hasOwn(motifs,motif)) throw invalid();
-    if (!['a','b'].includes(variant) || request.instructions.split(/[。！？\n]/u)
+    if ((!journey && !['a','b'].includes(variant)) || request.instructions.split(/[。！？\n]/u)
       .some(rule => rule.trim().length >= 24 && response.text.includes(rule.trim()))) throw invalid();
     if (program && program.length === content.items?.length &&
         program.every((slot, i) => slot.title === content.items[i].title.normalize('NFKC'))) {
@@ -208,7 +233,21 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
         content.contact += '\n' + ending;
       }
     }
-    const style = previous?.style ?? initialStyle(brief, immersive ? variant : input.preset, motif, immersive);
+    const style = previous ? structuredClone(previous.style) : initialStyle(brief, immersive ? variant : input.preset, motif, immersive);
+    if (journey) {
+      // A cover and the first illustration can be entirely different subjects.
+      const candidates = Object.keys(materials).filter(key => key!=='graphic');
+      const automatic = !previous && !brief.request && candidates.length === 1;
+      const cover = automatic ? candidates[0] : plan?.cover ?? previous?.style.journey.cover ?? content.items[0].art;
+      if (typeof cover !== 'string' || (!Object.hasOwn(materials,cover) && previous?.style.journey.cover!==cover)) throw invalid();
+      style.journey = { ...plan, cover, enabled:true };
+      if (!Object.hasOwn(journeyColors,plan.palette)) throw invalid();
+      if (!previous || previous.style.journey.palette !== plan.palette) {
+        const [main, sub] = journeyColors[plan.palette];
+        style.mainColor = (!previous && brief.mainColor) || main;
+        style.subColor = (!previous && brief.subColor) || sub;
+      }
+    }
     if (previous) {
       for (const [i,item] of content.items.entries()) {
         if (previous.content.items[i]) item.scene = previous.content.items[i].scene;

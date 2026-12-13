@@ -21,11 +21,11 @@ function foreground(hex) {
 }
 
 // Each local image is embedded once even when reused in the index and modal.
-function artwork(items, limit) {
+export function artwork(items, limit) {
   let remaining = Math.min(178 * 1024 * 4/3, limit);
   return [...new Set(items.map(item => item.art))].map(id => {
     if (id === 'graphic') return '';
-    const bytes = read((id.startsWith('film-') ? '' : '../art/') + id + '.webp');
+    const bytes = read((id.startsWith('film-') || id === 'whale' ? '' : '../art/') + id + '.webp');
     const rule = `--art-${id}:url(data:image/webp;base64,${bytes.toString('base64')});`;
     if (rule.length > remaining) return '';
     remaining -= rule.length;

@@ -26,6 +26,9 @@ let pending = false;
 let hasPresets = false;
 let presetArt = {};
 let scenes = {};
+let journeyScenes = {};
+let journeyOptions = {};
+let journeyColors = {};
 const colorChoices = [
   ["", "おまかせ"], ["#FAF8F2", "白"], ["#22262A", "黒"], ["#275FA8", "青"],
   ["#305B47", "緑"], ["#AF483D", "赤"], ["#E09C52", "オレンジ"], ["#DEBF55", "黄"],
@@ -86,8 +89,10 @@ genre.addEventListener("change", () => {
 
 function showDesign() {
   const id = selectedDesign();
+  const journey = !design.value || design.value === "preset-d";
   byId("live-mode").textContent = hasPresets && !id && design.value !== "legacy"
-    ? "新規生成・AI修正は各1回、APIを使用します。生成後の手動編集は無料です。"
+    ? (journey ? "ジャンルと名前から表紙や紹介に合う動きを設計します。" : "") +
+      "新規生成・AI修正は各1回、APIを使用します。生成後の手動編集は無料です。"
     : "従来の自由設計は新規生成に最大5回、AI修正に1回、APIを使用します。";
   byId("design-preview").hidden = !id;
   if (!id) return;
@@ -95,13 +100,14 @@ function showDesign() {
   byId("design-shot").src = "/studio/designs/" + id + ".jpg";
 }
 function selectedDesign() {
-  return ["preset-a", "preset-b", "preset-c", "legacy"].includes(design.value) ? "" : design.value;
+  return ["preset-a", "preset-b", "preset-c", "preset-d", "legacy"].includes(design.value) ? "" : design.value;
 }
 design.addEventListener("change", showDesign);
 
 function showBrief(brief) {
   for (const field of briefForm.querySelectorAll("[name]")) field.value = brief[field.name] ?? "";
-  if (currentSite?.style) design.value = ["preset-a", "preset-b", "preset-c"][currentSite.style.variants.hero];
+  if (currentSite?.style) design.value = currentSite.style.journey?.enabled
+    ? "preset-d" : ["preset-a", "preset-b", "preset-c"][currentSite.style.variants.hero];
   if (hasPresets && !design.value && !currentSite?.content) design.value = "legacy";
   showDesign();
   if (!genre.value && brief.purpose) genre.value = "other";
@@ -208,8 +214,11 @@ function showRevisionTarget() {
   if (!currentSite) return;
   const savedName = currentSite.brief.name.trim();
   if (currentSite.content) {
-    byId("revision-target").textContent = "「" + savedName + "」の現在のデザインを保ち、AIが文章を修正します。APIを1回使用します。";
-    byId("revise").textContent = "AIで文章を修正";
+    const action = currentSite.style.journey?.enabled
+      ? "の文章や動きを修正します。例「表紙の動きをゆったりさせて」"
+      : "の現在のデザインを保ち、AIが文章を修正します。";
+    byId("revision-target").textContent = "「" + savedName + "」" + action + " APIを1回使用します。";
+    byId("revise").textContent = byId("revision-title").textContent;
     return;
   }
   const nextName = byId("name").value.trim();
@@ -249,8 +258,9 @@ async function displayDraft(data, brief, choice, editing = false) {
   canvas.hidden = false;
   byId("empty").hidden = true;
   editor.hidden = !content;
-  byId("edit-draft").textContent = content ? "AIで文章を修正" : "この初稿を編集";
-  byId("revision-title").textContent = content ? "AIで文章を修正" : "デザインの修正";
+  const revise = style?.journey?.enabled ? "AIで文章や動きを修正" : "AIで文章を修正";
+  byId("edit-draft").textContent = content ? revise : "この初稿を編集";
+  byId("revision-title").textContent = content ? revise : "デザインの修正";
   artwork.closest("label").hidden = Boolean(content);
   document.querySelector(".workspace").classList.toggle("editing", Boolean(content));
   byId("brief-title").textContent = content ? "デザインを編集" : liveEnabled ? "どんなサイトを作りますか？" : "作例を試す";
@@ -334,7 +344,8 @@ function sectionHash() {
 function textFields(container, target, specs, prefix = "") {
   for (const [key, title, max] of specs) {
     const label = document.createElement("label");
-    const field = document.createElement(max > 120 ? "textarea" : "input");
+    const multiline = max > 120 || (edits.style.journey?.enabled && ["storyTitle", "asideTitle"].includes(key));
+    const field = document.createElement(multiline ? "textarea" : "input");
     field.id = "edit-" + prefix + key;
     label.htmlFor = field.id;
     label.textContent = title;
@@ -346,9 +357,46 @@ function textFields(container, target, specs, prefix = "") {
   }
 }
 
+function choiceField(container, target, prefix, key, title, choices = journeyOptions[key]) {
+  const label = document.createElement("label");
+  const select = document.createElement("select");
+  select.id = label.htmlFor = "edit-" + prefix + key;
+  label.textContent = title;
+  for (const [id, name] of Object.entries(choices)) select.add(new Option(name, id));
+  select.value = target[key];
+  select.addEventListener("input", () => { target[key] = select.value; });
+  container.append(label, select);
+  return select;
+}
+
+function showJourneyScenes(journey, key) {
+  const container = byId("journey-scenes");
+  container.replaceChildren();
+  if (!journey?.enabled) return;
+  if (key === "hero" && currentSite.brief.photoPreference !== "no") {
+    choiceField(container, journey, "journey-", "cover", "表紙の素材", presetArt);
+  }
+  const parts = key === "hero" ? ["hero"] : key === "story" ? ["story", "aside"] : [];
+  for (const part of parts) {
+    const scene = journey[part];
+    const details = document.createElement("details");
+    details.className = "journey";
+    const summary = document.createElement("summary");
+    summary.textContent = ({ hero: "表紙", story: "本文", aside: "補足" })[part] + "の演出";
+    details.append(summary);
+    const prefix = "journey-" + part + "-";
+    for (const [field, label] of Object.entries({
+      subject: "動かすもの", path: "動き方", touch: "触れたとき", pace: "速さ", density: "密度",
+    })) choiceField(details, scene, prefix, field, label);
+    textFields(details, scene, [["action", "操作ボタンの名前", 24], ["caption", "短い英字見出し", 45]], prefix);
+    container.append(details);
+  }
+}
+
 function showMotion() {
-  const { motion, effects, variants } = edits.style;
-  byId("motif-row").hidden = section.value !== "hero" || variants.hero !== 2;
+  const { motion, effects, variants, journey } = edits.style;
+  byId("motif-row").hidden = journey?.enabled || section.value !== "hero" || variants.hero !== 2;
+  effect.parentElement.hidden = Boolean(journey?.enabled);
   motif.value = edits.style.motif;
   motif.disabled = !motion.hero;
   byId("section-motion").checked = motion[section.value];
@@ -363,16 +411,32 @@ function variantCount(key) {
 function showSection() {
   const key = section.value;
   const { content, style } = edits;
+  const journey = style.journey?.enabled;
+  document.querySelector(".variant-picks").hidden = Boolean(journey);
   for (const button of document.querySelectorAll("[data-variant]")) {
     button.hidden = Number(button.dataset.variant) >= variantCount(key);
     button.setAttribute("aria-pressed", String(style.variants[key] === Number(button.dataset.variant)));
   }
   showMotion();
+  showJourneyScenes(style.journey, key);
   const container = byId("content-fields");
   container.dataset.section = key;
   container.replaceChildren();
   textFields(container, content, fields[key]);
+  if (key === "contact" && journey) {
+    style.journey.faq.forEach((entry, index) => {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "よくある質問 " + (index + 1);
+      details.append(summary);
+      textFields(details, entry, [["q", "質問", 100], ["a", "回答", 300]], "faq-" + index + "-");
+      container.append(details);
+    });
+  }
   if (key !== "collection") return;
+  const allowArt = currentSite.brief.photoPreference !== "no";
+  const choices = journey ? { ...journeyScenes } : scenes;
+  if (journey && !allowArt) delete choices.photo;
   content.items.forEach((item, index) => {
     const details = document.createElement("details");
     details.dataset.index = index;
@@ -380,21 +444,22 @@ function showSection() {
     const summary = document.createElement("summary");
     summary.textContent = (index + 1) + "　" + item.title;
     details.append(summary);
-    function itemChoice(key, title, choices) {
-      const label = document.createElement("label");
-      const select = document.createElement("select");
-      select.id = label.htmlFor = "edit-item-" + index + "-" + key;
-      label.textContent = title;
-      for (const [id, name] of Object.entries(choices)) select.add(new Option(name, id));
-      select.value = item[key];
-      select.addEventListener("input", () => { item[key] = select.value; });
-      details.append(label, select);
+    const prefix = "item-" + index + "-";
+    const scene = (journey || style.variants.collection === 2) &&
+      choiceField(details, item, prefix, "scene", journey ? "挿絵" : "情景のイラスト", choices);
+    if (scene && !scene.value) scene.add(new Option("おまかせ", item.scene, false, true), 0);
+    if (allowArt) {
+      const title = journey ? "挿絵の素材" : index ? "素材" : "素材（表紙にも使用）";
+      const art = choiceField(details, item, prefix, "art", title, presetArt);
+      if (journey) {
+        const updateArt = () => {
+          art.previousElementSibling.hidden = art.hidden = item.scene !== "photo";
+        };
+        scene.addEventListener("input", updateArt);
+        updateArt();
+      }
     }
-    if (style.variants.collection === 2) itemChoice("scene", "情景のイラスト", scenes);
-    if (currentSite.brief.photoPreference !== "no") {
-      itemChoice("art", index ? "素材" : "素材（表紙にも使用）", presetArt);
-    }
-    textFields(details, item, itemFields, "item-" + index + "-");
+    textFields(details, item, itemFields, prefix);
     container.append(details);
   });
 }
@@ -404,18 +469,45 @@ function snapshot() {
   return { name: brief.name, content, style };
 }
 
+function showTints(mainColor, subColor) {
+  for (const [key, value] of Object.entries({ mainColor, subColor })) {
+    const hex = byId("edit-" + key);
+    hex.value = hex.previousElementSibling.value = value;
+  }
+}
+
 function showEditor() {
   pending = false;
   edits = structuredClone(snapshot());
   byId("edit-name").value = edits.name;
-  for (const key of ["mainColor", "subColor"]) {
-    const hex = byId("edit-" + key);
-    hex.value = hex.previousElementSibling.value = edits.style[key];
+  showTints(edits.style.mainColor, edits.style.subColor);
+  const { variants, journey } = edits.style;
+  const settings = byId("journey-settings");
+  settings.replaceChildren();
+  byId("journey-design").hidden = !journey?.enabled;
+  if (journey?.enabled) {
+    choiceField(settings, journey, "journey-", "layout", "構図");
+    const palette = choiceField(settings, journey, "journey-", "palette", "配色を選び直す");
+    const manual = new Option("自分で指定した色", "");
+    manual.disabled = true;
+    palette.add(manual, 0);
+    const [main, sub] = journeyColors[journey.palette];
+    if (main.toLowerCase() !== edits.style.mainColor.toLowerCase() ||
+        sub.toLowerCase() !== edits.style.subColor.toLowerCase()) palette.value = "";
+    palette.addEventListener("input", () => showTints(...journeyColors[palette.value]));
+    choiceField(settings, journey, "journey-", "meter", "進み具合の表示");
   }
+  const story = section.querySelector('[value="story"]');
+  const collection = section.querySelector('[value="collection"]');
+  if (journey?.enabled) section.insertBefore(story, collection);
+  else section.insertBefore(collection, story);
+  story.text = (journey?.enabled ? "03" : "04") + "　詳しい紹介";
+  collection.text = (journey?.enabled ? "04" : "03") + "　ラインナップ";
+  section.querySelector('[value="contact"]').text = journey?.enabled ? "05　お問い合わせ・よくある質問" : "05　お問い合わせ";
   for (const button of document.querySelectorAll("[data-layout]")) {
-    const { variants } = edits.style;
     const layout = Number(button.dataset.layout);
-    const active = layout === 2 ? variants.hero === 2 && variants.collection === 2
+    const active = journey?.enabled ? layout === 3
+      : layout === 2 ? variants.hero === 2 && variants.collection === 2
       : Object.values(variants).every(value => value === layout);
     button.setAttribute("aria-pressed", String(active));
   }
@@ -436,6 +528,7 @@ editor.addEventListener("input", event => {
   if (field === section || field === effect || field === motif || field.type === "checkbox") return;
   if (field.type === "color") field.nextElementSibling.value = field.value.toUpperCase();
   if (field.closest(".tint") && field.type !== "color" && field.validity.valid) field.previousElementSibling.value = field.value;
+  if (field.closest(".tint") && edits.style.journey?.enabled) byId("edit-journey-palette").value = "";
   pending = true;
   showMessage(editStatus, "変更を反映すると保存できます。");
   updateControls();
@@ -485,7 +578,9 @@ byId("undo-edit").addEventListener("click", () => {
 });
 for (const button of document.querySelectorAll("[data-layout], #shuffle-layout")) {
   button.addEventListener("click", () => {
-    saveEdits(({ variants }) => {
+    saveEdits(({ variants, journey }) => {
+      if (journey) journey.enabled = button.dataset.layout === "3";
+      if (journey?.enabled) return;
       for (const key of Object.keys(variants)) {
         const count = variantCount(key);
         const layout = button.dataset.layout === undefined ? Math.floor(Math.random() * count) : Number(button.dataset.layout);
@@ -523,7 +618,7 @@ async function generate(isRevision) {
   const body = { brief };
   if (isRevision) {
     if (presetRevision) {
-      body.preset = "auto";
+      body.preset = currentSite.style.journey?.enabled ? "d" : "auto";
       body.draftId = currentSite.draftId;
       brief.designId = "";
     }
@@ -716,6 +811,9 @@ async function refreshLedger() {
   hasPresets = Boolean(status.presets?.length);
   presetArt = status.presetArt || {};
   scenes = status.scenes || {};
+  journeyScenes = status.journeyScenes || scenes;
+  journeyOptions = status.journeyOptions || {};
+  journeyColors = status.journeyColors || {};
   byId("presets").hidden = !hasPresets;
   byId("new-site").hidden = !liveEnabled;
   document.querySelector(".revision-panel").hidden = !liveEnabled;
@@ -725,10 +823,11 @@ async function refreshLedger() {
   }
   if (design.options.length === 1) {
     if (hasPresets) {
-      design.options[0].text = "おまかせ（題材に合う演出）";
+      design.options[0].text = "おまかせ（D 動く物語）";
       design.add(new Option("A　見開き", "preset-a"));
       design.add(new Option("B　ポスター", "preset-b"));
       design.add(new Option("C　動く情景", "preset-c"));
+      design.add(new Option("D　動く物語", "preset-d"));
       design.add(new Option("従来の自由設計", "legacy"));
       for (const [id, name] of Object.entries(status.motifs || {})) motif.add(new Option(name, id));
       for (const { id, name } of status.presets) {
@@ -737,7 +836,8 @@ async function refreshLedger() {
         button.dataset.sample = id;
         const genreLabel = document.createElement("span");
         genreLabel.textContent = ({ rain: "喫茶店", music: "音楽", flower: "華道", build: "建築",
-          stars: "天体観測", ocean: "雑貨", film: "映画祭", food: "飲食店", salon: "美容室" })[id];
+          stars: "天体観測", ocean: "雑貨", film: "映画祭", food: "飲食店", salon: "美容室",
+          reef: "水族館", tea: "茶寮" })[id];
         button.append(genreLabel, name);
         button.addEventListener("click", () => openSample(id));
         byId("samples").append(button);

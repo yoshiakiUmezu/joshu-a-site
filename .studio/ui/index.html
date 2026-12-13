@@ -45,8 +45,9 @@
               <button type="button" data-layout="0"><i aria-hidden="true"></i>A 見開き</button>
               <button type="button" data-layout="1"><i aria-hidden="true"></i>B ポスター</button>
               <button type="button" data-layout="2"><i aria-hidden="true"></i>C 動く情景</button>
+              <button type="button" data-layout="3"><i aria-hidden="true"></i>D 動く物語</button>
             </div>
-            <button type="button" class="quiet" id="shuffle-layout">全体をランダムに組み替える</button>
+            <button type="button" class="quiet" id="shuffle-layout">A〜Cをランダムに組み替える</button>
             <div class="color-fields">
               <div>
                 <label for="edit-mainColor">メインの色</label>
@@ -57,6 +58,10 @@
                 <div class="tint"><input type="color" aria-label="サブの色を選ぶ"><input id="edit-subColor" maxlength="7" pattern="#[0-9a-fA-F]{6}" required title="#と6桁のカラーコード"></div>
               </div>
             </div>
+            <details class="journey" id="journey-design" hidden>
+              <summary>物語全体の見せ方</summary>
+              <div id="journey-settings"></div>
+            </details>
             <div class="edit-row section-title">
               <label for="edit-section">部分ごとに編集</label>
               <label class="motion-toggle"><input type="checkbox" id="section-motion"> 動き</label>
@@ -88,6 +93,7 @@
                 <option value="rhythm">リズミカル</option>
               </select>
             </div>
+            <div id="journey-scenes"></div>
             <label for="edit-name">サイト名</label>
             <input id="edit-name" required maxlength="120">
             <div id="content-fields"></div>

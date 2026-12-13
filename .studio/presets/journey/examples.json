@@ -1,0 +1,201 @@
+[
+  {
+    "id": "reef",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "深海水族館",
+      "name": "しおの庭",
+      "mood": "水面から射す光と、深海の静かな青",
+      "mainColor": "#062342",
+      "subColor": "#94e5f0"
+    },
+    "journey": {
+      "enabled": true,
+      "layout": "left",
+      "palette": "deep",
+      "meter": "depth",
+      "glyph": "M3 52 Q22 24 54 34 L65 23 L66 38 Q76 46 81 45 L97 29 Q92 51 97 71 L81 56 Q74 55 61 63 L53 79 L48 67 Q19 73 3 52 Z",
+      "hero": {
+        "subject": "fish",
+        "path": "wave",
+        "touch": "bubbles",
+        "pace": "slow",
+        "density": "full",
+        "action": "泡を浮かべる",
+        "caption": "The Surface"
+      },
+      "story": {
+        "subject": "fish",
+        "path": "wave",
+        "touch": "bubbles",
+        "pace": "flow",
+        "density": "dense",
+        "action": "群れに触れる",
+        "caption": "Silver Current"
+      },
+      "aside": {
+        "subject": "jelly",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "光を灯す",
+        "caption": "Pulse of Light"
+      },
+      "faq": [
+        {
+          "q": "ひと巡りするのに、どれくらいかかりますか？",
+          "a": "大水槽から深海の展示まで約60分。水槽の前でじっくり観察するなら、90分ほどがおすすめです。"
+        },
+        {
+          "q": "水槽の写真を撮ってもいいですか？",
+          "a": "フラッシュを切ってお楽しみください。撮影をお休みしている水槽には、目印を掲示しています。"
+        }
+      ]
+    },
+    "content": {
+      "kicker": "SHIO NO NIWA AQUARIUM",
+      "headline": "光をたどり、\n深い青へ。",
+      "lead": "ジンベエザメの背を見送って、水面から水深1,000mへ。指先で潜る海の旅。",
+      "collection": "深海図鑑",
+      "intro": "ひれ、殻、ちいさな明かり。深い海を生きる三つのかたちを、ひとつずつ眺めてみましょう。",
+      "items": [
+        {
+          "label": "Fins",
+          "title": "メンダコ",
+          "subtitle": "Flapjack octopus",
+          "body": "頭の上でぴょこんと動く、耳のようなもの。実は、泳ぐためのひれです。下からのぞくと、八本の腕をつなぐ膜がドレスのようにひらいています。",
+          "meta": "耳に見えるのは？",
+          "art": "whale",
+          "scene": "octopus"
+        },
+        {
+          "label": "Shell",
+          "title": "オウムガイ",
+          "subtitle": "Chambered nautilus",
+          "body": "渦を巻く殻の内側には、いくつもの小部屋があります。体が入るのは一番外の広い部屋。縞をたどると、小さかった頃の殻に行き着きます。",
+          "meta": "渦の中心へ",
+          "art": "graphic",
+          "scene": "nautilus"
+        },
+        {
+          "label": "Light",
+          "title": "チョウチンアンコウ",
+          "subtitle": "Deep-sea anglerfish",
+          "body": "大きな口の上で、ちいさな明かりが揺れています。獲物をおびき寄せる釣りざおのような仕組み。暗い海では、この一点の光が目印です。",
+          "meta": "明かりの下に大きな口",
+          "art": "graphic",
+          "scene": "angler"
+        }
+      ],
+      "storyTitle": "群れは、\nひとつの波になる。",
+      "story": "一匹が向きを変える。隣の一匹が、それに続く。銀色の帯に、そっと指を置いてみてください。ほどけた群れが、もう一度つながります。",
+      "asideTitle": "闇に咲く、\n透きとおる花。",
+      "aside": "かさをひらいて、閉じて、ふわり。クラゲがひと呼吸するたび、暗い水に淡い光のすじが残ります。消えかけた頃に、またひとつ、青い花が咲きます。",
+      "contactTitle": "ご来館案内",
+      "contact": "水槽の前で、時間を忘れる一日を。開館は10時から18時まで。最終入館は17時、火曜日はお休みです。海岸線「しおみ台」駅から、海辺の遊歩道を歩いて約8分。",
+      "footer": "しおの庭は架空の水族館です。施設情報はすべて作例です。"
+    }
+  },
+  {
+    "id": "tea",
+    "motif": "breeze",
+    "brief": {
+      "genre": "food",
+      "purpose": "日本茶の茶寮",
+      "name": "朝露茶寮",
+      "mood": "白い和紙に、若葉の緑と飴色の朝日",
+      "mainColor": "#254835",
+      "subColor": "#a67c32",
+      "photoPreference": "no"
+    },
+    "journey": {
+      "enabled": true,
+      "layout": "right",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M45 95 Q48 73 43 56 C21 54 9 37 5 15 Q29 17 42 35 Q45 39 48 50 C48 24 66 10 94 5 Q96 40 62 53 L56 55 Q63 42 73 30 Q50 48 51 69 L53 95 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "scatter",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "若葉を散らす",
+        "caption": "Morning Dew"
+      },
+      "story": {
+        "subject": "leaf",
+        "path": "spiral",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "dense",
+        "action": "湯に触れる",
+        "caption": "Unfurling Leaves"
+      },
+      "aside": {
+        "subject": "petal",
+        "path": "rise",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "full",
+        "action": "香りをなぞる",
+        "caption": "After the Sip"
+      },
+      "faq": [
+        {
+          "q": "日本茶に詳しくなくても大丈夫ですか？",
+          "a": "はい。甘いものがお好きか、すっきり飲みたいか。そんなお話から、その日の茶葉を一緒に選びます。"
+        },
+        {
+          "q": "ひとりで過ごせる席はありますか？",
+          "a": "窓に面した一人席があります。茶葉がひらくあいだ、庭を行き来する小鳥を眺められる席です。"
+        }
+      ]
+    },
+    "content": {
+      "kicker": "ASATSUYU SARYO",
+      "headline": "朝を摘んで、\n一杯に。",
+      "lead": "ひとさじの茶葉に、お湯を三度。同じ急須から、少しずつ違う朝がこぼれます。",
+      "collection": "三煎のしおり",
+      "intro": "湯呑みをひとつ、急須をひとつ。ひと口ごとに、お茶のどこに耳を澄ますかを変えてみます。",
+      "items": [
+        {
+          "label": "First",
+          "title": "舌に、朝露。",
+          "subtitle": "一煎目の甘み",
+          "body": "庭先の葉から、朝露がぽとり。少し冷ました湯を急須に注ぎます。最初のひと口は舌の上に留めて、やわらかな甘みが広がるのを待ちます。",
+          "meta": "湯を少し冷まして",
+          "art": "graphic",
+          "scene": "rain"
+        },
+        {
+          "label": "Second",
+          "title": "緑が立つ。",
+          "subtitle": "二煎目の香り",
+          "body": "茶葉はもう十分にひらいています。少し熱めのお湯を注いで、今度は手早く。湯呑みに顔を寄せると、摘みたての草のような青い香り。",
+          "meta": "湯気に顔を寄せて",
+          "art": "graphic",
+          "scene": "glyph"
+        },
+        {
+          "label": "Third",
+          "title": "風のあと。",
+          "subtitle": "三煎目の余韻",
+          "body": "窓から風が通り抜けます。最後は熱いお湯で、さらりと一杯。お菓子をひとかけ口にしたあと、舌に戻ってくるほのかな渋みまでが三煎目。",
+          "meta": "お菓子をひとかけ",
+          "art": "graphic",
+          "scene": "window"
+        }
+      ],
+      "storyTitle": "湯のなかで、\n葉にかえる。",
+      "story": "針のように細い煎茶を、白い器にひとつまみ。湯を注ぐと、折りたたまれていた緑がゆっくりほどけます。葉脈が一本、朝の光に透けました。",
+      "asideTitle": "ひと口の、\nそのあとに。",
+      "aside": "飲み込んだあと、鼻から静かに息を抜きます。青い草の匂いの奥に、白い花を思わせる甘い香り。空になった湯呑みにも、まだ少し残っています。",
+      "contactTitle": "茶寮のご案内",
+      "contact": "朝の光が差し込む窓辺で、ひとつの急須をゆっくりと。三煎のお茶と季節のお菓子をご用意します。開店は朝8時、最後の一服は午後3時です。",
+      "footer": "朝露茶寮は架空の日本茶店です。お品書きと営業時間は作例です。"
+    }
+  }
+]

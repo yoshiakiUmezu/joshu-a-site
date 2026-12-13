@@ -10,6 +10,8 @@ import { createDeliveryStore, inspectDraft } from './delivery.mjs';
 import { reviewPage } from './review.mjs';
 import { art, editPreset, generatePreset, samples, motifs } from './presets/model.mjs';
 import { sceneNames } from './presets/scenes.mjs';
+import { journeyHash } from './presets/journey/render.mjs';
+import { journeyOptions, journeyScenes, journeyColors } from './presets/journey/plan.mjs';
 import { scriptHash } from './presets/render.mjs';
 
 const defaults = { maxCalls: 6, maxTotalTokens: 240_000, maxOutputTokens: MAX_OUTPUT_TOKENS, maxHtmlBytes: MAX_HTML_BYTES };
@@ -49,12 +51,17 @@ async function loadDesignInstructions() {
     if (!isAbsolute(inside) && !inside.startsWith('..' + sep)) throw new Error();
     const module = await import(pathToFileURL(file).href);
     if (typeof module.designInstructions === 'function') {
-      const presetNotes = await readFile(join(dirname(root), 'studio-preset-policy.txt'), 'utf8')
-        .catch(error => { if (error.code !== 'ENOENT') throw error; return ''; });
-      if (Buffer.byteLength(presetNotes) > 8192) throw new Error();
+      const notes = async name => {
+        const source = await readFile(join(dirname(root), name), 'utf8')
+          .catch(error => { if (error.code !== 'ENOENT') throw error; return ''; });
+        if (Buffer.byteLength(source) > 8192) throw new Error();
+        return source.trim();
+      };
+      const presetNotes = await notes('studio-preset-policy.txt');
+      const journeyNotes = await notes('studio-journey-policy.txt');
       return (brief, context) => {
         const editorial = editorialNotes(presetNotes, brief.genre);
-        if (context.preset) return { presetNotes: editorial };
+        if (context.preset) return { presetNotes: editorial, journeyNotes };
         const plan = module.designInstructions(brief, context);
         if (!editorial || !plan?.notes?.trim()) return plan;
         return { ...plan, notes: plan.notes + '\n' + editorial };
@@ -107,7 +114,7 @@ async function readInput(req) {
     throw fail(400, '修正には現在のHTMLと800字以内の追加指示が必要です。');
   }
   const preset = data.preset ?? '';
-  if (!['', 'auto', 'a', 'b', 'c'].includes(preset) || (preset && brief.designId)) throw fail(400, '仕上がりを選び直してください。');
+  if (!['', 'auto', 'a', 'b', 'c', 'd'].includes(preset) || (preset && brief.designId)) throw fail(400, '仕上がりを選び直してください。');
   return { brief, instruction: instruction.trim(), previousHtml: previousHtml.trim(), preset, draftId:data.draftId };
 }
 
@@ -137,7 +144,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'self' '${scriptHash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`);
+    res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'self' '${scriptHash}' '${journeyHash}'; font-src data:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`);
     try {
       if (('http://' + req.headers.host) !== origin) throw fail(403, 'このホストからは利用できません。');
       if (req.url.startsWith('/review/')) {
@@ -177,7 +184,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       }
       if (req.method === 'GET' && req.url === '/api/status') return json(200, {
         limits, ledger: ledger.summary(), liveEnabled: !examplesOnly, designs,
-        presets: samples.map(({ id, brief }) => ({ id, name: brief.name, brief })), presetArt:art, motifs, scenes:sceneNames,
+        presets: samples.map(({ id, brief }) => ({ id, name: brief.name, brief })), presetArt:art, motifs, scenes:sceneNames, journeyOptions, journeyScenes, journeyColors,
         examples: examples.map(({ id, brief }) => ({ id, name: brief.name, brief })),
       });
       if (req.method === 'GET' && req.url === '/api/offers') return json(200, { offers: await store.list() });
@@ -222,7 +229,8 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       if (input.preset) {
         const previous = input.instruction ? drafts.get(input.draftId) : undefined;
         const plan = designInstructions(previous?.brief ?? input.brief, { preset:input.preset, instruction:input.instruction });
-        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger, instructions:plan.presetNotes });
+        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger,
+          instructions:plan.presetNotes, journeyNotes:plan.journeyNotes });
         const layout = await inspectDraft(result.html);
         return json(200, { ...savePreset(result), layout, ledger:ledger.summary() });
       }

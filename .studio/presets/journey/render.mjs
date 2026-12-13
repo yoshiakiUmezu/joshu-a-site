@@ -1,0 +1,139 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { MAX_HTML_BYTES } from '../../engine.mjs';
+import { artwork } from '../render.mjs';
+import { scene, sceneNames, sceneCSS } from '../scenes.mjs';
+
+const read = file => readFileSync(new URL(file, import.meta.url));
+const source = file => read(file).toString().replaceAll('\r\n','\n');
+const script = "(()=>{\n'use strict';\n" +
+  ['motion.js','medusa.js','specimens.js','stage.js','ui.js'].map(source).join('\n') + '\n})();';
+export const journeyHash = 'sha256-' + createHash('sha256').update(script).digest('base64');
+const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src '${journeyHash}'; base-uri 'none'; form-action 'none'`;
+const css = ['page.css','specimens.css','themes.css'].map(source).join('\n')
+  .replace('@SPACE@',read('space.woff2').toString('base64'));
+const license = source('FONT-LICENSE.txt').replace(/-{2,}/g,'—');
+const icons = source('icons.svg');
+const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const text = value => esc(value).replaceAll('\n','<br>');
+const num = n => String(n).padStart(2,'0');
+const arrow = '<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>';
+const touch = '<svg aria-hidden="true"><use href="#touch"/></svg>';
+const label = (n, value) => `<div class="kicker latin"><i></i>${n} &nbsp; / &nbsp; ${esc(value)}</div>`;
+
+function heading(value) {
+  const lines = value.replaceAll('\\n','\n').split(/\n|／/).filter(Boolean);
+  if (lines.length===1 && value.length>8) {
+    const cut = value.search(/[、。]/);
+    if (cut>1 && cut<value.length-2) lines.splice(0,1,value.slice(0,cut+1),value.slice(cut+1));
+  }
+  const width = Math.max(6,...lines.map(line => Array.from(line).length));
+  return `<h1 style="--line:${Math.min(10,width)}">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</h1>`;
+}
+
+function picture({scene:id,art}, index, glyph) {
+  if (Object.hasOwn(sceneNames,id)) return scene(id,index);
+  if (id==='photo' && art!=='graphic') return `<div class="photograph" style="--image:var(--art-${art},none)"></div>`;
+  if (['octopus','nautilus','angler'].includes(id)) return `<div data-specimen="${id}"></div>`;
+  const count = 4 + index;
+  const petals = Array.from({length:count},(_,i) =>
+    `<path transform="rotate(${360*i/count} 120 120) translate(96,10) scale(.48 .9)" opacity="${.48+.5*i/count}" d="${glyph}"/>`);
+  return `<svg viewBox="0 0 240 240" class="rosette" fill="currentColor">${petals.join('')}</svg>`;
+}
+
+export function renderJourney({ brief, content:c, style }) {
+  const { journey:j, mainColor, subColor, motion } = style;
+  const { layout, palette, meter, glyph } = j;
+  const plan = { layout, palette, meter, glyph, mainColor, subColor, collectionMotion:motion.collection,
+    emblem:j.cover==='graphic' && !['fish','jelly','glyph'].includes(j.hero.subject) };
+  for (const key of ['hero','story','aside']) {
+    const {subject,path,touch,pace,density} = j[key];
+    plan[key] = { subject,path,touch,pace,density,enabled:motion[key==='aside'?'story':key] };
+  }
+  const items = c.items, cover = j.cover, title = esc(brief.name);
+  const parts = brief.name.split(/\s+/);
+  const tag = parts.length>1 && /[^\x00-\x7f]/.test(parts[0]) ? parts.shift() : brief.purpose;
+  const logo = cover==='whale' ? '<svg aria-hidden="true"><use href="#crest"/></svg>' :
+    `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-width="2"/><path transform="translate(20,20) scale(.8)" fill="currentColor" fill-rule="evenodd" d="${glyph}"/></svg>`;
+  const brand = `<a class="brand" href="#hero" aria-label="${title} トップへ">${logo}<span><small>${esc(tag||c.kicker)}</small>${esc(parts.join(' '))}</span></a>`;
+  const chapter = (id, n, title, paragraph, action) => `<section id="${id}" class="water">
+    <div class="scene-text reveal">${label(n,j[id].caption)}
+      <h2>${text(title)}</h2><p>${text(paragraph)}</p>
+      ${motion.story ? `<button class="${action}">${touch}${esc(j[id].action)}</button>` : ''}
+    </div></section>`;
+  const frozen = Object.entries(motion).filter(([,enabled])=>!enabled)
+    .map(([key]) => `#${key}`+(key==='story'?',#aside':'')).join(',');
+  const head = `<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="${esc(c.lead)}">
+<meta http-equiv="Content-Security-Policy" content="${policy}">
+<title>${title} ｜ ${esc(c.headline.replaceAll('\n',''))}</title>
+<style>${css}
+${items.some(item=>Object.hasOwn(sceneNames,item.scene)) ? sceneCSS : ''}
+${frozen ? `:is(${frozen}),:is(${frozen}) *{animation:none!important;transition:none!important;opacity:1}` : ''}
+:root{--main:${mainColor};--cyan:${subColor};--photo:var(--art-${cover},none);`;
+  const tail = `}</style></head>
+<body class="tone-${palette} align-${layout} ${cover==='graphic'?'abstract':''} ${motion.collection?'move':''}" data-plan="${esc(JSON.stringify(plan))}">
+${icons}
+<a href="#story" class="skip">本文へ</a>
+<header id="header">${brand}
+  <nav id="links" aria-label="メインメニュー">
+    <a href="#story">見どころ</a><a href="#collection">${esc(c.collection)}</a>
+    <a href="#faq">よくあるご質問</a><a href="#contact" class="guide">${esc(c.contactTitle)} ${arrow}</a>
+  </nav>
+  <button class="pause" aria-label="動きを止める" aria-pressed="false"><span></span></button>
+  <button class="menu" aria-controls="links" aria-expanded="false" aria-label="メニューを開く"><span></span></button>
+</header>
+<main>
+<div class="ocean">
+  <div class="stage" aria-hidden="true"><div class="blue"></div><div class="surface-photo"></div><div class="shade"></div><canvas></canvas></div>
+  <div class="gauge" aria-hidden="true"><span class="depth"><b>0</b> ${meter==='depth'?'m':'%'}</span><span class="ruler"><i></i></span></div>
+  <section id="hero" class="water">
+    <div class="intro"><p class="latin"><svg aria-hidden="true"><use href="#wave"/></svg> ${esc(c.kicker)}</p>
+      ${heading(c.headline)}<p class="sub">${text(c.lead)}</p></div>
+    <a class="dive" href="#story"><i class="round">${arrow}</i><span class="latin">${meter==='depth'?'SCROLL TO DIVE':'EXPLORE'}</span></a>
+    ${motion.hero ? `<button class="animal"><span>${esc(j.hero.action)}<em>${esc(j.hero.caption)}</em></span><span class="round">${touch}</span></button>` : ''}
+  </section>
+  ${chapter('story','01',c.storyTitle,c.story,'summon')}
+  ${chapter('aside','02',c.asideTitle,c.aside,'shine')}
+  <section id="collection" aria-labelledby="index-title">
+    <div class="atlas reveal">
+      <div class="atlas-head">${label('03','Field notes')}<h2 id="index-title">${esc(c.collection)}</h2><p>${text(c.intro)}</p></div>
+      <div class="plates" aria-hidden="true"><div class="scope"></div><div class="drawings">
+        ${items.map((item,i)=>`<div class="scene"${i?' hidden':''}>${picture(item,i,glyph)}</div>`).join('')}
+      </div></div>
+      <div class="captions" aria-live="polite" aria-atomic="true">
+        ${items.map((item,i)=>`<article${i?' hidden':''}><small>${esc(item.label)}</small><h3>${esc(item.title)}</h3>
+          <em>${esc(item.subtitle)}</em><p>${text(item.body)}</p><small>${text(item.meta)}</small></article>`).join('')}
+      </div>
+      <div class="pager" ${items.length===1?'hidden':''}>
+        <button class="round prev" aria-label="前の項目">${arrow}</button>
+        <span class="latin"><b>01</b><span><i style="width:${100/items.length}%"></i></span>${num(items.length)}</span>
+        <button class="round next" aria-label="次の項目">${arrow}</button>
+      </div>
+    </div>
+  </section>
+</div>
+<section id="contact">
+  <svg class="surf" preserveAspectRatio="none" viewBox="0 0 1200 90" aria-hidden="true"><path d="M0 42C350 145 794 -44 1200 30V90H0Z"/></svg>
+  <div class="paper">
+    <div class="title reveal">${label('04','Information')}<h2>${esc(c.contactTitle)}</h2></div>
+    <div class="guide-text reveal"><p>${text(c.contact)}</p></div>
+    <div id="faq" class="reveal"><h3>よくあるご質問</h3>
+      <div>${j.faq.map(({q,a})=>`<details><summary>${esc(q)}</summary><p>${text(a)}</p></details>`).join('')}</div>
+    </div>
+  </div>
+</section>
+</main>
+<footer id="footer">${brand}<small class="latin">${text(c.footer)}</small>
+<a class="rise" href="#hero">トップへ<i class="round">${arrow}</i></a></footer>
+<script>${script}</script></body></html>
+<!--
+${license}
+-->`;
+  const images = [{art:cover}, ...items.filter(item=>item.scene==='photo')];
+  const available = MAX_HTML_BYTES - Buffer.byteLength(head + tail);
+  if (available < 0) throw Object.assign(new Error('HTMLが300 KiBを超えました。'), {status:413});
+  return head + artwork(images,available) + tail;
+}

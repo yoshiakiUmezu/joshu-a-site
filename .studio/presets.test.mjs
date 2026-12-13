@@ -43,7 +43,7 @@ test('explicit timed sessions supply gaps and a final time without another model
   const responses = [];
   const content = structuredClone(sample.content);
   content.contact = '気になる一本を選んでください。';
-  const input = { preset:'auto', brief:{ ...sample.brief, request:'11:00『返却口の灯』14分、12:10『水曜日の鯨』18分、14:00『透明な郵便』12分、16:20『土星までのレシート』21分' } };
+  const input = { preset:'c', brief:{ ...sample.brief, request:'11:00『返却口の灯』14分、12:10『水曜日の鯨』18分、14:00『透明な郵便』12分、16:20『土星までのレシート』21分' } };
   const options = {
     apiKey:'local-fixture', limits:{}, ledger:{ reserve() {}, finish() {} },
     fetchImpl: async (_url, options) => {
@@ -144,7 +144,7 @@ test('preset generation and revision each request structured copy once and accou
   const sample = await request('presets', { id: 'rain' });
   content = sample.content;
   content.storyTitle = '一皿を囲んで';
-  const input = { brief: sample.brief, preset: 'auto' };
+  const input = { brief: sample.brief, preset: 'c' };
   const draft = await request('generate', input);
   assert.equal(requests.length, 1);
   assert.equal(draft.style.variants.hero, 2);
@@ -172,6 +172,72 @@ test('preset generation and revision each request structured copy once and accou
   assert.ok(edited.html.includes(content.storyTitle));
   assert.equal(edited.ledger.calls, 2);
   assert.equal(edited.ledger.totalTokens, 560);
+});
+
+test('auto uses a validated three-part direction, offline edits and one metered call', async t => {
+  const { journey:{ enabled, ...journey }, content } = samples.find(item => item.id === 'tea');
+  journey.cover = 'graphic';
+  journey.glyph = 'M 50 8 C 65 23 91 50 50 92 L 8 50 Z M 25 50 Q 38 38 50 50 L 34 65 Z';
+  let calls = 0;
+  const request = await setup(t, async (url, options) => {
+    calls++;
+    const body = JSON.parse(options.body);
+    const input = JSON.parse(body.input);
+    assert.ok(input.choices.subject.glyph);
+    assert.ok(!input.art.whale && !input.scenes.angler);
+    assert.equal(input.previousPlan, undefined);
+    assert.ok(body.text.format.schema.properties.journey);
+    return Response.json({ status:'completed', usage:{input_tokens:40,output_tokens:70,total_tokens:110},
+      output:[{type:'message', role:'assistant', content:[{type:'output_text',text:JSON.stringify({journey,content})}]}] });
+  });
+  const draft = await request('generate', { preset:'auto', brief:{genre:'other',purpose:'日本茶',name:'朝露茶寮'} });
+  assert.deepEqual(draft.style.journey, {enabled, ...journey});
+  assert.ok(draft.html.includes('data-plan='));
+  const {draftId,style} = draft;
+  style.journey.aside.touch = 'scatter';
+  const edited = await request('presets',{draftId,content,style});
+  assert.deepEqual(edited.style, style);
+  style.journey.glyph = 'M1 2 L300 30 Z';
+  await request('presets',{draftId,content,style},400);
+  style.journey.glyph = 'M0 0 Z"><script>';
+  await request('presets',{draftId,content,style},400);
+  assert.equal(calls,1);
+  assert.equal((await request('status')).ledger.totalTokens,110);
+});
+
+test('D renders locally, advances the illustrated index and respects reduced motion', async t => {
+  const request = await setup(t);
+  const { html } = await request('presets',{id:'reef'});
+  assert.ok(Buffer.byteLength(html) <= 300*1024 && html.includes('--art-whale:url('));
+  const browser = await chromium.launch(await chromiumOptions());
+  t.after(()=>browser.close());
+  const page = await browser.newPage({offline:true, reducedMotion:'reduce', viewport:{width:390,height:844}});
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.setContent(html);
+  assert.equal(await page.locator('.pause').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('.sp-plate').count(),3);
+  await page.locator('.next').click({timeout:4500});
+  assert.equal(await page.locator('article:visible h3').innerText(),'オウムガイ');
+  assert.deepEqual(errors,[]);
+});
+
+test('a single matching cover is independent from the index and honours no-photo briefs', async () => {
+  const {journey,content} = structuredClone(samples.find(item=>item.id==='reef'));
+  journey.cover = content.items[0].art = 'graphic';
+  const options = {
+    apiKey:'local-fixture', limits:{}, ledger:{ reserve() {}, finish() {} },
+    fetchImpl: async () => Response.json({ status:'completed',usage:{input_tokens:5,output_tokens:10,total_tokens:15},
+      output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify({journey,content})}]}] }),
+  };
+  for (const photoPreference of ['', 'no']) {
+    const brief = {genre:'other',purpose:'水族館',name:'潮',photoPreference};
+    const draft = await generatePreset({brief,preset:'d'},undefined,options);
+    assert.equal(draft.style.journey.cover,photoPreference?'graphic':'whale');
+    assert.equal(draft.html.includes('--art-whale:url('),!photoPreference);
+    assert.equal(draft.content.items[0].scene,'octopus');
+    assert.equal(draft.content.items[0].art,'graphic');
+  }
 });
 
 test('offline C cover responds to taps and chapters work in both directions with reduced motion', async t => {
