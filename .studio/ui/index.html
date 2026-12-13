@@ -20,42 +20,101 @@
     <div class="intro">
       <div>
         <h1>ホームページ制作室</h1>
-        <p>ジャンルを選び、名前を入れると、1ページのサイトを作れます。</p>
+        <p id="intro">ジャンルを選び、名前を入れると、1ページのサイトを作れます。</p>
       </div>
       <dl class="meter">
         <div><dt>生成・修正回数</dt><dd id="calls">—</dd></div>
         <div><dt>累計トークン</dt><dd id="tokens">—</dd></div>
       </dl>
     </div>
+    <section id="presets" aria-label="完成作例" hidden>
+      <p>作例を試す <small>編集も無料</small></p>
+      <div id="samples"></div>
+      <p class="feedback" role="status" id="sample-status"></p>
+    </section>
     <div class="workspace">
       <section class="panel brief-panel" aria-labelledby="brief-title">
         <h2 id="brief-title">どんなサイトを作りますか？</h2>
-        <p><a href="/studio/designs/" target="_blank" rel="noopener">デザイン10選を見比べる ↗</a></p>
-        <form id="brief-form" autocomplete="off">
-          <fieldset id="brief-fields">
-            <label for="genre">ジャンル <small>必須</small></label>
-            <select id="genre" name="genre" required>
-              <option value="" disabled selected>選んでください</option>
-              <option value="food">飲食店・カフェ</option>
-              <option value="portfolio">作品・活動の紹介</option>
-              <option value="event">イベント・公演</option>
-              <option value="service">教室・サービスの案内</option>
-              <option value="shop">お店・商品の紹介</option>
-              <option value="other">その他（自由に記入）</option>
-            </select>
-            <div id="custom-purpose" hidden>
-              <label for="purpose">何のサイトですか？</label>
-              <input id="purpose" name="purpose" maxlength="120" disabled placeholder="例）町内会のお知らせ">
+        <form id="preset-editor" hidden autocomplete="off">
+          <fieldset id="preset-fields">
+            <div class="edit-row">
+              <strong>ページ全体</strong>
+              <button type="button" id="undo-edit" class="quiet">↶ 元に戻す</button>
             </div>
-            <label for="designId">デザイン</label>
-            <select name="designId" id="designId"><option value="">おまかせ</option></select>
-            <div id="design-preview" hidden><a id="design-page" target="_blank" rel="noopener">作例を最後まで見る ↗<img id="design-shot" alt="選んだ作例の表紙"></a></div>
-            <label for="name">サイトの名前 <small>必須</small></label>
-            <input id="name" name="name" maxlength="120" required placeholder="例）喫茶 灯り">
-            <label for="request">載せたいこと <small>任意</small></label>
-            <textarea id="request" name="request" rows="2" maxlength="1200" placeholder="例）朝8時から。自家焙煎のコーヒーと厚切りトーストを紹介したい。"></textarea>
-            <details id="visual-settings">
-              <summary>色や写真の希望 <small>任意</small></summary>
+            <div class="layout-picks" role="group" aria-label="ページ全体のデザイン">
+              <button type="button" data-layout="0"><i aria-hidden="true"></i>A　見開き</button>
+              <button type="button" data-layout="1"><i aria-hidden="true"></i>B　ポスター</button>
+            </div>
+            <button type="button" class="quiet" id="shuffle-layout">全体をランダムに組み替える</button>
+            <div class="color-fields">
+              <div>
+                <label for="edit-mainColor">メインの色</label>
+                <div class="tint"><input type="color" aria-label="メインの色を選ぶ"><input id="edit-mainColor" maxlength="7" pattern="#[0-9a-fA-F]{6}" required title="#と6桁のカラーコード"></div>
+              </div>
+              <div>
+                <label for="edit-subColor">サブの色</label>
+                <div class="tint"><input type="color" aria-label="サブの色を選ぶ"><input id="edit-subColor" maxlength="7" pattern="#[0-9a-fA-F]{6}" required title="#と6桁のカラーコード"></div>
+              </div>
+            </div>
+            <div class="edit-row section-title">
+              <label for="edit-section">部分ごとに編集</label>
+              <label class="motion-toggle"><input type="checkbox" id="section-motion"> 動き</label>
+            </div>
+            <select id="edit-section">
+              <option value="header">01　ヘッダー</option>
+              <option value="hero" selected>02　表紙</option>
+              <option value="collection">03　ラインナップ</option>
+              <option value="story">04　詳しい紹介</option>
+              <option value="contact">05　お問い合わせ</option>
+              <option value="footer">06　フッター</option>
+            </select>
+            <div class="variant-picks" role="group" aria-label="選んだ部分のデザイン">
+              <button type="button" data-variant="0">A</button>
+              <button type="button" data-variant="1">B</button>
+              <button type="button" id="shuffle-section">別案</button>
+            </div>
+            <div class="edit-row effect-row">
+              <label for="section-effect">動きの種類</label>
+              <select id="section-effect">
+                <option value="auto">おすすめ</option>
+                <option value="float">ふわっと</option>
+                <option value="wipe">幕を開く</option>
+                <option value="rhythm">リズミカル</option>
+              </select>
+            </div>
+            <label for="edit-name">サイト名</label>
+            <input id="edit-name" required maxlength="120">
+            <div id="content-fields"></div>
+            <div class="edit-actions">
+              <button type="submit" class="primary" id="apply-content">変更を反映</button>
+              <button type="button" class="secondary" id="see-preview">プレビューを見る ↑</button>
+            </div>
+          </fieldset>
+          <p class="feedback" id="edit-status" role="status"></p>
+        </form>
+        <details id="new-site" open>
+          <summary>AIで新しいサイトを作る</summary>
+          <form id="brief-form" autocomplete="off">
+            <fieldset id="brief-fields">
+              <label for="genre">ジャンル <small>必須</small></label>
+              <select id="genre" name="genre" required>
+                <option value="" disabled selected>選んでください</option>
+                <option value="food">飲食店・カフェ</option>
+                <option value="portfolio">作品・活動の紹介</option>
+                <option value="event">イベント・公演</option>
+                <option value="service">教室・サービスの案内</option>
+                <option value="shop">お店・商品の紹介</option>
+                <option value="other">その他（自由に記入）</option>
+              </select>
+              <div id="custom-purpose" hidden>
+                <label for="purpose">何のサイトですか？</label>
+                <input id="purpose" name="purpose" maxlength="120" disabled placeholder="例）町内会のお知らせ">
+              </div>
+              <label for="name">サイトの名前 <small>必須</small></label>
+              <input id="name" name="name" maxlength="120" required placeholder="例）喫茶 灯り">
+              <label for="designId">デザイン</label>
+              <select name="designId" id="designId"><option value="">おまかせ</option></select>
+              <div id="design-preview" hidden><a id="design-page" target="_blank" rel="noopener">作例を最後まで見る ↗<img id="design-shot" alt="選んだ作例の表紙"></a></div>
               <div class="color-fields">
                 <div>
                   <label for="mainColor">メインの色</label>
@@ -66,20 +125,34 @@
                   <div class="color-field"><i aria-hidden="true"></i><select id="subColor" name="subColor"></select></div>
                 </div>
               </div>
-              <label for="photoPreference">写真を使いますか？</label>
-              <select id="photoPreference" name="photoPreference">
-                <option value="">おまかせ</option>
-                <option value="yes">はい（合う素材があれば）</option>
-                <option value="no">いいえ、使わない</option>
-              </select>
-            </details>
-          </fieldset>
-          <button id="generate" class="primary" type="submit" disabled>サイトを生成</button>
-          <p class="feedback" id="live-mode">新規生成は実例のWeb検索1回・設計・制作・画面確認後の仕上げを含め最大5回、追加指示による修正は1回、APIを使用します。</p>
-          <p class="feedback" role="status" id="generate-status"></p>
-        </form>
+              <label for="request">載せたいこと <small>任意</small></label>
+              <textarea id="request" name="request" rows="2" maxlength="1200" placeholder="例）朝8時から。自家焙煎のコーヒーと厚切りトーストを紹介したい。"></textarea>
+              <details id="visual-settings">
+                <summary>雰囲気と写真の希望 <small>任意</small></summary>
+                <label for="mood">どんな雰囲気にしますか？</label>
+                <input id="mood" name="mood" list="mood-examples" maxlength="160" placeholder="候補から選ぶか、自由に入力">
+                <datalist id="mood-examples">
+                  <option value="やさしく、あたたかい"></option>
+                  <option value="明るく、わくわくする"></option>
+                  <option value="静かで、上品な感じ"></option>
+                  <option value="きりっと、かっこよく"></option>
+                  <option value="少し懐かしく、親しみやすい"></option>
+                </datalist>
+                <label for="photoPreference">写真を使いますか？</label>
+                <select id="photoPreference" name="photoPreference">
+                  <option value="">おまかせ</option>
+                  <option value="yes">はい（合う素材があれば）</option>
+                  <option value="no">いいえ、使わない</option>
+                </select>
+              </details>
+            </fieldset>
+            <button id="generate" class="primary" type="submit" disabled>サイトを生成</button>
+            <p class="feedback" id="live-mode"></p>
+          </form>
+        </details>
+        <p class="feedback" role="status" id="generate-status"></p>
         <div class="examples" id="examples" hidden>
-          <label for="example-list">生成済みの作例を試す</label>
+          <div class="edit-row"><label for="example-list">従来の作例</label><a href="/studio/designs/" target="_blank" rel="noopener">デザイン10選 ↗</a></div>
           <div class="offer-picker">
             <select id="example-list"></select>
             <button id="load-example" class="secondary" type="button" disabled>作例を開く</button>
@@ -119,6 +192,7 @@
             </select>
           </label>
           <button id="edit-draft" class="secondary" type="button" hidden>この初稿を編集</button>
+          <button id="see-editor" class="secondary" type="button">編集する ↓</button>
           <button id="download" class="secondary" type="button" disabled>HTMLを保存</button>
         </div>
         <p id="artwork-status" class="feedback cover-feedback" role="status"></p>

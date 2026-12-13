@@ -31,6 +31,7 @@ test('only a confirmed and released version delivers its frozen HTML after resta
   await operator.locator('#genre').selectOption('other');
   await operator.locator('#purpose').fill('喫茶店の案内');
   await operator.locator('#name').fill('喫茶室');
+  await operator.locator('#designId').selectOption('legacy');
   await operator.locator('#generate').click();
   await operator.frameLocator('#preview').getByText('本文の検証用テキスト1').waitFor();
   await operator.locator('#artwork').selectOption('coffee');

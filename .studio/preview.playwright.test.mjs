@@ -23,6 +23,7 @@ test('the sandbox decodes the embedded editorial art and keeps fragment navigati
   await page.goto(app.origin + '/studio/');
   await page.locator('#genre').selectOption('food');
   await page.locator('#name').fill(site.title);
+  await page.locator('#designId').selectOption('legacy');
   await page.getByRole('button', { name: 'サイトを生成' }).click();
   const iframe = page.frameLocator('#preview');
   const width = await iframe.getByRole('img', { name: '窓辺の珈琲' }).evaluate(async image => {

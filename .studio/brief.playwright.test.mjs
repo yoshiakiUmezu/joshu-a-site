@@ -24,9 +24,13 @@ test('beginners can select a genre, revise their choices and reuse earlier examp
         output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: JSON.stringify(site) }] }] });
     },
   });
-  t.after(async () => { await app.close(); await rm(dir, { recursive: true, force: true }); });
-  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
-  t.after(() => browser.close());
+  let browser;
+  t.after(async () => {
+    await browser?.close();
+    await app.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
   const page = await browser.newPage({
     httpCredentials: { username: 'developer', password, origin: app.origin }, viewport: { width: 320, height: 780 },
   });

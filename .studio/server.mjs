@@ -8,6 +8,8 @@ import { COVER_IDS, validMaterialSet, buildResponseRequest, callResponses, reque
 import { openLedger } from './ledger.mjs';
 import { createDeliveryStore, inspectDraft } from './delivery.mjs';
 import { reviewPage } from './review.mjs';
+import { art, editPreset, generatePreset, samples } from './presets/model.mjs';
+import { scriptHash } from './presets/render.mjs';
 
 const defaults = { maxCalls: 6, maxTotalTokens: 240_000, maxOutputTokens: MAX_OUTPUT_TOKENS, maxHtmlBytes: MAX_HTML_BYTES };
 const designs = JSON.parse(await readFile(new URL('./designs/catalog.json', import.meta.url), 'utf8'));
@@ -37,7 +39,12 @@ async function loadDesignInstructions() {
     const inside = relative(root, file);
     if (!isAbsolute(inside) && !inside.startsWith('..' + sep)) throw new Error();
     const module = await import(pathToFileURL(file).href);
-    if (typeof module.designInstructions === 'function') return module.designInstructions;
+    if (typeof module.designInstructions === 'function') {
+      const presetNotes = await readFile(join(dirname(root), 'studio-preset-policy.txt'), 'utf8')
+        .catch(error => { if (error.code !== 'ENOENT') throw error; return ''; });
+      if (Buffer.byteLength(presetNotes) > 8192) throw new Error();
+      return (brief, context) => context.preset ? { presetNotes } : module.designInstructions(brief, context);
+    }
   } catch { /* Never include the private module or its contents in diagnostics. */ }
   throw new Error('非公開の制作設定を読み込めません。リポジトリ外の設定ファイルを確認してください。');
 }
@@ -84,7 +91,9 @@ async function readInput(req) {
       || Buffer.byteLength(previousHtml) > MAX_HTML_BYTES || !!instruction.trim() !== !!previousHtml.trim()) {
     throw fail(400, '修正には現在のHTMLと800字以内の追加指示が必要です。');
   }
-  return { brief, instruction: instruction.trim(), previousHtml: previousHtml.trim() };
+  const preset = data.preset ?? '';
+  if (!['', 'auto', 'a', 'b'].includes(preset) || (preset && brief.designId)) throw fail(400, '仕上がりを選び直してください。');
+  return { brief, instruction: instruction.trim(), previousHtml: previousHtml.trim(), preset, draftId:data.draftId };
 }
 
 export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetchImpl = fetch, limits = defaults, examplesOnly = false, designInstructions }) {
@@ -95,6 +104,11 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
   const auth = digest('Basic ' + Buffer.from('developer:' + password).toString('base64'));
   const store = createDeliveryStore(join(dirname(ledgerPath), 'deliveries'));
   const drafts = new Map();
+  function savePreset(result) {
+    const draftId = randomUUID();
+    drafts.set(draftId, { ...result, name:result.brief.name });
+    return { draftId, ...result };
+  }
   const pendingOffers = new Map();
   const examples = JSON.parse(await readFile(new URL('./examples.json', import.meta.url), 'utf8'));
   let ledger;
@@ -108,7 +122,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'self' '${scriptHash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`);
     try {
       if (('http://' + req.headers.host) !== origin) throw fail(403, 'このホストからは利用できません。');
       if (req.url.startsWith('/review/')) {
@@ -148,10 +162,15 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       }
       if (req.method === 'GET' && req.url === '/api/status') return json(200, {
         limits, ledger: ledger.summary(), liveEnabled: !examplesOnly, designs,
+        presets: samples.map(({ id, brief }) => ({ id, name: brief.name, brief })), presetArt:art,
         examples: examples.map(({ id, brief }) => ({ id, name: brief.name, brief })),
       });
       if (req.method === 'GET' && req.url === '/api/offers') return json(200, { offers: await store.list() });
       if (req.method === 'POST' && req.headers.origin !== origin) throw fail(403, '制作画面から送信してください。');
+      if (req.method === 'POST' && req.url === '/api/presets') {
+        const data = await readJson(req, 64 * 1024);
+        return json(200, savePreset(editPreset(data, drafts.get(data.draftId))));
+      }
       if (req.method === 'POST' && req.url === '/api/examples') {
         const { id } = await readJson(req, 512);
         const example = examples.find(item => item.id === id);
@@ -165,7 +184,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
         const { draftId, choice, sha256 } = await readJson(req, 2048);
         const draft = drafts.get(draftId);
         if (!draft) throw fail(404, 'この制作結果が見つかりません。');
-        if (!['auto', ...COVER_IDS].includes(choice) || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256)) {
+        if ((draft.content && choice !== 'auto') || !['auto', ...COVER_IDS].includes(choice) || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256)) {
           throw fail(400, '使用する表紙画像とHTMLの版を確認してください。');
         }
         const key = [draftId, choice, sha256].join('/');
@@ -185,6 +204,13 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       if (req.method !== 'POST') throw fail(405, 'POSTで送信してください。');
       if (examplesOnly) throw fail(403, '作例モードです。実際のAI生成は通常の制作室で利用できます。');
       const input = await readInput(req);
+      if (input.preset) {
+        const previous = input.instruction ? drafts.get(input.draftId) : undefined;
+        const plan = designInstructions(input.brief, { preset:input.preset, instruction:input.instruction });
+        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger, instructions:plan.presetNotes });
+        const layout = await inspectDraft(result.html);
+        return json(200, { ...savePreset(result), layout, ledger:ledger.summary() });
+      }
       const plan = { ...designInstructions(input.brief, { instruction: input.instruction }) };
       const notes = plan?.notes;
       if (typeof notes !== 'string' || !notes.trim() || Buffer.byteLength(notes) > 16 * 1024) {
