@@ -42,8 +42,9 @@
               <button type="button" id="undo-edit" class="quiet">↶ 元に戻す</button>
             </div>
             <div class="layout-picks" role="group" aria-label="ページ全体のデザイン">
-              <button type="button" data-layout="0"><i aria-hidden="true"></i>A　見開き</button>
-              <button type="button" data-layout="1"><i aria-hidden="true"></i>B　ポスター</button>
+              <button type="button" data-layout="0"><i aria-hidden="true"></i>A 見開き</button>
+              <button type="button" data-layout="1"><i aria-hidden="true"></i>B ポスター</button>
+              <button type="button" data-layout="2"><i aria-hidden="true"></i>C 動く情景</button>
             </div>
             <button type="button" class="quiet" id="shuffle-layout">全体をランダムに組み替える</button>
             <div class="color-fields">
@@ -71,7 +72,12 @@
             <div class="variant-picks" role="group" aria-label="選んだ部分のデザイン">
               <button type="button" data-variant="0">A</button>
               <button type="button" data-variant="1">B</button>
+              <button type="button" data-variant="2">C</button>
               <button type="button" id="shuffle-section">別案</button>
+            </div>
+            <div class="edit-row effect-row" id="motif-row" hidden>
+              <label for="hero-motif">表紙の演出</label>
+              <select id="hero-motif"></select>
             </div>
             <div class="edit-row effect-row">
               <label for="section-effect">動きの種類</label>

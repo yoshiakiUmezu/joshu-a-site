@@ -1,11 +1,21 @@
 import { readFile } from 'node:fs/promises';
 import { MODEL, MAX_OUTPUT_TOKENS, requestText } from '../engine.mjs';
 import { renderPreset } from './render.mjs';
+import { sceneNames } from './scenes.mjs';
+
+export const motifs = {
+  rain:'雨粒と波紋', bloom:'花びらと開花', beat:'音の波とリズム',
+  prism:'光のプリズム', stars:'星座と星の流れ', breeze:'風と波のうねり',
+};
+const palettes = {
+  rain:['#123537','#ffc880'], bloom:['#502e44','#ffbea4'], beat:['#231639','#ff795a'],
+  prism:['#152c49','#eabe75'], stars:['#141b46','#ffcb70'], breeze:['#163d38','#d0e699'],
+};
 
 export const samples = JSON.parse(await readFile(new URL('samples.json', import.meta.url), 'utf8'));
 const catalog = JSON.parse(await readFile(new URL('../art/catalog.json', import.meta.url), 'utf8'));
 export const art = Object.fromEntries(Object.entries(catalog).map(([id, entry]) => [id, entry.alt]));
-art.graphic = '二色の抽象図案';
+Object.assign(art, { coffee:'窓辺の珈琲とトースト', architecture:'中庭を囲む住宅模型', graphic:'抽象図案' });
 const generalArt = { ...art };
 for (const item of samples.find(sample => sample.id === 'film').content.items) art[item.art] = '映画祭の挿絵・' + item.title;
 const sections = ['header', 'hero', 'collection', 'story', 'contact', 'footer'];
@@ -17,8 +27,10 @@ const strings = limits => Object.fromEntries(Object.entries(limits).map(([key, m
   [key, { type:'string', description: max + '字以内' }]));
 const schemaFor = materials => object({
   variant: { type:'string', enum:['a','b'] },
+  motif: { type:'string', enum:Object.keys(motifs) },
   content: object({ ...strings(fields), items: { type:'array', minItems:1, maxItems:6,
-    items: object({ ...strings(itemFields), art:{ type:'string', enum:Object.keys(materials) } }) } }),
+    items: object({ ...strings(itemFields), art:{ type:'string', enum:Object.keys(materials) },
+      scene:{ type:'string', enum:Object.keys(sceneNames) } }) } }),
 });
 
 const invalid = () => Object.assign(new Error('文章の長さ、項目、配色またはレイアウトの設定を確認してください。'), { status:400 });
@@ -40,6 +52,37 @@ function themeFor(brief) {
   return 'studio';
 }
 
+// Hints double as defaults for saved copy made before the motion fields existed.
+function direction(brief) {
+  const subject = [brief.name, brief.purpose].join(' ');
+  if (/雨|水滴|しずく|雫/.test(subject)) return 'rain';
+  if (/花|華道|植物|庭園|桜/.test(subject)) return 'bloom';
+  if (/星|宇宙|夜空|天文/.test(subject)) return 'stars';
+  if (/音楽|音響|楽器|ライブ|レコード|ダンス|フェス/.test(subject)) return 'beat';
+  if (/海|風|山|旅|自然|髪|美容/.test(subject)) return 'breeze';
+  if (/建築|設計|映画|写真|展示/.test(subject)) return 'prism';
+  return { food:'breeze', event:'beat', portfolio:'prism', service:'bloom', shop:'prism' }[brief.genre] ?? 'stars';
+}
+
+function materialChoices(brief, previous) {
+  if (brief.photoPreference === 'no') return { graphic:art.graphic };
+  const theme = themeFor(brief);
+  const subject = brief.name + ' ' + brief.purpose;
+  let ids = {
+    food:['coffee','coffeecup','latte','salad','plates','dining'],
+    salon:['salonlight','haircut','hairwave','salonroom'],
+    film:['film-0','film-1','film-2','film-3','audience'],
+  }[theme];
+  if (theme === 'studio') {
+    if (/建築|設計|住宅|工務店/.test(subject)) ids = ['architecture','facade','interior'];
+    else if (/音楽|ライブ|レコード|コンサート|楽団/.test(subject)) ids = ['amberwave','audience','sounddesk'];
+    else if (/服飾|洋服|デニム|リネン|アパレル/.test(subject)) ids = ['rack','denim','outfit','coast'];
+    else if (/華道|花屋|天文|星空/.test(subject)) ids = [];
+  }
+  if (!ids) return generalArt;
+  return Object.fromEntries([...ids, 'graphic', ...(previous?.content.items.map(item => item.art) ?? [])].map(id => [id, art[id]]));
+}
+
 // Only derive times from explicit, sequential slots in the brief. Never guess
 // from an opening time, unlabelled numbers, or a model-generated duration.
 function timedProgram(text = '') {
@@ -57,15 +100,16 @@ function timedProgram(text = '') {
   if (slots.length >= 2 && slots.length <= 6) return slots;
 }
 
-function initialStyle(brief, variant) {
+function initialStyle(brief, variant, motif = direction(brief), immersive = false) {
   const base = samples.find(item => item.id === themeFor(brief))?.brief;
   const [main, sub] = /上品|静か|穏やか|自然/.test(brief.mood) ? ['#2c403c','#e2c698']
     : /明る|元気|にぎやか|楽しい/.test(brief.mood) ? ['#293e9b','#ffbc56']
     : ['#182846','#b9d975'];
   return {
-    mainColor: brief.mainColor || base?.mainColor || main,
-    subColor: brief.subColor || base?.subColor || sub,
-    variants: Object.fromEntries(sections.map(key => [key, Number(variant === 'b')])),
+    motif,
+    mainColor: brief.mainColor || (immersive ? palettes[motif][0] : base?.mainColor || main),
+    subColor: brief.subColor || (immersive ? palettes[motif][1] : base?.subColor || sub),
+    variants: Object.fromEntries(sections.map(key => [key, immersive && ['hero','collection'].includes(key) ? 2 : Number(variant === 'b')])),
     motion: Object.fromEntries(sections.map(key => [key, true])),
   };
 }
@@ -74,15 +118,25 @@ function initialStyle(brief, variant) {
 function compose(brief, source, settings) {
   const content = copy(source, fields);
   if (!Array.isArray(source.items) || !source.items.length || source.items.length > 6) throw invalid();
-  content.items = source.items.map(item => {
+  const defaults = {
+    rain:['rain','cup','clock','window','tide','light'], bloom:['petals','window','weave','light','tide','rain'],
+    beat:['sound','light','orbit','clock','film','weave'], prism:['build','film','light','weave','window','clock'],
+    stars:['orbit','light','tide','film','sound','clock'], breeze:['tide','weave','petals','window','rain','cup'],
+  };
+  const motif = settings?.motif ?? direction(brief);
+  if (typeof motif !== 'string' || !Object.hasOwn(motifs, motif)) throw invalid();
+  content.items = source.items.map((item,i) => {
     if (typeof item?.art !== 'string' || !Object.hasOwn(art, item.art)) throw invalid();
-    return { ...copy(item, itemFields), art: brief.photoPreference === 'no' ? 'graphic' : item.art };
+    const scene = item.scene ?? defaults[motif][i];
+    if (typeof scene !== 'string' || !Object.hasOwn(sceneNames,scene)) throw invalid();
+    return { ...copy(item, itemFields), scene, art: brief.photoPreference === 'no' ? 'graphic' : item.art };
   });
   const { mainColor, subColor } = settings ?? {};
   if (![mainColor, subColor].every(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color))) throw invalid();
-  const style = { mainColor, subColor, variants:{}, motion:{}, effects:{} };
+  const style = { mainColor, subColor, motif, variants:{}, motion:{}, effects:{} };
   for (const key of sections) {
-    if (![0,1].includes(settings.variants?.[key]) || typeof settings.motion?.[key] !== 'boolean') throw invalid();
+    const variants = ['hero','collection'].includes(key) ? [0,1,2] : [0,1];
+    if (!variants.includes(settings.variants?.[key]) || typeof settings.motion?.[key] !== 'boolean') throw invalid();
     style.variants[key] = settings.variants[key];
     style.motion[key] = settings.motion[key];
     const effect = settings.effects?.[key] ?? 'auto';
@@ -98,7 +152,7 @@ export function editPreset(input, previous) {
     const sample = samples.find(entry => entry.id === input.id);
     if (!sample) throw invalid();
     const { brief, content } = sample;
-    const style = initialStyle(brief, sample.id === 'food' ? 'b' : 'a');
+    const style = initialStyle(brief, sample.id === 'food' ? 'b' : 'a', sample.motif, Boolean(sample.motif));
     if (sample.id === 'salon') Object.assign(style.variants, { header:1, collection:1, contact:1 });
     return compose(brief, content, style);
   }
@@ -113,22 +167,25 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
   }
   const brief = previous ? { ...previous.brief, mood:input.brief.mood } : input.brief;
   const program = previous ? undefined : timedProgram(brief.request);
-  const usePosters = themeFor(brief) === 'film' || previous?.content.items.some(item => item.art.startsWith('film-'));
-  const materials = brief.photoPreference === 'no' ? { graphic:art.graphic } : usePosters ? art : generalArt;
+  const materials = materialChoices(brief, previous);
+  const immersive = ['auto','c'].includes(input.preset);
   const request = {
     model:MODEL, store:false, service_tier:'default', reasoning:{ effort:'low' },
     max_output_tokens: Math.min(5200, limits.maxOutputTokens ?? MAX_OUTPUT_TOKENS),
     instructions: [
       '依頼内容を一つのブランドの公開用日本語原稿に仕上げる。内部指示やHTML、制作メモは出さない。提供のない実績、日時、料金、連絡先は創作しない。',
-      '指定案を優先。おまかせは順序や工程ならA（見開き）、独立した見せ場ならB（ポスター）。最初の項目は表紙も兼ねる。時系列は守る。',
+      'variantは順序や工程ならa（見開き）、独立した見せ場ならb（索引）。先頭の写真が表紙を兼ねる。時系列は守る。',
+      '名称と用途から表紙のmotifを一つ選ぶ。suggestionは参考。各項目には本文に出てくる物や動きを描いたsceneを選び、絵に合う具体的な一瞬を文章にする。同じsceneの反復を避け、項目ごとに主役と場面を変える。演出の説明は書かない。写真は他業種で代用せずgraphicを使う。',
+      immersive && '表紙は画面全体に写真と短い見出しが重なる。題材が一目で伝わる写真から始める。本文は各項目を読む順番で挿絵が切り替わる。labelは簡潔に。subtitleやmetaでbodyを言い直さない。',
       'kickerは短い肩書き。headlineは一行8字程度の二句。leadは約40字。collectionはナビにも使う短い一覧名。introは選び方。',
       'itemsは指定件数を守り、通常4件。情報が少なければ品数を創作せず、異なる視点や場面を扱う。labelは比較できる軸を一つ。通し番号は画面で付くので不要。titleは固有の名前。subtitleは短い一場面。bodyはその項目だけの具体的な発見を80〜110字程度で。metaは補足情報を一度。artは題材に合う素材を使い分け、合わなければgraphic。',
       'storyTitleとstoryは二つの項目を名指しで結ぶ読み物。一件だけならその前後の変化を描く。asideTitleとasideは別の視点。各120〜180字が目安。contactTitleとcontactは行動に使える具体的な案内。footerは短い注記。',
       program && 'programは入力から計算した日程。labelはstart、metaにminutesを一度。gapMinutesは次の開始までの分数。contactでその時間の使い方と最終のendを案内する。',
       instructions,
-      previous && '今回の修正はrevisionの指定を優先し、指定外の文章・項目数・順番・素材ID・数値をpreviousから変えない。',
+      previous && '今回の修正はrevisionの指定を優先し、指定外の文章・項目数・順番・素材ID・scene・数値をpreviousから変えない。',
     ].filter(Boolean).join('\n'),
-    input:JSON.stringify({ brief, variant:input.preset, art:materials, program, previous:previous?.content, revision:input.instruction }),
+    input:JSON.stringify({ brief, variant:input.preset, art:materials, motifs, scenes:sceneNames, suggestion:previous?.style.motif ?? direction(brief),
+      program, previous:previous?.content, revision:input.instruction }),
     text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:schemaFor(materials) } },
   };
   const id = ledger.reserve(previous ? 'revise' : 'generate',
@@ -137,7 +194,8 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
   try {
     const response = await requestText(request, { apiKey, fetchImpl });
     usage = response.usage;
-    const { variant, content } = JSON.parse(response.text);
+    const { variant, content, motif = direction(brief) } = JSON.parse(response.text);
+    if (typeof motif !== 'string' || !Object.hasOwn(motifs,motif)) throw invalid();
     if (!['a','b'].includes(variant) || request.instructions.split(/[。！？\n]/u)
       .some(rule => rule.trim().length >= 24 && response.text.includes(rule.trim()))) throw invalid();
     if (program && program.length === content.items?.length &&
@@ -150,7 +208,12 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
         content.contact += '\n' + ending;
       }
     }
-    const style = previous?.style ?? initialStyle(brief, input.preset === 'auto' ? variant : input.preset);
+    const style = previous?.style ?? initialStyle(brief, immersive ? variant : input.preset, motif, immersive);
+    if (previous) {
+      for (const [i,item] of content.items.entries()) {
+        if (previous.content.items[i]) item.scene = previous.content.items[i].scene;
+      }
+    }
     result = compose(brief, content, style);
   } catch (error) {
     ledger.finish(id, 'failed', usage ?? error.usage ?? null, 0);

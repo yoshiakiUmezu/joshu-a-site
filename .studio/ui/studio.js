@@ -18,12 +18,14 @@ const design = byId("designId");
 const editor = byId("preset-editor");
 const section = byId("edit-section");
 const effect = byId("section-effect");
+const motif = byId("hero-motif");
 const editStatus = byId("edit-status");
 const sampleStatus = byId("sample-status");
 const undo = [];
 let pending = false;
 let hasPresets = false;
 let presetArt = {};
+let scenes = {};
 const colorChoices = [
   ["", "おまかせ"], ["#FAF8F2", "白"], ["#22262A", "黒"], ["#275FA8", "青"],
   ["#305B47", "緑"], ["#AF483D", "赤"], ["#E09C52", "オレンジ"], ["#DEBF55", "黄"],
@@ -67,6 +69,18 @@ function showPurpose() {
 genre.addEventListener("change", () => {
   purpose.value = "";
   if (mood.value === currentSite?.brief.mood) mood.value = "";
+  // Don't carry the last site's sample text, design and colours to another genre.
+  if (currentSite?.content && genre.value !== currentSite.brief.genre) {
+    for (const key of ["request", "mainColor", "subColor", "photoPreference"]) {
+      const field = briefForm.elements.namedItem(key);
+      if (field?.value && field.value === currentSite.brief[key]) {
+        field.value = "";
+        if (key.endsWith("Color")) showColor(field);
+      }
+    }
+    if (design.value.startsWith("preset-")) design.value = "";
+    showDesign();
+  }
   showPurpose();
 });
 
@@ -81,13 +95,13 @@ function showDesign() {
   byId("design-shot").src = "/studio/designs/" + id + ".jpg";
 }
 function selectedDesign() {
-  return ["preset-a", "preset-b", "legacy"].includes(design.value) ? "" : design.value;
+  return ["preset-a", "preset-b", "preset-c", "legacy"].includes(design.value) ? "" : design.value;
 }
 design.addEventListener("change", showDesign);
 
 function showBrief(brief) {
   for (const field of briefForm.querySelectorAll("[name]")) field.value = brief[field.name] ?? "";
-  if (currentSite?.style) design.value = currentSite.style.variants.hero ? "preset-b" : "preset-a";
+  if (currentSite?.style) design.value = ["preset-a", "preset-b", "preset-c"][currentSite.style.variants.hero];
   if (hasPresets && !design.value && !currentSite?.content) design.value = "legacy";
   showDesign();
   if (!genre.value && brief.purpose) genre.value = "other";
@@ -310,6 +324,10 @@ const itemFields = [["label", "ラベル", 60], ["title", "タイトル", 120], 
 let edits;
 
 function sectionHash() {
+  if (section.value === "collection") {
+    const item = document.querySelector("#content-fields details[open]");
+    if (item) return "#item-" + item.dataset.index;
+  }
   return ["header", "hero"].includes(section.value) ? "" : "#" + section.value;
 }
 
@@ -329,16 +347,24 @@ function textFields(container, target, specs, prefix = "") {
 }
 
 function showMotion() {
-  const { motion, effects } = edits.style;
+  const { motion, effects, variants } = edits.style;
+  byId("motif-row").hidden = section.value !== "hero" || variants.hero !== 2;
+  motif.value = edits.style.motif;
+  motif.disabled = !motion.hero;
   byId("section-motion").checked = motion[section.value];
   effect.disabled = !motion[section.value];
   effect.value = effects?.[section.value] || "auto";
+}
+
+function variantCount(key) {
+  return key === "hero" || key === "collection" ? 3 : 2;
 }
 
 function showSection() {
   const key = section.value;
   const { content, style } = edits;
   for (const button of document.querySelectorAll("[data-variant]")) {
+    button.hidden = Number(button.dataset.variant) >= variantCount(key);
     button.setAttribute("aria-pressed", String(style.variants[key] === Number(button.dataset.variant)));
   }
   showMotion();
@@ -349,18 +375,24 @@ function showSection() {
   if (key !== "collection") return;
   content.items.forEach((item, index) => {
     const details = document.createElement("details");
+    details.dataset.index = index;
+    details.name = "lineup";
     const summary = document.createElement("summary");
     summary.textContent = (index + 1) + "　" + item.title;
     details.append(summary);
-    if (currentSite.brief.photoPreference !== "no") {
+    function itemChoice(key, title, choices) {
       const label = document.createElement("label");
       const select = document.createElement("select");
-      select.id = label.htmlFor = "edit-item-" + index + "-art";
-      label.textContent = index ? "素材" : "素材（表紙にも使用）";
-      for (const [id, title] of Object.entries(presetArt)) select.add(new Option(title, id));
-      select.value = item.art;
-      select.addEventListener("input", () => { item.art = select.value; });
+      select.id = label.htmlFor = "edit-item-" + index + "-" + key;
+      label.textContent = title;
+      for (const [id, name] of Object.entries(choices)) select.add(new Option(name, id));
+      select.value = item[key];
+      select.addEventListener("input", () => { item[key] = select.value; });
       details.append(label, select);
+    }
+    if (style.variants.collection === 2) itemChoice("scene", "情景のイラスト", scenes);
+    if (currentSite.brief.photoPreference !== "no") {
+      itemChoice("art", index ? "素材" : "素材（表紙にも使用）", presetArt);
     }
     textFields(details, item, itemFields, "item-" + index + "-");
     container.append(details);
@@ -381,7 +413,10 @@ function showEditor() {
     hex.value = hex.previousElementSibling.value = edits.style[key];
   }
   for (const button of document.querySelectorAll("[data-layout]")) {
-    const active = Object.values(edits.style.variants).every(value => value === Number(button.dataset.layout));
+    const { variants } = edits.style;
+    const layout = Number(button.dataset.layout);
+    const active = layout === 2 ? variants.hero === 2 && variants.collection === 2
+      : Object.values(variants).every(value => value === layout);
     button.setAttribute("aria-pressed", String(active));
   }
   showSection();
@@ -398,7 +433,7 @@ section.addEventListener("change", () => {
 
 editor.addEventListener("input", event => {
   const field = event.target;
-  if (field === section || field === effect || field.type === "checkbox") return;
+  if (field === section || field === effect || field === motif || field.type === "checkbox") return;
   if (field.type === "color") field.nextElementSibling.value = field.value.toUpperCase();
   if (field.closest(".tint") && field.type !== "color" && field.validity.valid) field.previousElementSibling.value = field.value;
   pending = true;
@@ -452,10 +487,12 @@ for (const button of document.querySelectorAll("[data-layout], #shuffle-layout")
   button.addEventListener("click", () => {
     saveEdits(({ variants }) => {
       for (const key of Object.keys(variants)) {
-        variants[key] = button.dataset.layout === undefined ? Math.floor(Math.random() * 2) : Number(button.dataset.layout);
+        const count = variantCount(key);
+        const layout = button.dataset.layout === undefined ? Math.floor(Math.random() * count) : Number(button.dataset.layout);
+        if (layout < count) variants[key] = layout;
       }
       if (button.id === "shuffle-layout" && Object.keys(variants).every(key => variants[key] === currentSite.style.variants[key])) {
-        variants.hero = 1 - variants.hero;
+        variants.hero = (variants.hero + 1) % variantCount("hero");
       }
     }, false, true);
   });
@@ -463,11 +500,14 @@ for (const button of document.querySelectorAll("[data-layout], #shuffle-layout")
 for (const button of document.querySelectorAll("[data-variant], #shuffle-section")) {
   button.addEventListener("click", () => saveEdits(({ variants }) => {
     const key = section.value;
-    variants[key] = button.dataset.variant === undefined ? 1 - variants[key] : Number(button.dataset.variant);
+    variants[key] = button.dataset.variant === undefined ? (variants[key] + 1) % variantCount(key) : Number(button.dataset.variant);
   }));
 }
 byId("section-motion").addEventListener("change", event => saveEdits(({ motion }) => {
   motion[section.value] = event.target.checked;
+}));
+motif.addEventListener("change", () => saveEdits(style => {
+  style.motif = motif.value;
 }));
 effect.addEventListener("change", () => saveEdits(style => {
   style.effects ??= {};
@@ -675,6 +715,7 @@ async function refreshLedger() {
   liveEnabled = status.liveEnabled;
   hasPresets = Boolean(status.presets?.length);
   presetArt = status.presetArt || {};
+  scenes = status.scenes || {};
   byId("presets").hidden = !hasPresets;
   byId("new-site").hidden = !liveEnabled;
   document.querySelector(".revision-panel").hidden = !liveEnabled;
@@ -684,16 +725,19 @@ async function refreshLedger() {
   }
   if (design.options.length === 1) {
     if (hasPresets) {
-      design.options[0].text = "おまかせ（あとから編集可）";
+      design.options[0].text = "おまかせ（題材に合う演出）";
       design.add(new Option("A　見開き", "preset-a"));
       design.add(new Option("B　ポスター", "preset-b"));
+      design.add(new Option("C　動く情景", "preset-c"));
       design.add(new Option("従来の自由設計", "legacy"));
+      for (const [id, name] of Object.entries(status.motifs || {})) motif.add(new Option(name, id));
       for (const { id, name } of status.presets) {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.sample = id;
         const genreLabel = document.createElement("span");
-        genreLabel.textContent = ({ film: "映画祭", food: "飲食店", salon: "美容室" })[id];
+        genreLabel.textContent = ({ rain: "喫茶店", music: "音楽", flower: "華道", build: "建築",
+          stars: "天体観測", ocean: "雑貨", film: "映画祭", food: "飲食店", salon: "美容室" })[id];
         button.append(genreLabel, name);
         button.addEventListener("click", () => openSample(id));
         byId("samples").append(button);

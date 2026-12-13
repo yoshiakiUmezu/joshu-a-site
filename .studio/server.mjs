@@ -8,7 +8,8 @@ import { COVER_IDS, validMaterialSet, buildResponseRequest, callResponses, reque
 import { openLedger } from './ledger.mjs';
 import { createDeliveryStore, inspectDraft } from './delivery.mjs';
 import { reviewPage } from './review.mjs';
-import { art, editPreset, generatePreset, samples } from './presets/model.mjs';
+import { art, editPreset, generatePreset, samples, motifs } from './presets/model.mjs';
+import { sceneNames } from './presets/scenes.mjs';
 import { scriptHash } from './presets/render.mjs';
 
 const defaults = { maxCalls: 6, maxTotalTokens: 240_000, maxOutputTokens: MAX_OUTPUT_TOKENS, maxHtmlBytes: MAX_HTML_BYTES };
@@ -106,7 +107,7 @@ async function readInput(req) {
     throw fail(400, '修正には現在のHTMLと800字以内の追加指示が必要です。');
   }
   const preset = data.preset ?? '';
-  if (!['', 'auto', 'a', 'b'].includes(preset) || (preset && brief.designId)) throw fail(400, '仕上がりを選び直してください。');
+  if (!['', 'auto', 'a', 'b', 'c'].includes(preset) || (preset && brief.designId)) throw fail(400, '仕上がりを選び直してください。');
   return { brief, instruction: instruction.trim(), previousHtml: previousHtml.trim(), preset, draftId:data.draftId };
 }
 
@@ -176,7 +177,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       }
       if (req.method === 'GET' && req.url === '/api/status') return json(200, {
         limits, ledger: ledger.summary(), liveEnabled: !examplesOnly, designs,
-        presets: samples.map(({ id, brief }) => ({ id, name: brief.name, brief })), presetArt:art,
+        presets: samples.map(({ id, brief }) => ({ id, name: brief.name, brief })), presetArt:art, motifs, scenes:sceneNames,
         examples: examples.map(({ id, brief }) => ({ id, name: brief.name, brief })),
       });
       if (req.method === 'GET' && req.url === '/api/offers') return json(200, { offers: await store.list() });

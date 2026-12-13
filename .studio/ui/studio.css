@@ -169,6 +169,12 @@ summary:focus-visible, #preset-fields select:focus-visible { outline: 2px solid 
 }
 #samples button::before { content: ""; display: inline-block; width: .52rem; height: .52rem; margin-right: .6rem; border-radius: 50%; background: var(--spot); }
 #samples button span { margin-right: .65rem; color: #b9c7da; }
+#samples button[data-sample="rain"] { --spot: #87c5de; }
+#samples button[data-sample="music"] { --spot: #bd9efb; }
+#samples button[data-sample="flower"] { --spot: #ec9bac; }
+#samples button[data-sample="build"] { --spot: #ddc894; }
+#samples button[data-sample="stars"] { --spot: #a5b6ff; }
+#samples button[data-sample="ocean"] { --spot: #83d4c9; }
 #samples button[data-sample="film"] { --spot: #fc8666; }
 #samples button[data-sample="food"] { --spot: #ecbc66; }
 #samples button[data-sample="salon"] { --spot: #91d3c2; }
@@ -181,11 +187,12 @@ summary:focus-visible, #preset-fields select:focus-visible { outline: 2px solid 
 .edit-row { justify-content: space-between; font-size: .9rem; }
 .quiet { padding: .35rem 0; min-height: 2.35rem; background: none; color: var(--blue); font-size: .82rem; font-weight: 500; }
 .quiet:hover:enabled { text-decoration: underline; text-underline-offset: .3em; }
-.layout-picks, .variant-picks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
-.layout-picks button { padding: .6rem .2rem; }
+.layout-picks, .variant-picks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: .4rem; }
+.layout-picks button { padding: .6rem .1rem; font-size: .81rem; }
 .layout-picks i { display: block; width: 3.7rem; height: 2.35rem; margin: 0 auto .45rem; border: 1px solid #7187a3; border-radius: 3px; }
 [data-layout="0"] i { background: linear-gradient(#cbddf5 0 0) 17% 40% / 31% 11% no-repeat, linear-gradient(#91a7c1 0 0) 15% 60% / 20% 5% no-repeat, linear-gradient(90deg, #111b27 49%, #759bc6 49%); }
 [data-layout="1"] i { background: linear-gradient(#f2f6ff 0 0) 50% 55% / 60% 14% no-repeat, linear-gradient(145deg, #668eba 52%, #334d6f 52%); }
+[data-layout="2"] i { background: radial-gradient(circle at 66% 52%, #ffe4a1 12%, transparent 14% 25%, #a7dddf 27% 29%, transparent 31% 47%, #78babe 49% 51%, transparent 53%), linear-gradient(145deg, #214c5e, #132036); }
 #shuffle-layout { display: block; margin-inline: auto; }
 .tint { background: #0b1016; border: 1px solid #414c5c; padding: .35rem .4rem; border-radius: .45rem; gap: .35rem; }
 .tint input { padding: 0; min-width: 0; border: none; font-size: .85rem; font-variant-numeric: tabular-nums; }
@@ -196,12 +203,12 @@ summary:focus-visible, #preset-fields select:focus-visible { outline: 2px solid 
 .section-title label { margin: 0; }
 .motion-toggle { cursor: pointer; padding: .15rem; }
 .motion-toggle input { width: 1.15rem; height: 1.15rem; accent-color: var(--blue); margin: 0; }
-.variant-picks { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: .45rem; }
+.variant-picks { margin-top: .45rem; }
 .variant-picks button { padding: .35rem; }
 .effect-row { margin-top: .65rem; }
 .effect-row label { margin: 0; }
-#preset-fields #section-effect { width: 62%; }
-#section-effect:disabled { opacity: .55; }
+#preset-fields .effect-row select { width: 62%; min-width: 0; }
+.effect-row select:disabled { opacity: .55; }
 #content-fields { margin-top: .85rem; overflow-wrap: anywhere; }
 #content-fields textarea { min-height: 5.5rem; }
 @media (min-width: 57.01rem) {
@@ -216,10 +223,13 @@ summary:focus-visible, #preset-fields select:focus-visible { outline: 2px solid 
   .editing .dimension { display: none; }
   .editing .preview-foot button { flex: 1; padding-inline: .25rem; font-size: .84rem; }
   #presets { gap: .5rem; }
-  #samples { width: 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; }
+  #samples { width: 100%; display: grid; grid-template-columns: repeat(auto-fit,minmax(5.2rem,1fr)); gap: .35rem; }
   #samples button { padding: .45rem .15rem; font-size: .78rem; line-height: 1.55; overflow-wrap: anywhere; text-wrap: balance; }
   #samples button::before { display: none; }
   #samples button span { display: block; margin: 0; }
   .intro { align-items: start; padding-block: 1rem; }
   .intro p { font-size: .9rem; }
+}
+@media (max-width: 30rem) {
+  #samples { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }

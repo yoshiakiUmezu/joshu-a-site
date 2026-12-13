@@ -67,7 +67,7 @@ test('explicit timed sessions supply gaps and a final time without another model
 test('offline presets allow section edits without changing other sections or spending credits', async t => {
   const request = await setup(t);
   const { presets } = await request('status');
-  for (const id of ['film', 'food', 'salon']) {
+  for (const { id } of samples) {
     assert.ok(presets.some(entry => entry.id === id));
     const { draftId, content, style } = await request('presets', { id });
     content.contactTitle = 'お問い合わせの前に';
@@ -90,6 +90,10 @@ test('invalid art and stale revisions are rejected before metering; failed model
     output:[{ type:'message', role:'assistant', content:[{ type:'output_text', text:'{}' }] }],
   }));
   const { draftId, content, style, brief } = await request('presets', { id:'film' });
+  await request('presets', { draftId, content, style:{ ...style, motif:'<script>' } }, 400);
+  content.items[0].scene = 'constructor';
+  await request('presets', { draftId, content, style }, 400);
+  content.items[0].scene = 'film';
   content.items[0].art = '../other';
   await request('presets', { draftId, content, style }, 400);
   await request('generate', { preset:'auto', brief, draftId, revision:'変更', previousHtml:'stale' }, 400);
@@ -133,21 +137,30 @@ test('preset generation and revision each request structured copy once and accou
   const requests = [];
   const request = await setup(t, async (_url, options) => {
     requests.push(JSON.parse(options.body));
-    const text = JSON.stringify({ variant: requests.length === 1 ? 'b' : 'a', content });
+    const text = JSON.stringify({ variant: requests.length === 1 ? 'b' : 'a', motif:requests.length===1?'rain':'beat', content });
     return Response.json({ status: 'completed', usage: { input_tokens: 80, output_tokens: 200, total_tokens: 280 },
       output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] }] });
   });
-  const sample = await request('presets', { id: 'food' });
+  const sample = await request('presets', { id: 'rain' });
   content = sample.content;
   content.storyTitle = '一皿を囲んで';
   const input = { brief: sample.brief, preset: 'auto' };
   const draft = await request('generate', input);
   assert.equal(requests.length, 1);
-  assert.equal(draft.style.variants.hero, 1);
+  assert.equal(draft.style.variants.hero, 2);
+  assert.equal(draft.style.variants.collection, 2);
+  assert.equal(draft.style.variants.story, 1);
+  assert.equal(draft.style.motif, 'rain');
+  const payload = JSON.parse(requests[0].input);
+  assert.equal(payload.suggestion,'rain');
+  assert.equal(Object.keys(payload.motifs).length,6);
+  assert.equal(Object.keys(payload.scenes).length,12);
+  assert.ok(!('salonroom' in payload.art));
   assert.ok(!requests[0].input.includes('film-0'));
   assert.ok(!JSON.stringify(requests[0].text.format.schema).includes('film-0'));
   assert.ok(draft.html.includes(content.storyTitle));
   const revision = '朝食の楽しさを伝えてください';
+  content.items[0].scene='orbit';
   content.storyTitle = '朝食の楽しみ';
   const edited = await request('generate', { ...input, revision, draftId: draft.draftId, previousHtml: draft.html });
   assert.equal(requests.length, 2);
@@ -155,7 +168,28 @@ test('preset generation and revision each request structured copy once and accou
   assert.ok(requests[1].input.includes(draft.content.storyTitle));
   assert.ok(!requests[1].input.includes('data:image'));
   assert.deepEqual(edited.style, draft.style);
+  assert.equal(edited.content.items[0].scene,'rain');
   assert.ok(edited.html.includes(content.storyTitle));
   assert.equal(edited.ledger.calls, 2);
   assert.equal(edited.ledger.totalTokens, 560);
+});
+
+test('offline C cover responds to taps and chapters work in both directions with reduced motion', async t => {
+  const request = await setup(t);
+  const { html } = await request('presets', { id:'music' });
+  const browser = await chromium.launch(await chromiumOptions());
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline:true, reducedMotion:'reduce', viewport:{width:390,height:576} });
+  page.setDefaultTimeout(3500);
+  await page.setContent(html);
+  assert.equal(await page.locator('.freeze').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
+  await page.locator('.discover').click();
+  assert.equal(await page.locator('.meter b').textContent(),'02');
+  await page.locator('.jump a').nth(3).click();
+  await page.waitForSelector('.scene.is-current[data-scene=orbit]');
+  await page.locator('.jump a').first().click();
+  await page.waitForSelector('.scene.is-current[data-scene=sound]');
+  assert.ok(await page.locator('.plates').evaluate(node=>node.getBoundingClientRect().bottom < innerHeight));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
