@@ -1,0 +1,122 @@
+import { journeyOptions, journeySchema, marineBrief } from './plan.mjs';
+
+// Fit the choices to the available illustrations. Unknown topics use Luna's own contour.
+export function directionFor(brief, edition = 0) {
+  const subject = brief.purpose + ' ' + brief.name;
+  const formats = ['immersive','folio','poster'];
+  function design(start, focus, secondary, accents, illustrations) {
+    return { format:formats[(start+edition)%3], edition, focus, secondary, accents, illustrations,
+      custom: Boolean(brief.mood || brief.request || brief.mainColor || brief.subColor) };
+  }
+  if (marineBrief(brief)) return design(0, 'fish','jelly',['spark'],['octopus','nautilus','angler']);
+  if (/天文|星空|宇宙|惑星|プラネタリウム/.test(subject)) return design(0,'planet','spark',['facet','glyph'],['orbit','light']);
+  if (/珈琲|コーヒー|喫茶|カフェ|coffee/i.test(subject)) return design(1,'coffee','grain',['glyph','spark'],['cup','window','clock','rain']);
+  if (/華道|生け花|いけばな|花屋|フラワー|植物園|園芸/.test(subject)) return design(1,'flower','petal',['leaf','glyph'],['petals','window','rain']);
+  if (/レコード|アナログ盤|ジャズ|音盤|vinyl/i.test(subject)) return design(2,'vinyl','note',['spark','glyph'],['sound','light']);
+  if (/お茶|茶寮|日本茶|茶園|茶房|紅茶/.test(subject)) return design(1,'leaf','petal',['grain','glyph'],['window','rain','petals']);
+  if (/音楽|ライブ|楽団|楽器|ピアノ|コンサート/.test(subject)) return design(2,'note','spark',['glyph','facet'],['sound','light']);
+  if (/美容室|ヘア|サロン/.test(subject)) return design(1,'leaf','glyph',['spark','petal'],['photo']);
+  if (/建築|設計|住宅/.test(subject)) return design(1,'facet','glyph',['spark','leaf'],['build','window','light']);
+  if (/映画|上映/.test(subject)) return design(2,'spark','glyph',['facet'],['film','light']);
+  if (/パン屋|ベーカリー|製パン/.test(subject)) return design(2,'bread','grain',['spark','glyph'],['window','light']);
+  if (/陶芸/.test(subject)) return design(1,'glyph','grain',['spark','facet'],['window','light']);
+  if (/古書|書店|図書館|絵本|出版/.test(subject)) return design(1,'book','spark',['glyph','facet'],['clock','window']);
+  if (/温泉|旅館/.test(subject)) return design(0,'glyph','leaf',['spark','petal'],['window','rain','petals']);
+  if (/ガラス工芸/.test(subject)) return design(2,'facet','spark',['glyph'],['light','window']);
+  const seed = Array.from(subject).reduce((sum,char)=>sum+char.codePointAt(0),0);
+  return design(({shop:1,food:1,event:2,portfolio:1})[brief.genre] ?? seed%3);
+}
+
+// Keep the paragraph and its moving subject together in the model's output.
+// The editor still receives the same flat copy, separate from animation settings.
+export function chapterSchema(direction, materials) {
+  const fields = { cover:{type:'string',enum:Object.keys(materials)}, ...journeySchema.properties };
+  const {focus, secondary, accents, edition, format} = direction;
+  const choice = values => ({type:'string',enum:values});
+  const canUsePhoto = Object.keys(materials).length>1;
+  const leadPhoto = canUsePhoto && (focus==='fish' || direction.illustrations?.includes('photo') ||
+    (focus==='coffee' && format!=='poster'));
+  if (leadPhoto) fields.cover = choice(Object.keys(materials).filter(key=>key!=='graphic'));
+  if (!direction.custom && edition!=null) {
+    if (focus==='coffee' && !leadPhoto) fields.cover = choice(['graphic']);
+    if (focus==='fish') fields.meter = choice(['depth']);
+    if (format==='poster') fields.palette = choice(['ember','indigo','forest']);
+    if (edition%3===1) fields.layout = choice(['right','center']);
+    if (edition%3===2) fields.layout = choice(['center','left']);
+  }
+  for (const key of ['hero','story','aside']) {
+    const spec = fields[key];
+    const properties = { ...spec.properties };
+    if (focus) {
+      // Vary the scale and the order. On a photographic cover let the primary illustration
+      // appear in the next scene rather than drawing a second copy over the photograph.
+      const groups = focus==='fish' ? [accents,[focus],[secondary]]
+        : leadPhoto ? [[secondary],[focus],accents]
+        : [[focus], [secondary], accents];
+      if (edition%3===2 && focus!=='fish') [groups[1],groups[2]] = [groups[2],groups[1]];
+      properties.subject = choice(groups[['hero','story','aside'].indexOf(key)]);
+      if (focus==='fish' && key==='story') properties.path = choice(['wave','spiral','drift']);
+      if (focus==='fish' && key==='hero') properties.touch = choice(['bubbles','ripple']);
+    } else if (edition!=null) {
+      properties.subject = choice({hero:['glyph'],story:['spark','petal','grain'],aside:['facet','leaf','note']}[key]);
+    }
+    const action = properties.subject.enum.length===1 && {
+      flower:['花をひらく','枝に花を咲かせる'], vinyl:['針を落とす','盤を回す'],
+      planet:['軌道を変える','衛星を巡らせる'], coffee:['珈琲を注ぐ','一杯を淹れる'],
+      book:['ページをめくる','次の頁をひらく'], bread:['パンを割る','焼きたてを割る'],
+    }[properties.subject.enum[0]];
+    if (action) properties.action = choice(action);
+    if (key!=='hero') {
+      properties.title = { type:'string',description:'この場面の見出し。各行8字以内で2行' };
+      properties.paragraph = { type:'string',description:'今選んだsubjectとその変化。本文45〜75字' };
+    }
+    fields[key] = { ...spec, properties, required:Object.keys(properties) };
+  }
+  return { ...journeySchema, properties:fields, required:Object.keys(fields) };
+}
+
+export function sceneChoices(all, direction, materials) {
+  if (direction.focus==='fish') return Object.fromEntries(direction.illustrations.map(k=>[k,all[k]]));
+  if (direction.illustrations?.includes('photo') && Object.keys(materials).length>1) return {photo:all.photo};
+  const entries = Object.entries(all).filter(([key]) =>
+    key==='glyph' || (key==='photo' ? Object.keys(materials).length>1 :
+      !direction.illustrations || direction.illustrations.includes(key)));
+  return Object.fromEntries(entries);
+}
+
+const matches = {
+  jelly:/クラゲ|くらげ|海月|傘|触手/, fish:/魚|群れ|大群|鱗|イワシ|いわし/,
+  planet:/惑星|衛星|軌道|土星|天体|公転|星の環/, vinyl:/レコード|溝|針|盤|ターンテーブル/,
+  flower:/花|つぼみ|蕾|枝|咲/, petal:/花|桜|ひら|一片/, leaf:/葉|新芽|茶|緑/,
+  coffee:/珈琲|コーヒー|カップ|湯気|ドリップ|抽出/, note:/音|旋律|リズム|メロディ|楽譜|響/,
+  book:/本|頁|ページ|絵本|紙/, bread:/パン|生地|焼きたて/,
+};
+export function copyIssues(plan, content) {
+  const issues = {};
+  for (const key of ['story','aside']) {
+    const id = plan[key].subject;
+    const words = content[key+'Title'] + content[key];
+    if (matches[id] && !matches[id].test(words)) issues[key] = '動いている主役と文章を合わせる';
+    if (id==='jelly' && /アンコウ|オウムガイ|メンダコ/.test(words)) issues[key] = 'クラゲの場面に別の生き物の説明がある';
+    if (/\b(?:subject|glyph|facet|grain|spark|vinyl|ripple|drift|trails|scatter|poster|hero|aside|story)\b/i.test(words)) issues[key] = '内部の識別子を自然な日本語に直す';
+    if (content[key].length>100) issues[key] = '本文を75字以内に収める';
+  }
+  return issues;
+}
+
+export function correctionRequest(model, plan, content, issues) {
+  const properties = {}, scenes = {};
+  for (const key of Object.keys(issues)) {
+    const {subject,action} = plan[key];
+    scenes[key] = { subject:journeyOptions.subject[subject], action, title:content[key+'Title'], text:content[key], issue:issues[key] };
+    properties[key] = {type:'string',description:'主役の名前を含む短い本文'};
+    properties[key+'Title'] = {type:'string',description:'短い見出し'};
+  }
+  return {
+    model, store:false, service_tier:'default', reasoning:{effort:'low'}, max_output_tokens:1200,
+    instructions:'日本語の校正。各場面のsubjectと一致する見出しと本文を返す。見出しは各行8字以内で2行。本文は主役の名前を明記し45〜75字。登場しない対象、見出しの繰り返し、未提供の事実は加えない。',
+    input:JSON.stringify(scenes),
+    text:{format:{type:'json_schema', name:'scene_copy', strict:true,
+      schema:{type:'object', properties, required:Object.keys(properties), additionalProperties:false}}},
+  };
+}

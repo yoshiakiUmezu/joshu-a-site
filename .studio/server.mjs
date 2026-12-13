@@ -115,7 +115,9 @@ async function readInput(req) {
   }
   const preset = data.preset ?? '';
   if (!['', 'auto', 'a', 'b', 'c', 'd'].includes(preset) || (preset && brief.designId)) throw fail(400, '仕上がりを選び直してください。');
-  return { brief, instruction: instruction.trim(), previousHtml: previousHtml.trim(), preset, draftId:data.draftId };
+  const scope = data.scope ?? '';
+  if (scope && (preset !== 'd' || !instruction.trim())) throw fail(400, '修正する場所を選び直してください。');
+  return { brief, instruction: instruction.trim(), previousHtml: previousHtml.trim(), preset, draftId:data.draftId, scope };
 }
 
 export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetchImpl = fetch, limits = defaults, examplesOnly = false, designInstructions }) {
@@ -126,6 +128,8 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
   const auth = digest('Basic ' + Buffer.from('developer:' + password).toString('base64'));
   const store = createDeliveryStore(join(dirname(ledgerPath), 'deliveries'));
   const drafts = new Map();
+  // Rotate the composition, never the user's edits, when another draft of the same site is requested.
+  const editions = new Map();
   function savePreset(result) {
     const draftId = randomUUID();
     drafts.set(draftId, { ...result, name:result.brief.name });
@@ -190,7 +194,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       if (req.method === 'GET' && req.url === '/api/offers') return json(200, { offers: await store.list() });
       if (req.method === 'POST' && req.headers.origin !== origin) throw fail(403, '制作画面から送信してください。');
       if (req.method === 'POST' && req.url === '/api/presets') {
-        const data = await readJson(req, 64 * 1024);
+        const data = await readJson(req, 224 * 1024);
         return json(200, savePreset(editPreset(data, drafts.get(data.draftId))));
       }
       if (req.method === 'POST' && req.url === '/api/examples') {
@@ -229,9 +233,12 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       if (input.preset) {
         const previous = input.instruction ? drafts.get(input.draftId) : undefined;
         const plan = designInstructions(previous?.brief ?? input.brief, { preset:input.preset, instruction:input.instruction });
-        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger,
+        const identity = JSON.stringify([input.brief.genre,input.brief.purpose,input.brief.name]);
+        const edition = editions.get(identity) ?? 0;
+        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger, edition,
           instructions:plan.presetNotes, journeyNotes:plan.journeyNotes });
-        const layout = await inspectDraft(result.html);
+        if (!previous && result.style.journey.enabled) editions.set(identity, edition + 1);
+        const layout = await inspectDraft(result.html, undefined, false, false, result.style.journey.enabled);
         return json(200, { ...savePreset(result), layout, ledger:ledger.summary() });
       }
       const plan = { ...designInstructions(input.brief, { instruction: input.instruction }) };

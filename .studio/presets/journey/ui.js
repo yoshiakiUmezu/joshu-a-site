@@ -35,7 +35,7 @@ $('.atlas').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preve
 let order=0;
 for(const line of $$('h1 span')){
   const text=line.textContent;line.replaceChildren();
-  for(const ch of text){const letter=document.createElement('i');letter.textContent=ch;letter.style.setProperty('--n',order++);line.append(letter)}
+  for(const ch of text){const letter=document.createElement('i');letter.textContent=ch;letter.style.setProperty('--n',Math.min(20,order++));line.append(letter)}
 }
 const reveal=new IntersectionObserver(entries=>{
   for(const e of entries)if(e.isIntersecting){e.target.classList.add('in');reveal.unobserve(e.target)}

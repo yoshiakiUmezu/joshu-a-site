@@ -1,0 +1,119 @@
+/* Editorial spreads */
+.folio{--g:4.5vw;--rule:color-mix(in srgb,currentColor 33%,transparent);--book:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif;--edge:clamp(80px,11svh,112px)}
+.folio header{height:var(--edge)}
+.folio header:before,.folio .surf,.folio .intro .latin svg,.folio .ruler{display:none}
+.folio header:after{content:"";position:absolute;left:var(--g);right:var(--g);bottom:0;border-bottom:1px solid var(--rule)}
+.folio nav{counter-reset:links}
+.folio nav a{counter-increment:links;font-size:12px}
+.folio nav a:before{content:counter(links,decimal-leading-zero);font:11px var(--sans);vertical-align:super;margin-right:10px;opacity:.68}
+.folio .guide{padding:0 6px 0 0;border:0;border-radius:0;gap:0}
+.folio .guide:hover{background:none;color:inherit}
+.folio .guide .arrow{margin-left:12px}
+.folio .gauge{writing-mode:vertical-rl;right:1.5vw}
+.folio .depth b{font-size:14px}
+.folio .intro{margin:0;text-shadow:none;position:relative;width:38vw;max-width:40vw}
+.folio .intro .latin{color:inherit!important;font-size:11px;letter-spacing:.25em}
+.folio .intro .latin:before{content:"";width:1.25em;height:1.25em;border:1px solid;border-radius:50%;box-shadow:7px 0 0 -3px var(--cyan)}
+.folio #hero{padding:var(--edge) 7vw;align-items:center;justify-content:start}
+.folio.align-right #hero{justify-content:end}
+.folio.align-center #hero{justify-content:start}
+.folio #hero h1{font-size:min(5.1vw,calc(33vw / var(--line)));font-weight:400;line-height:1.53;letter-spacing:.115em;margin-block:.64em}
+.folio h1 span{overflow:clip}
+.folio .sub{letter-spacing:.12em;line-height:2.15;max-width:25em}
+.folio .surface-photo,.folio .stage .shade{inset:calc(var(--edge) + 28px) var(--g) var(--edge) auto;width:48%;height:auto;min-height:0;mask:none;scale:none;border-radius:0;background-size:cover;background-position:59% 50%}
+.folio .stage .surface-photo{transform:none;translate:none!important;isolation:isolate}
+.folio .stage .surface-photo:before{content:"";position:absolute;inset:0;background:inherit;transform:translateY(var(--drift,0px)) scale(var(--zoom,1));transform-origin:center}
+.folio .stage .surface-photo{overflow:hidden}
+.folio.tone-paper .surface-photo{opacity:var(--water,1)}
+.folio.align-right .stage :is(.surface-photo,.shade){left:var(--g);right:auto}
+body.folio .stage .shade{pointer-events:none;background:none;box-shadow:inset 0 0 0 1px var(--rule)}
+.folio.abstract .stage .shade{background:radial-gradient(circle at 50% 46%,transparent 40%,color-mix(in srgb,var(--cyan) 9%,transparent))}
+.folio.abstract .shade:before,.folio.abstract .shade:after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:75%;aspect-ratio:1;border:1px solid var(--rule);border-radius:50%;opacity:.52}
+.folio.abstract .shade:after{width:80%;border-style:dashed;opacity:.25}
+.folio .imprint{position:absolute;right:var(--g);bottom:calc(var(--edge) * .47);translate:0 50%;max-width:32%;text-align:right;text-transform:uppercase;font:500 11px/1.3 var(--sans);letter-spacing:.18em}
+.imprint i{display:inline-block;width:2.6vw;border-top:1px solid;margin-right:1em;vertical-align:middle}
+.folio.align-right .imprint{left:var(--g);right:auto;text-align:left}
+.folio .animal{font-size:14px;left:7vw;right:auto;bottom:calc(var(--edge) * .47);translate:0 50%;text-align:left;flex-direction:row-reverse}
+.folio.align-right .animal{left:auto;right:7vw;flex-direction:row}
+.folio .animal em{display:none}
+.folio .dive{bottom:calc(var(--edge) * .47);translate:-50% 50%;left:50%;gap:10px}
+.folio .dive .round{border:none}
+.folio .round{border-color:var(--rule)}
+.folio #story{text-align:left;justify-content:end}
+.folio #story .scene-text,.folio #aside .scene-text{background:none;text-shadow:none;width:39vw;margin:0}
+.folio #story :is(.kicker,.summon){justify-content:start;margin-inline:0}
+.folio .scene-text p{margin-inline:0;max-width:29em}
+.folio #story p{margin-inline:0}
+.folio .water h2{font-size:clamp(30px,3.45vw,70px);line-height:1.6}
+.folio .kicker{border-top:1px solid var(--rule);padding-top:1.45em;margin-bottom:2.2em}
+.folio .kicker i{display:none}
+.folio .water button:not(.animal){border-bottom:1px solid var(--rule)}
+.folio #collection{padding:120px 8vw 10vw;border-top:1px solid var(--rule)}
+.folio .scope{display:none}
+.folio .atlas-head{align-self:start}
+.folio .atlas-head p{max-width:27em}
+.folio .captions small:first-child{padding-top:1.2em;border-top:1px solid var(--rule)}
+.folio .photograph{width:100%;border-radius:0}
+.folio .drawings svg{filter:none}
+.folio .paper{padding:8vw;row-gap:4vw}
+.folio #faq{padding-top:3vw;align-items:start}
+.folio .title h2{font-size:clamp(30px,3.8vw,64px)}
+.folio .guide-text{border-top:1px solid var(--rule);padding-top:2.2em}
+.folio footer{padding-block:4vw}
+@media(min-width:801px){
+ .folio .atlas{grid-template-columns:39% 52%;column-gap:9%}
+ .folio .atlas-head{grid-area:1/1}
+ .folio .plates{grid-area:1/2/-1/3}
+ .folio .paper,.folio #faq{grid-template-columns:39% 52%;column-gap:9%}
+ .folio #faq h3{grid-area:1/2}
+ .folio #faq>div{grid-area:1/1}
+}
+@media(max-width:800px){
+ .folio{--g:6vw;--edge:74px}
+ .folio nav .guide,.folio nav a{font-size:16px;padding-block:14px}
+ .folio .title h2{margin:0}
+ .folio .paper{row-gap:1em;padding-block:4em}
+ .folio #faq{margin-top:2em}
+ .folio .guide-text{border:0;padding:0}
+ .folio footer{padding-block:42px}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .folio #hero{padding:calc(48svh + 52px) var(--g) 102px;align-items:center;min-height:100svh}
+ body.folio .stage :is(.surface-photo,.shade){inset:92px var(--g) auto;width:calc(100% - 2 * var(--g));height:calc(48svh - 70px);min-height:0}
+ .folio .intro{width:100%;max-width:none}
+ .folio #hero h1{font-size:min(10vw,calc(73vw / var(--line)));line-height:1.42;margin:.48em 0}
+ .folio .intro .latin{font-size:10px;letter-spacing:.17em}
+ .folio .sub{max-width:32em;font-size:clamp(12px,3.3vw,16px)}
+ .folio .animal,.folio .dive{bottom:48px;translate:0 50%;left:var(--g);font-size:12px}
+ .folio .imprint{display:none}
+ .folio .dive{left:auto;right:var(--g);gap:0}
+ .folio.align-right .dive{right:auto;left:var(--g)}
+ .folio .dive .latin{letter-spacing:.11em}
+ .folio .gauge{right:1.75vw;filter:none}
+ .folio .depth b{font-size:11px}
+ .folio #story,.folio #aside{padding:51svh 8vw 7svh;min-height:110svh;align-items:center}
+ .folio #story .scene-text,.folio #aside .scene-text{width:100%;padding:0}
+ .folio .kicker{margin-bottom:1.4em}
+ .folio .water h2{font-size:clamp(26px,7.4vw,42px)}
+ .folio .atlas{align-items:start;text-align:left}
+ .folio .atlas-head,.folio .captions{width:100%}
+ .folio .atlas-head .kicker{justify-content:start}
+ .folio .plates{align-self:center}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .folio #hero{padding-block:calc(45svh + 42px) 82px}
+ body.folio .stage :is(.surface-photo,.shade){height:calc(45svh - 70px)}
+ .folio #hero h1{margin-block:.36em}
+ .folio .sub{line-height:1.85}
+ .folio .animal,.folio .dive{bottom:38px}
+}
+@keyframes print-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes print-type{from{transform:translateY(1.3em) rotate(4deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .folio:not(.paused) .surface-photo,.folio:not(.paused) .shade{animation:print-in 1.45s var(--ease) backwards}
+ .folio h1 i{animation-name:print-type}
+ .folio .in .kicker{animation-name:print-in}
+ .folio .drawings{animation:none}
+ .folio .scene:not([hidden]){animation:print-in .95s var(--ease)}
+ .folio .shade:after{animation:roll 80s linear infinite}
+}

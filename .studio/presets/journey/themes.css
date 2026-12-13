@@ -1,4 +1,8 @@
 body{overflow-wrap:anywhere}
+footer{position:relative}
+nav a{padding-block:2px}
+.paused .scene,.paused .ribbon span{animation:none!important}
+.skip{color:white}
 .water{touch-action:pan-y pinch-zoom}
 .brand,.brand>span,.atlas>*,.scene-text,.paper>*{min-width:0}
 .brand svg,.round,.pause,.menu{flex:none}
@@ -30,7 +34,9 @@ footer small.latin{max-width:36em;letter-spacing:.1em;font-size:12px;line-height
 .scene{width:100%;grid-area:1/1;text-align:center}
 .scene svg{max-height:64svh;margin:auto;width:100%}
 .scene>svg:not(.rosette){clip-path:circle(46%);border-radius:50%}
-.photograph{width:87%;margin:auto;aspect-ratio:1;border-radius:50%;background:var(--image) center/cover}
+.photograph{width:87%;margin:auto;aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;overflow:hidden;color:var(--cyan)}
+.photograph svg{width:62%}
+.photograph:after{content:"";position:absolute;inset:0;background:var(--image) center/cover}
 .rosette{color:var(--cyan);width:72%!important}
 .move .is-current .rosette{rotate:360deg;animation:spin 40s linear infinite}
 @keyframes spin{from{rotate:0deg}to{rotate:360deg}}
@@ -43,7 +49,10 @@ body:not(.tone-deep) :is(#aside .kicker,#aside svg,.intro .latin,.animal em){col
 body:not(.tone-deep) .shade{background:linear-gradient(90deg,color-mix(in srgb,var(--main),#111b 70%),transparent 63%),linear-gradient(0deg,#080a17cc,transparent 40%,#080a1755)}
 body.abstract .shade{background:radial-gradient(ellipse at 72% 24%,color-mix(in srgb,var(--cyan) 24%,var(--main)),var(--main) 55%,transparent)}
 .align-right #hero{justify-content:end;text-align:right;padding-right:11vw}
-.align-right .surface-photo,.align-right .shade{scale:-1 1}
+.align-right:not(.custom) .surface-photo,.align-right .shade{scale:-1 1}
+.custom .surface-photo{background-position:center}
+.custom.align-right .surface-photo{mask-image:linear-gradient(270deg,transparent,#000 20%)}
+.custom:not(.tone-paper) .intro{text-shadow:0 1px 14px #00122c99}
 .align-right .surface-photo{inset-inline:-6% 6%}
 .align-right .intro .latin{justify-content:end}
 .align-right .sub{margin-left:auto}
@@ -64,6 +73,7 @@ body.tone-paper :is(#aside .kicker,#aside svg,.intro .latin,.animal em,.pager>sp
 .tone-paper .ruler{filter:invert(1)}
 .tone-paper :is(.round,.pause,.guide,.menu){border-color:currentColor}
 .tone-paper header:before{opacity:0}
+.tone-paper:not(.abstract,.folio,.open) header:not(.sunk):before{opacity:1;background:linear-gradient(#fcfaf0d9,#fcfaf06b 59%,transparent)}
 .tone-paper:not(.open) header.sunk{background:#faf7edcc}
 .tone-paper footer{color:white;background:#253a30}
 .tone-paper .pager>span span{background:#36322544}
@@ -82,6 +92,8 @@ body.tone-paper :is(#aside .kicker,#aside svg,.intro .latin,.animal em,.pager>sp
  .intro .latin,.sub{max-width:80vw}
  .sub{font-size:clamp(12px,3.4vw,16px);letter-spacing:.09em;text-wrap:balance}
  .align-right .surface-photo{inset-inline:0}
+ body.immersive .surface-photo{mask-image:linear-gradient(#000 60%,transparent 98%)}
+ .custom.align-right .surface-photo{mask-image:linear-gradient(#000 67%,transparent 100%)}
  #aside .scene-text{max-width:100%}
  #aside h2{font-size:clamp(26px,7.7vw,44px)}
  .scene-text p{line-height:2}

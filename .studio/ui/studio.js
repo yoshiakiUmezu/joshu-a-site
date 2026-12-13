@@ -7,6 +7,7 @@ const canvas = byId("canvas");
 const viewport = byId("viewport");
 const frame = byId("preview");
 const revision = byId("revision");
+const revisionScope = byId("revision-scope");
 const artwork = byId("artwork");
 const artStatus = byId("artwork-status");
 const exampleList = byId("example-list");
@@ -91,8 +92,8 @@ function showDesign() {
   const id = selectedDesign();
   const journey = !design.value || design.value === "preset-d";
   byId("live-mode").textContent = hasPresets && !id && design.value !== "legacy"
-    ? (journey ? "ジャンルと名前から表紙や紹介に合う動きを設計します。" : "") +
-      "新規生成・AI修正は各1回、APIを使用します。生成後の手動編集は無料です。"
+    ? (journey ? "ジャンルと名前に合わせて章ごとの動きを設計します。新規生成はAPIを1回、自動校正が必要な場合は合計2回使用します。"
+      : "新規生成はAPIを1回使用します。") + "AI修正は1回、手動編集は無料です。"
     : "従来の自由設計は新規生成に最大5回、AI修正に1回、APIを使用します。";
   byId("design-preview").hidden = !id;
   if (!id) return;
@@ -150,6 +151,7 @@ function updateControls() {
   byId("undo-edit").disabled = !undo.length && !pending;
   byId("revise").disabled = busy || pending || !remaining || !liveEnabled || !currentSite;
   revision.disabled = busy || !remaining || !liveEnabled || !currentSite;
+  revisionScope.disabled = revision.disabled || pending || !currentSite?.style?.journey?.enabled;
   byId("edit-draft").hidden = !currentSite || !liveEnabled || !remaining;
   byId("edit-draft").disabled = busy;
   exampleList.disabled = busy;
@@ -214,9 +216,10 @@ function showRevisionTarget() {
   if (!currentSite) return;
   const savedName = currentSite.brief.name.trim();
   if (currentSite.content) {
-    const action = currentSite.style.journey?.enabled
-      ? "の文章や動きを修正します。例「表紙の動きをゆったりさせて」"
-      : "の現在のデザインを保ち、AIが文章を修正します。";
+    const action = !currentSite.style.journey?.enabled
+      ? "の現在のデザインを保ち、AIが文章を修正します。"
+      : revisionScope.value ? "の「" + revisionScope.selectedOptions[0].textContent + "」だけを修正します。"
+      : "の文章や動きを修正します。";
     byId("revision-target").textContent = "「" + savedName + "」" + action + " APIを1回使用します。";
     byId("revise").textContent = byId("revision-title").textContent;
     return;
@@ -229,6 +232,10 @@ function showRevisionTarget() {
   byId("revise").textContent = rename ? "改名して修正を反映" : "修正を反映";
 }
 byId("name").addEventListener("input", showRevisionTarget);
+revisionScope.addEventListener("change", () => {
+  showRevisionTarget();
+  frame.src = frame.src.split("#")[0] + "#" + (revisionScope.value || "hero");
+});
 
 async function displayArtwork(choice, site = currentSite, anchor = "") {
   const html = await composeArtwork(site.modelHtml, choice);
@@ -243,10 +250,9 @@ async function displayArtwork(choice, site = currentSite, anchor = "") {
   artwork.value = choice;
 }
 
-async function displayDraft(data, brief, choice, editing = false) {
+async function displayDraft(data, brief, choice, editing = false, anchor = editing ? sectionHash() : "") {
   const { content, style } = data;
   const site = { brief, modelHtml: data.html, draftId: data.draftId, content, style };
-  const anchor = editing ? sectionHash() : "";
   showMessage(artStatus, "");
   try {
     await displayArtwork(choice, site, anchor);
@@ -259,6 +265,9 @@ async function displayDraft(data, brief, choice, editing = false) {
   byId("empty").hidden = true;
   editor.hidden = !content;
   const revise = style?.journey?.enabled ? "AIで文章や動きを修正" : "AIで文章を修正";
+  byId("scope-picker").hidden = !liveEnabled || !style?.journey?.enabled;
+  if (!editing || !style?.journey?.enabled) revisionScope.value = "";
+  revision.placeholder = style?.journey?.enabled ? "例）動きをゆったりさせて、説明を短く" : "例）見出しを大きくして、背景を深い緑に";
   byId("edit-draft").textContent = content ? revise : "この初稿を編集";
   byId("revision-title").textContent = content ? revise : "デザインの修正";
   artwork.closest("label").hidden = Boolean(content);
@@ -278,7 +287,7 @@ async function displayDraft(data, brief, choice, editing = false) {
     showMessage(sampleStatus, "");
     for (const button of document.querySelectorAll("[data-sample]")) button.setAttribute("aria-pressed", String(button.dataset.sample === data.sample));
   }
-  if (content) showEditor();
+  if (content) showEditor(anchor);
   fitPreview();
   byId("generate").textContent = "新しいサイトを生成";
   showBrief(editing ? { ...brief, mood: mood.value } : brief);
@@ -301,7 +310,10 @@ artwork.addEventListener("change", async () => {
   }
 });
 
-byId("edit-draft").addEventListener("click", () => revision.focus());
+byId("edit-draft").addEventListener("click", () => {
+  if (revisionScope.disabled) revision.focus();
+  else revisionScope.focus();
+});
 byId("see-editor").addEventListener("click", () => byId("brief-title").scrollIntoView());
 byId("see-preview").addEventListener("click", () => document.querySelector(".preview-panel").scrollIntoView());
 
@@ -334,6 +346,8 @@ const itemFields = [["label", "ラベル", 60], ["title", "タイトル", 120], 
 let edits;
 
 function sectionHash() {
+  const motion = byId("journey-scenes").querySelector("details[open]");
+  if (motion) return "#" + motion.dataset.part;
   if (section.value === "collection") {
     const item = document.querySelector("#content-fields details[open]");
     if (item) return "#item-" + item.dataset.index;
@@ -369,22 +383,114 @@ function choiceField(container, target, prefix, key, title, choices = journeyOpt
   return select;
 }
 
+function editButton(title, className, click) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = title;
+  button.className = className;
+  button.addEventListener("click", click);
+  return button;
+}
+
+// Only the resized WebP enters local draft storage. Re-encoding also drops image metadata.
+async function coverImage(file) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error();
+  const photo = await createImageBitmap(file);
+  try {
+    const surface = document.createElement("canvas");
+    const context = surface.getContext("2d");
+    const longest = Math.max(photo.width, photo.height);
+    for (let edge = Math.min(longest, 1600); edge >= Math.min(longest, 256); edge *= .8) {
+      surface.width = Math.max(1, Math.round(photo.width * edge / longest));
+      surface.height = Math.max(1, Math.round(photo.height * edge / longest));
+      context.drawImage(photo, 0, 0, surface.width, surface.height);
+      for (const quality of [.85, .68, .5]) {
+        const url = surface.toDataURL("image/webp", quality);
+        if (!url.startsWith("data:image/webp;base64,")) throw new Error();
+        if (url.length - "data:image/webp;base64,".length <= 108 * 1024 * 4 / 3) return url;
+      }
+    }
+    throw new Error();
+  } finally {
+    photo.close();
+  }
+}
+
+function showCoverImage() {
+  const image = edits.style.image;
+  const thumb = byId("cover-thumb");
+  if (image) thumb.src = image;
+  else thumb.removeAttribute("src");
+  thumb.hidden = byId("clear-cover").hidden = !image;
+  byId("choose-cover").textContent = image ? "写真を変更" : "自分の写真を使う";
+  byId("edit-journey-cover").disabled = Boolean(image);
+}
+
+byId("choose-cover").addEventListener("click", () => byId("cover-file").click());
+byId("cover-file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file || busy) return;
+  event.target.value = "";
+  busy = true;
+  updateControls();
+  const message = byId("cover-message");
+  showMessage(message, "写真を準備しています…");
+  try {
+    edits.style.image = await coverImage(file);
+    showCoverImage();
+    markPending();
+    showMessage(message, "「変更を反映」で表紙に表示します。");
+  } catch {
+    showMessage(message, "写真を読み込めませんでした。別のJPEG・PNG・WebP画像を選んでください。", true);
+  } finally {
+    busy = false;
+    updateControls();
+  }
+});
+byId("clear-cover").addEventListener("click", () => {
+  edits.style.image = "";
+  showCoverImage();
+  showMessage(byId("cover-message"), "「変更を反映」で元の素材に戻ります。");
+  markPending();
+});
+
+function anotherChoice(options, selected) {
+  const choices = Object.keys(options).filter(option => option !== selected);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
 function showJourneyScenes(journey, key) {
   const container = byId("journey-scenes");
   container.replaceChildren();
+  const allowImage = journey?.enabled && key === "hero" && currentSite.brief.photoPreference !== "no";
+  byId("cover-upload").hidden = !allowImage;
+  showMessage(byId("cover-message"), "");
   if (!journey?.enabled) return;
-  if (key === "hero" && currentSite.brief.photoPreference !== "no") {
+  if (allowImage) {
     choiceField(container, journey, "journey-", "cover", "表紙の素材", presetArt);
+    showCoverImage();
   }
   const parts = key === "hero" ? ["hero"] : key === "story" ? ["story", "aside"] : [];
   for (const part of parts) {
     const scene = journey[part];
     const details = document.createElement("details");
     details.className = "journey";
+    details.name = "chapter-motion";
+    details.dataset.part = part;
     const summary = document.createElement("summary");
     summary.textContent = ({ hero: "表紙", story: "本文", aside: "補足" })[part] + "の演出";
     details.append(summary);
     const prefix = "journey-" + part + "-";
+    const shuffle = editButton("別の動きを試す", "shuffle-motion secondary", () => saveEdits(style => {
+      const next = style.journey[part];
+      for (const key of ["path", "touch", "pace", "density"]) {
+        next[key] = anotherChoice(journeyOptions[key], next[key]);
+      }
+      next.action = ({ glow: "光を灯す", scatter: "散らしてみる" })[next.touch] || journeyOptions.touch[next.touch];
+    }));
+    shuffle.id = "shuffle-" + part;
+    shuffle.disabled = !edits.style.motion[key];
+    details.append(shuffle);
     for (const [field, label] of Object.entries({
       subject: "動かすもの", path: "動き方", touch: "触れたとき", pace: "速さ", density: "密度",
     })) choiceField(details, scene, prefix, field, label);
@@ -437,13 +543,40 @@ function showSection() {
   const allowArt = currentSite.brief.photoPreference !== "no";
   const choices = journey ? { ...journeyScenes } : scenes;
   if (journey && !allowArt) delete choices.photo;
-  content.items.forEach((item, index) => {
+  const items = content.items;
+  const editItem = index => {
+    showSection();
+    const details = container.querySelector('details[data-index="' + index + '"]');
+    details.open = true;
+    details.querySelector("summary").focus();
+    markPending();
+  };
+  items.forEach((item, index) => {
     const details = document.createElement("details");
     details.dataset.index = index;
     details.name = "lineup";
     const summary = document.createElement("summary");
-    summary.textContent = (index + 1) + "　" + item.title;
+    const showTitle = () => { summary.textContent = (index + 1) + "　" + item.title; };
+    showTitle();
     details.append(summary);
+    const move = delta => {
+      items.splice(index, 1);
+      items.splice(index + delta, 0, item);
+      editItem(index + delta);
+    };
+    const controls = document.createElement("div");
+    controls.className = "item-tools";
+    const up = editButton("↑ 上へ", "secondary", () => move(-1));
+    const down = editButton("↓ 下へ", "secondary", () => move(1));
+    const remove = editButton("削除", "quiet", () => {
+      items.splice(index, 1);
+      editItem(Math.min(index, items.length - 1));
+    });
+    up.disabled = index === 0;
+    down.disabled = index === items.length - 1;
+    remove.disabled = items.length === 1;
+    controls.append(up, down, remove);
+    details.append(controls);
     const prefix = "item-" + index + "-";
     const scene = (journey || style.variants.collection === 2) &&
       choiceField(details, item, prefix, "scene", journey ? "挿絵" : "情景のイラスト", choices);
@@ -460,13 +593,28 @@ function showSection() {
       }
     }
     textFields(details, item, itemFields, prefix);
+    details.querySelector("#edit-" + prefix + "title").addEventListener("input", showTitle);
     container.append(details);
   });
+  const add = editButton("＋ 項目を追加（" + items.length + " / 6）", "secondary", () => {
+    items.push({ label:"ご紹介", title:"新しい項目", subtitle:"特徴", body:"ここに説明を入れます。", meta:"補足",
+      art:"graphic", scene:journey ? "glyph" : items.at(-1).scene });
+    editItem(items.length - 1);
+    byId("edit-item-" + (items.length - 1) + "-title").select();
+  });
+  add.id = "add-item";
+  add.disabled = items.length >= 6;
+  container.append(add);
 }
 
 function snapshot() {
   const { brief, content, style } = currentSite;
   return { name: brief.name, content, style };
+}
+
+function rememberEdit(previous) {
+  undo.push(previous);
+  if (undo.length > 20) undo.shift();
 }
 
 function showTints(mainColor, subColor) {
@@ -476,16 +624,24 @@ function showTints(mainColor, subColor) {
   }
 }
 
-function showEditor() {
+function showEditor(anchor = "") {
   pending = false;
   edits = structuredClone(snapshot());
   byId("edit-name").value = edits.name;
   showTints(edits.style.mainColor, edits.style.subColor);
   const { variants, journey } = edits.style;
+  const format = byId("journey-format");
+  format.replaceChildren();
+  format.hidden = !journey?.enabled;
+  byId("shuffle-layout").textContent = journey?.enabled ? "別の見せ方を試す" : "別の組み合わせを試す";
   const settings = byId("journey-settings");
   settings.replaceChildren();
   byId("journey-design").hidden = !journey?.enabled;
   if (journey?.enabled) {
+    const choices = Object.fromEntries(Object.entries(journeyOptions.format).map(([id, title]) => [
+      id, title + "　" + ({ immersive:"場面を巡る", folio:"写真と文章を読む", poster:"見出しが主役" })[id],
+    ]));
+    choiceField(format, journey, "journey-", "format", "ページの見せ方", choices);
     choiceField(settings, journey, "journey-", "layout", "構図");
     const palette = choiceField(settings, journey, "journey-", "palette", "配色を選び直す");
     const manual = new Option("自分で指定した色", "");
@@ -512,6 +668,11 @@ function showEditor() {
     button.setAttribute("aria-pressed", String(active));
   }
   showSection();
+  if (anchor) {
+    for (const item of editor.querySelectorAll("details[data-part],details[data-index]")) {
+      item.open = anchor === "#" + (item.dataset.part || "item-" + item.dataset.index);
+    }
+  }
 }
 
 section.addEventListener("change", () => {
@@ -525,14 +686,18 @@ section.addEventListener("change", () => {
 
 editor.addEventListener("input", event => {
   const field = event.target;
-  if (field === section || field === effect || field === motif || field.type === "checkbox") return;
+  if (field === section || field === effect || field === motif || field.type === "checkbox" || field.type === "file") return;
   if (field.type === "color") field.nextElementSibling.value = field.value.toUpperCase();
   if (field.closest(".tint") && field.type !== "color" && field.validity.valid) field.previousElementSibling.value = field.value;
   if (field.closest(".tint") && edits.style.journey?.enabled) byId("edit-journey-palette").value = "";
+  markPending();
+});
+
+function markPending() {
   pending = true;
   showMessage(editStatus, "変更を反映すると保存できます。");
   updateControls();
-});
+}
 
 async function saveEdits(change, restore = false, whole = false) {
   if (busy || !currentSite?.content) return;
@@ -552,10 +717,7 @@ async function saveEdits(change, restore = false, whole = false) {
     if (whole) section.value = "hero";
     await displayDraft(data, data.brief, "auto", true);
     if (restore) undo.pop();
-    else {
-      undo.push(previous);
-      if (undo.length > 20) undo.shift();
-    }
+    else rememberEdit(previous);
     showMessage(editStatus, restore ? "1つ前の状態に戻しました。" : "プレビューに反映しました。");
   } catch (error) {
     showMotion();
@@ -579,6 +741,10 @@ byId("undo-edit").addEventListener("click", () => {
 for (const button of document.querySelectorAll("[data-layout], #shuffle-layout")) {
   button.addEventListener("click", () => {
     saveEdits(({ variants, journey }) => {
+      if (button.id === "shuffle-layout" && journey?.enabled) {
+        journey.format = anotherChoice(journeyOptions.format, journey.format);
+        return;
+      }
       if (journey) journey.enabled = button.dataset.layout === "3";
       if (journey?.enabled) return;
       for (const key of Object.keys(variants)) {
@@ -612,6 +778,7 @@ effect.addEventListener("change", () => saveEdits(style => {
 async function generate(isRevision) {
   if (busy || pending || !remaining || !liveEnabled || (isRevision && !currentSite)) return;
   const presetRevision = isRevision && currentSite.content;
+  const journeyRevision = Boolean(presetRevision && currentSite.style.journey?.enabled);
   if (!presetRevision && !briefForm.reportValidity()) return;
   const status = byId(isRevision ? "revision-status" : "generate-status");
   const brief = presetRevision ? { ...currentSite.brief, mood: mood.value } : readBrief(isRevision);
@@ -620,6 +787,7 @@ async function generate(isRevision) {
     if (presetRevision) {
       body.preset = currentSite.style.journey?.enabled ? "d" : "auto";
       body.draftId = currentSite.draftId;
+      if (journeyRevision && revisionScope.value) body.scope = revisionScope.value;
       brief.designId = "";
     }
     body.previousHtml = currentSite.modelHtml;
@@ -647,7 +815,17 @@ async function generate(isRevision) {
     if (!response.ok) throw new Error(data.error || "生成に失敗しました。");
     if (typeof data.html !== "string" || !data.html) throw new Error("HTMLを受信できませんでした。");
     const choice = isRevision && brief.photoPreference !== "no" ? currentSite.choice : "auto";
-    await displayDraft(data, data.brief || brief, choice);
+    if (journeyRevision) {
+      const previous = snapshot();
+      const part = body.scope || "hero";
+      section.value = part === "aside" ? "story" : part;
+      await displayDraft(data, data.brief || brief, choice, true, "#" + part);
+      rememberEdit(previous);
+      revision.value = "";
+      showMessage(editStatus, "AIの修正を反映しました。「元に戻す」で修正前に戻せます。");
+    } else {
+      await displayDraft(data, data.brief || brief, choice);
+    }
     showMessage(exampleStatus, "");
     if (!isRevision) showMessage(byId("revision-status"), "");
     const result = isRevision ? "修正しました。" : "生成しました。";
@@ -656,7 +834,10 @@ async function generate(isRevision) {
       ? layout.issues.join("。") + "。" : "PC・タブレット・スマホ幅の画像・リンク・横幅を確認しました。";
     const steps = (data.stages || []).map(step => ({ research: "実例調査", "design-plan": "設計書作成", "visual-critique": "実画面の講評" })[step]);
     const prepared = steps.length ? steps.join("・") + "を完了。" : "";
-    showMessage(status, result + prepared + " 今回の使用量 " + number.format(data.usage.totalTokens + (data.preparationTokens || 0) + (data.reviewTokens || 0)) + " トークン（記録済み）。" + inspection + (data.review || ""));
+    const proofread = data.copyWarnings?.length ? "絵と説明をご確認ください。" + data.copyWarnings.join("。") + "。"
+      : data.correctionUsage ? "本文を自動校正しました。" : "";
+    const tokens = data.usage.totalTokens + (data.preparationTokens || 0) + (data.reviewTokens || 0) + (data.correctionUsage?.totalTokens || 0);
+    showMessage(status, result + proofread + prepared + " 今回の使用量 " + number.format(tokens) + " トークン（記録済み）。" + inspection + (data.review || ""));
   } catch (error) {
     showMessage(status, error instanceof SyntaxError || error instanceof TypeError
       ? "サーバーから結果を取得できませんでした。利用記録を確認してください。"
@@ -823,21 +1004,24 @@ async function refreshLedger() {
   }
   if (design.options.length === 1) {
     if (hasPresets) {
-      design.options[0].text = "おまかせ（D 動く物語）";
-      design.add(new Option("A　見開き", "preset-a"));
-      design.add(new Option("B　ポスター", "preset-b"));
-      design.add(new Option("C　動く情景", "preset-c"));
-      design.add(new Option("D　動く物語", "preset-d"));
+      design.options[0].text = "おまかせ（おすすめ）";
+      design.add(new Option("動く物語　章ごとに変化", "preset-d"));
+      design.add(new Option("動く挿絵　読み物向き", "preset-c"));
+      design.add(new Option("見開き　一覧から選ぶ", "preset-a"));
+      design.add(new Option("自動スライド　写真で紹介", "preset-b"));
       design.add(new Option("従来の自由設計", "legacy"));
       for (const [id, name] of Object.entries(status.motifs || {})) motif.add(new Option(name, id));
-      for (const { id, name } of status.presets) {
+      for (const { id, name, brief } of status.presets) {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.sample = id;
         const genreLabel = document.createElement("span");
         genreLabel.textContent = ({ rain: "喫茶店", music: "音楽", flower: "華道", build: "建築",
           stars: "天体観測", ocean: "雑貨", film: "映画祭", food: "飲食店", salon: "美容室",
-          reef: "水族館", tea: "茶寮" })[id];
+          reef: "水族館・お手本", tea: "茶寮", "ocean-luna": "水族館・Luna",
+          "roast-folio":"珈琲・雑誌風", "roast-poster":"珈琲・ポスター風", "roast-immersive":"珈琲・没入型",
+          ikebana:"華道・Luna", vinyl:"レコード・Luna", planet:"プラネタリウム・Luna",
+          books:"古書店・Luna", bread:"パン屋・Luna" })[id] || brief?.purpose || "作例";
         button.append(genreLabel, name);
         button.addEventListener("click", () => openSample(id));
         byId("samples").append(button);
@@ -853,7 +1037,10 @@ async function refreshLedger() {
   if (!currentSite) byId("brief-title").textContent = liveEnabled ? "どんなサイトを作りますか？" : "作例を試す";
   showDesign();
   showLedger(status.ledger);
-  if (!liveEnabled && hasPresets && !currentSite) await openSample(status.presets[0].id);
+  if (!liveEnabled && hasPresets && !currentSite) {
+    const sample = status.presets.find(item => item.id === "reef") || status.presets[0];
+    await openSample(sample.id);
+  }
 }
 refreshLedger().catch(() => {
   showMessage(byId("generate-status"), "利用状況を取得できませんでした。接続を確認して再読み込みしてください。", true);

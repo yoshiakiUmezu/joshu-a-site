@@ -1,10 +1,13 @@
 import { sceneNames } from '../scenes.mjs';
 
 export const journeyOptions = {
+  format:{ immersive:'没入型', folio:'雑誌風', poster:'ポスター風' },
   layout:{ left:'左に見出し', right:'右に見出し', center:'中央に見出し' },
   palette:{ deep:'深い青', indigo:'夜の紫', forest:'森の緑', ember:'熾火の赤', paper:'明るい紙' },
   meter:{ depth:'水深', progress:'進み具合' },
-  subject:{ fish:'魚群', jelly:'クラゲ', leaf:'木の葉', petal:'花びら', spark:'光の粒', glyph:'固有のシンボル', note:'音符', facet:'結晶', grain:'一粒の種' },
+  subject:{ fish:'魚群', jelly:'クラゲ', leaf:'木の葉', petal:'花びら', spark:'光の粒', glyph:'固有のシンボル', note:'音符', facet:'結晶', grain:'一粒の種',
+    coffee:'湯気の立つ珈琲カップと注ぐ流れ', flower:'枝の先で開く花', vinyl:'回転するレコードと音の波', planet:'環を持つ惑星と衛星',
+    book:'ページがめくれる本', bread:'湯気の立つ焼きたてのパン' },
   path:{ wave:'波を描く', orbit:'巡る', rise:'昇る', fall:'降る', spiral:'渦を巻く', drift:'漂う' },
   touch:{ bubbles:'泡を放つ', glow:'灯す', ripple:'波紋を広げる', scatter:'散って戻る', trails:'軌跡を引く' },
   pace:{ slow:'ゆったり', flow:'なめらか', quick:'軽快' },
@@ -53,6 +56,14 @@ function validGlyph(path) {
   });
 }
 
+// A second contour often describes an open seam (e.g. a coffee bean).
+// Close only numeric model paths and recheck every command, operand and bound.
+export function closeContours(path) {
+  if (typeof path!=='string' || path.length>350 || !/^M[MLQCZ\d.,\s]+$/.test(path)) return path;
+  const joined = path.trim().split(/(?=M)/).map(part => part.trim().replace(/Z?$/, 'Z')).join(' ');
+  return joined.length<=350 && validGlyph(joined) ? joined : path;
+}
+
 function fail() { throw Object.assign(new Error('演出の設定や文字数を確認してください。'), { status:400 }); }
 function validate(value, spec) {
   if (Array.isArray(spec)) {
@@ -74,15 +85,17 @@ function validate(value, spec) {
 export function validateJourney(value) {
   if (typeof value?.enabled !== 'boolean') fail();
   const plan = validate(value,fields);
+  const format = value.format ?? 'immersive';
+  if (typeof format !== 'string' || !Object.hasOwn(journeyOptions.format, format)) fail();
   if (!validGlyph(plan.glyph)) fail();
-  return { enabled:value.enabled, ...plan };
+  return { enabled:value.enabled, format, ...plan };
 }
 
 // Only for switching a pre-existing A/B/C page to D without another model request.
 export function legacyJourney(motif) {
   const subject = {rain:'spark',bloom:'petal',beat:'note',prism:'facet',stars:'spark',breeze:'leaf'}[motif];
   const common = { subject, pace:'flow', density:'full' };
-  return { enabled:false, layout:'left', palette:'deep', meter:'progress',
+  return { enabled:false, format:'immersive', layout:'left', palette:'deep', meter:'progress',
     glyph:'M50 2 Q54 46 98 50 Q54 54 50 98 Q46 54 2 50 Q46 46 50 2 Z',
     hero:{ ...common, path:'drift', touch:'trails', action:'軌跡を描く', caption:'Opening' },
     story:{ ...common, path:'wave', touch:'scatter', action:'流れを変える', caption:'Story' },

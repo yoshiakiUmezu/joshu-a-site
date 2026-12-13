@@ -45,8 +45,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 label { display: block; margin-bottom: .3rem; font-size: .895rem; font-weight: 600; }
 label:not(:first-child) { margin-top: .85rem; }
 small { color: var(--muted); font-size: .75rem; font-weight: 400; margin-inline-start: .25rem; }
-input, textarea, #brief-fields select, #preset-fields select, button { font: inherit; color: inherit; }
-input, textarea, #brief-fields select, #preset-fields select {
+input, textarea, #brief-fields select, #preset-fields select, #revision-scope, button { font: inherit; color: inherit; }
+input, textarea, #brief-fields select, #preset-fields select, #revision-scope {
   display: block; width: 100%; padding: .58rem .8rem; border: 1px solid #414c5c;
   background: #0b1016; border-radius: .45rem; line-height: 1.5;
 }
@@ -157,7 +157,7 @@ iframe { position: absolute; inset: 0 auto auto 0; display: block; border: 0; tr
 #design-shot { display: block; width: 100%; margin-block: .5rem; border-radius: .25rem; }
 .examples a { color: var(--blue); font-size: .8rem; margin-bottom: .3rem; }
 summary { cursor: pointer; font-size: .925rem; }
-summary:focus-visible, #preset-fields select:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+summary:focus-visible, #preset-fields select:focus-visible, #revision-scope:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .workspace:not(.editing) #new-site > summary { display: none; }
 .editing #new-site, #content-fields details { margin-top: .85rem; padding-top: .85rem; border-top: 1px solid var(--line); }
 #presets, #samples, .edit-row, .motion-toggle, .tint { display: flex; align-items: center; gap: .6rem; }
@@ -198,6 +198,16 @@ summary:focus-visible, #preset-fields select:focus-visible { outline: 2px solid 
 [data-layout="2"] i { background: radial-gradient(circle at 66% 52%, #ffe4a1 12%, transparent 14% 25%, #a7dddf 27% 29%, transparent 31% 47%, #78babe 49% 51%, transparent 53%), linear-gradient(145deg, #214c5e, #132036); }
 [data-layout="3"] i { background: radial-gradient(circle at 70% 27%, #fff3bd 10%, transparent 12%), linear-gradient(158deg, transparent 45%, #648bb2 46% 64%, #25416e 65%), linear-gradient(42deg, #6699c2, #1f244b); }
 #shuffle-layout { display: block; margin-inline: auto; }
+#journey-format, #cover-upload { margin-top: .85rem; }
+.cover-tools, .item-tools { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.cover-tools img { width: 3.75rem; height: 3rem; border-radius: .35rem; object-fit: cover; }
+.cover-tools .secondary { flex: 1; }
+#cover-note, #cover-message { font-size: .8rem; }
+.item-tools { margin-top: .75rem; }
+.item-tools .secondary, .cover-tools .secondary, .shuffle-motion, #add-item { font-size: .86rem; padding-inline: .55rem; }
+.item-tools .quiet { color: #ffc0b4; margin-left: auto; padding-inline: .55rem; }
+#add-item { width: 100%; margin-top: 1rem; }
+.shuffle-motion { width: 100%; color: var(--blue); }
 #journey-scenes > label { margin-top: .75rem; }
 .journey { margin-top: .75rem; border-radius: .45rem; background: #182435; }
 .journey summary { padding: .55rem .7rem; color: var(--blue); }

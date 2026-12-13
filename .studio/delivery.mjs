@@ -3,6 +3,7 @@ import { access, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from
 import { join } from 'node:path';
 import { COVER_IDS, MAX_HTML_BYTES } from './engine.mjs';
 import { chromiumOptions } from './chromium.mjs';
+import { journeyHash } from './presets/journey/render.mjs';
 
 const idPattern = /^[a-f0-9]{48}$/;
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -43,20 +44,49 @@ async function compose(browser, html, choice) {
   }
 }
 
-async function withRenderedPage(browser, html, viewport, inspect, scale = 1) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: scale, reducedMotion: 'reduce', javaScriptEnabled: false, offline: true, serviceWorkers: 'block' });
+async function withRenderedPage(browser, html, viewport, inspect, scale = 1, journey = false) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: scale, reducedMotion: 'reduce', javaScriptEnabled: journey, offline: true, serviceWorkers: 'block' });
   try {
     await context.route('**/*', route => route.abort());
     const page = await context.newPage();
-    await page.setContent(html, { waitUntil: 'load' });
+    if (journey) {
+      // The local renderer alone can opt in. Enforce the shipped runtime hash independently of the HTML.
+      const url = 'https://studio.invalid/';
+      await page.route(url, route => route.fulfill({ contentType:'text/html; charset=utf-8', body:html,
+        headers:{'Content-Security-Policy':`default-src 'none'; script-src '${journeyHash}'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`} }));
+      await page.goto(url);
+    } else await page.setContent(html, { waitUntil: 'load' });
     return await inspect(page);
   } finally {
     await context.close();
   }
 }
 
-async function screenshot(browser, html, viewport) {
+// A single full-page capture would paint the sticky canvas only once, leaving the other scenes empty.
+async function freezeScenes(page) {
+  await page.evaluate(async () => {
+    const stage = document.querySelector('.stage');
+    const tick = () => new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    await document.fonts.ready;
+    for (const section of document.querySelectorAll('.water')) {
+      section.scrollIntoView({behavior:'instant',block:'center'});
+      await tick();
+      const layer = stage.cloneNode(true);
+      Object.assign(layer.style,{position:'absolute',inset:'0',height:'100%',margin:'0'});
+      const source = stage.querySelector('canvas');
+      layer.querySelector('canvas').getContext('2d').drawImage(source,0,0);
+      section.prepend(layer);
+    }
+    stage.hidden = true;
+    document.querySelector('.gauge').style.display = 'none';
+    scrollTo({top:0,behavior:'instant'});
+    await tick();
+  });
+}
+
+async function screenshot(browser, html, viewport, journey) {
   return withRenderedPage(browser, html, viewport, async page => {
+    if (journey) await freezeScenes(page);
     const size = await page.evaluate(async () => {
       await Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode())]);
       return {
@@ -68,7 +98,7 @@ async function screenshot(browser, html, viewport) {
       throw fail(422, 'プレビューが表示幅または保存可能なページ高（16,000px）を超えています。');
     }
     return await page.screenshot({ type: 'jpeg', quality: 85, fullPage: true, animations: 'disabled', timeout: 10_000 });
-  });
+  },1,journey);
 }
 
 // Sample visible CSS animations during a no-click scroll. Progress alone does
@@ -109,7 +139,7 @@ async function inspectMotion(page) {
 }
 
 // Diagnostic only: an unavailable browser must not discard a paid draft.
-export async function inspectDraft(html, previews, captureEnding = false, measure = Boolean(previews)) {
+export async function inspectDraft(html, previews, captureEnding = false, measure = Boolean(previews), journey = false) {
   let browser;
   try {
     browser = await launchBrowser();
@@ -131,6 +161,23 @@ export async function inspectDraft(html, previews, captureEnding = false, measur
           if ([...document.querySelectorAll('a[href^="#"]')].some(link => !document.getElementById(link.hash.slice(1)))) notes.push('移動先のないリンクがあります');
           return notes;
         });
+        if (journey) {
+          const problems = await page.evaluate(async () => {
+            const notes = [];
+            await document.fonts.ready;
+            if (!document.body.classList.contains('js')) notes.push('演出を起動できませんでした');
+            if ([...document.querySelectorAll('header a, .brand span')].some(el => el.clientWidth && el.scrollWidth>el.clientWidth+2))
+              notes.push('ナビゲーションの文字が途中で切れています');
+            const slides = document.querySelectorAll('.captions article');
+            if (slides.length>1) {
+              document.querySelector('.next').click();
+              if (slides[1].hidden) notes.push('図版を切り替えられません');
+              document.querySelector('.prev').click();
+            }
+            return notes;
+          });
+          notes.push(...problems);
+        }
         if (width === 390) {
           if (measure) {
             motion = await inspectMotion(page);
@@ -175,7 +222,7 @@ export async function inspectDraft(html, previews, captureEnding = false, measur
           }
         }
         return notes;
-      }, previews && width === 1440 ? 0.5 : 1);
+      }, previews && width === 1440 ? 0.5 : 1, journey);
       issues.push(...findings.map(note => width + 'px幅：' + note));
     }
     return motion ? { checked: true, issues, motion, visibleChars, disclosuresTested } : { checked: true, issues };
@@ -217,7 +264,7 @@ export function createDeliveryStore(root) {
   }
 
   return {
-    async create({ name, html, choice = 'auto' }, expectedHash) {
+    async create({ name, html, choice = 'auto', style }, expectedHash) {
       if (typeof name !== 'string' || !name.trim() || name.length > 120 ||
           typeof html !== 'string' || !html || Buffer.byteLength(html) > MAX_HTML_BYTES ||
           (choice !== 'auto' && !COVER_IDS.includes(choice))) throw fail(400, '制作内容または素材を確認してください。');
@@ -235,8 +282,9 @@ export function createDeliveryStore(root) {
         if (expectedHash !== undefined && createHash('sha256').update(finalHtml).digest('hex') !== expectedHash) {
           throw fail(409, '表示内容が更新されています。制作画面で確認し直してください。');
         }
-        const desktop = await screenshot(browser, finalHtml, { width: 1280, height: 768 });
-        const mobile = await screenshot(browser, finalHtml, { width: 390, height: 844 });
+        const journey = style?.journey?.enabled === true;
+        const desktop = await screenshot(browser, finalHtml, { width: 1280, height: 768 },journey);
+        const mobile = await screenshot(browser, finalHtml, { width: 390, height: 844 },journey);
         clearTimeout(timer);
         const info = { id: randomBytes(24).toString('hex'), name: name.trim(), createdAt: new Date().toISOString() };
         await mkdir(root, { recursive: true, mode: 0o700 });

@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { MODEL, MAX_OUTPUT_TOKENS, requestText } from '../engine.mjs';
 import { renderPreset } from './render.mjs';
 import { sceneNames } from './scenes.mjs';
-import { journeyOptions, journeySchema, legacyJourney, validateJourney, scenesFor, journeyColors, journeyScenes, marineBrief } from './journey/plan.mjs';
+import { closeContours, journeyOptions, journeySchema, legacyJourney, validateJourney, scenesFor, journeyColors, journeyScenes, marineBrief } from './journey/plan.mjs';
+import { directionFor, sceneChoices, chapterSchema, copyIssues, correctionRequest } from './journey/direction.mjs';
 import { renderJourney } from './journey/render.mjs';
 
 export const motifs = {
@@ -29,17 +30,34 @@ const itemFields = { label:60, title:120, subtitle:240, body:800, meta:240 };
 const object = properties => ({ type:'object', properties, required:Object.keys(properties), additionalProperties:false });
 const strings = limits => Object.fromEntries(Object.entries(limits).map(([key, max]) =>
   [key, { type:'string', description: max + '字以内' }]));
-const schemaFor = (materials, scenes, journey) => object({
-  ...journey ? { journey:object({ cover:{type:'string',enum:Object.keys(materials)}, ...journeySchema.properties }) } : {
-  variant: { type:'string', enum:['a','b'] },
-  motif: { type:'string', enum:Object.keys(motifs) } },
-  content: object({ ...strings(fields), ...journey && {
-    story:{type:'string',description:'story.subjectの説明、75字以内'},
-    aside:{type:'string',description:'aside.subjectの説明、75字以内'},
-  }, items: { type:'array', minItems:1, maxItems:6,
-    items: object({ ...strings(itemFields), art:{ type:'string', enum:Object.keys(materials) },
-      scene:{ type:'string', enum:Object.keys(scenes) } }) } }),
-});
+function schemaFor(materials, scenes, design) {
+  const copyFields = strings(fields);
+  if (design) for (const key of ['storyTitle','story','asideTitle','aside']) delete copyFields[key];
+  const choices = design ? { journey:chapterSchema(design,materials) } : {
+    variant:{type:'string',enum:['a','b']}, motif:{type:'string',enum:Object.keys(motifs)},
+  };
+  const photosOnly = Object.keys(scenes).length===1 && scenes.photo;
+  return object({ ...choices,
+    content:object({ ...copyFields, items:{ type:'array', minItems:1, maxItems:6,
+      items:object({ ...strings(itemFields), art:{type:'string',enum:Object.keys(materials).filter(id=>!photosOnly || id!=='graphic')},
+        scene:{type:'string',enum:Object.keys(scenes)} }) } }),
+  });
+}
+
+// A scoped revision cannot rewrite another chapter, the shared symbol, colors or a local photo.
+const editable = {
+  hero:[['kicker','headline','lead'],['hero','cover','layout']],
+  story:[['storyTitle','story'],['story']], aside:[['asideTitle','aside'],['aside']],
+  collection:[['collection','intro','items'],[]], contact:[['contactTitle','contact'],['faq']],
+  footer:[['footer'],[]],
+};
+const select = (source,keys) => Object.fromEntries(keys.map(k=>[k,source[k]]));
+function sectionSchema(schema, [copyKeys,planKeys]) {
+  const {content,journey} = schema.properties;
+  const text = { ...strings(fields), items:content.properties.items };
+  const plan = { ...journey.properties, ...journeySchema.properties };
+  return object({ content:object(select(text,copyKeys)), ...planKeys.length ? {journey:object(select(plan,planKeys))} : {} });
+}
 
 const invalid = () => Object.assign(new Error('文章の長さ、項目、配色またはレイアウトの設定を確認してください。'), { status:400 });
 function copy(source, limits) {
@@ -88,6 +106,9 @@ function materialChoices(brief, previous) {
     else if (/華道|花屋|天文|星空/.test(subject)) ids = [];
   }
   if (marineBrief(brief)) ids = ['whale'];
+  else if (/珈琲|コーヒー|カフェ|喫茶/.test(subject)) ids = ['coffee','coffeecup','latte'];
+  else if (/レコード|アナログ盤|いけばな|生け花|フラワー|茶寮|茶房|日本茶|プラネタリウム|惑星|宇宙/.test(subject)) ids = [];
+  else if (/パン屋|ベーカリー|製パン|古書|書店|図書館|絵本|出版|温泉|旅館|陶芸|ガラス工芸/.test(subject)) ids = [];
   if (!ids && !previous) return generalArt;
   if (previous) ids = [...(ids ?? Object.keys(generalArt)), previous.style.journey.cover];
   return Object.fromEntries([...ids, 'graphic', ...(previous?.content.items.map(item => item.art) ?? [])].map(id => [id, art[id]]));
@@ -148,6 +169,17 @@ function compose(brief, source, settings) {
   if (typeof cover !== 'string' || !Object.hasOwn(art,cover)) throw invalid();
   journey.cover = brief.photoPreference === 'no' ? 'graphic' : cover;
   const style = { mainColor, subColor, journey, motif, variants:{}, motion:{}, effects:{} };
+  if (settings.image && brief.photoPreference !== 'no') {
+    // Only the studio's local WebP thumbnail goes into the saved file. Never send it to the model.
+    const prefix = 'data:image/webp;base64,';
+    const image = settings.image;
+    if (typeof image !== 'string' || image.length > prefix.length+108*1024*4/3 ||
+        !/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) throw invalid();
+    const bytes = Buffer.from(image.slice(prefix.length),'base64');
+    if (bytes.length < 30 || bytes.readUInt32LE(4)+8 !== bytes.length || bytes.toString('latin1',0,4)!=='RIFF' ||
+        bytes.toString('latin1',8,15)!=='WEBPVP8' || bytes.length > 108*1024) throw invalid();
+    style.image = image;
+  }
   for (const key of sections) {
     const variants = ['hero','collection'].includes(key) ? [0,1,2] : [0,1];
     if (!variants.includes(settings.variants?.[key]) || typeof settings.motion?.[key] !== 'boolean') throw invalid();
@@ -178,16 +210,20 @@ export function editPreset(input, previous) {
   return compose({ ...previous.brief, name }, input.content, input.style);
 }
 
-export async function generatePreset(input, previous, { apiKey, fetchImpl, ledger, limits, instructions, journeyNotes }) {
+export async function generatePreset(input, previous, { apiKey, fetchImpl, ledger, limits, instructions, journeyNotes, edition = 0 }) {
   if (input.instruction && (!previous?.content || previous.html !== input.previousHtml)) {
     throw Object.assign(new Error('修正対象の版を開き直してください。'), { status:400 });
   }
-  const brief = previous ? { ...previous.brief, mood:input.brief.mood } : input.brief;
+  if (input.scope && (typeof input.scope!=='string' || !Object.hasOwn(editable,input.scope) || !previous?.style.journey.enabled)) throw invalid();
+  const part = input.scope && editable[input.scope];
+  const brief = part ? previous.brief : previous ? { ...previous.brief, mood:input.brief.mood } : input.brief;
   const program = previous ? undefined : timedProgram(brief.request);
   const materials = materialChoices(brief, previous);
   const journey = previous ? previous.style.journey.enabled : ['auto','d'].includes(input.preset);
-  const scenes = journey ? scenesFor(brief,previous) : sceneNames;
+  const design = journey ? (previous ? {format:previous.style.journey.format} : directionFor(brief,edition)) : null;
+  const scenes = journey ? sceneChoices(scenesFor(brief,previous),design,materials) : sceneNames;
   const immersive = journey || input.preset === 'c';
+  const schema = schemaFor(materials,scenes,design);
   const request = {
     model:MODEL, store:false, service_tier:'default', reasoning:{ effort:'low' },
     max_output_tokens: Math.min(5200, limits.maxOutputTokens ?? MAX_OUTPUT_TOKENS),
@@ -206,12 +242,13 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
       journey && (journeyNotes || 'coverは表紙。hero、story、asideは各章の動き。glyphは0〜100の絶対座標による閉じた輪郭でM L Q C Zのみ使用。'),
       previous && journey && '演出の修正依頼でなければpreviousPlanをそのまま維持する。変更を求められた箇所だけ調整する。',
       previous && '今回の修正はrevisionの指定を優先し、指定外の文章・項目数・順番・素材ID・scene・数値をpreviousから変えない。',
+      part && 'scopeで指定された場所のみを修正。出力欄にない情報はサーバーが維持する。',
     ].filter(Boolean).join('\n'),
     input:JSON.stringify({ brief, variant:input.preset, art:materials, scenes,
-      ...journey ? { choices:journeyOptions, previousPlan:previous?.style.journey } :
+      ...journey ? { choices:journeyOptions, format:design.format, previousPlan:previous?.style.journey } :
         { motifs, suggestion:previous?.style.motif ?? direction(brief) },
-      program, previous:previous?.content, revision:input.instruction }),
-    text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:schemaFor(materials,scenes,journey) } },
+      program, previous:previous?.content, revision:input.instruction, scope:input.scope || undefined }),
+    text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:part ? sectionSchema(schema,part) : schema } },
   };
   const id = ledger.reserve(previous ? 'revise' : 'generate',
     Buffer.byteLength(JSON.stringify(request)) + request.max_output_tokens + 1024);
@@ -219,7 +256,10 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
   try {
     const response = await requestText(request, { apiKey, fetchImpl });
     usage = response.usage;
-    const { variant, content, motif = direction(brief), journey:plan } = JSON.parse(response.text);
+    const output = JSON.parse(response.text);
+    const { variant, motif = direction(brief) } = output;
+    const content = part ? { ...previous.content, ...select(output.content,part[0]) } : output.content;
+    const plan = part ? { ...previous.style.journey, ...select(output.journey,part[1]) } : output.journey;
     if (typeof motif !== 'string' || !Object.hasOwn(motifs,motif)) throw invalid();
     if ((!journey && !['a','b'].includes(variant)) || request.instructions.split(/[。！？\n]/u)
       .some(rule => rule.trim().length >= 24 && response.text.includes(rule.trim()))) throw invalid();
@@ -240,7 +280,11 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
       const automatic = !previous && !brief.request && candidates.length === 1;
       const cover = automatic ? candidates[0] : plan?.cover ?? previous?.style.journey.cover ?? content.items[0].art;
       if (typeof cover !== 'string' || (!Object.hasOwn(materials,cover) && previous?.style.journey.cover!==cover)) throw invalid();
-      style.journey = { ...plan, cover, enabled:true };
+      for (const key of ['story','aside']) {
+        content[key+'Title'] = plan[key].title ?? content[key+'Title'];
+        content[key] = plan[key].paragraph ?? content[key];
+      }
+      style.journey = { ...plan, glyph:closeContours(plan.glyph), format:design.format, cover, enabled:true };
       if (!Object.hasOwn(journeyColors,plan.palette)) throw invalid();
       if (!previous || previous.style.journey.palette !== plan.palette) {
         const [main, sub] = journeyColors[plan.palette];
@@ -248,7 +292,7 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
         style.subColor = (!previous && brief.subColor) || sub;
       }
     }
-    if (previous) {
+    if (previous && !part) {
       for (const [i,item] of content.items.entries()) {
         if (previous.content.items[i]) item.scene = previous.content.items[i].scene;
       }
@@ -260,5 +304,28 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
     throw Object.assign(new Error(message), { status:502 });
   }
   ledger.finish(id, 'ok', usage, Buffer.byteLength(result.html));
+  if (!previous && journey) {
+    const issues = copyIssues(result.style.journey,result.content);
+    if (Object.keys(issues).length) {
+      const request = correctionRequest(MODEL,result.style.journey,result.content,issues);
+      request.max_output_tokens = Math.min(request.max_output_tokens,limits.maxOutputTokens ?? MAX_OUTPUT_TOKENS);
+      let repairId, repairUsage;
+      try {
+        repairId = ledger.reserve('proofread',Buffer.byteLength(JSON.stringify(request))+request.max_output_tokens+1024);
+        const fixed = await requestText(request,{apiKey,fetchImpl});
+        repairUsage = fixed.usage;
+        const changes = copy(JSON.parse(fixed.text),Object.fromEntries(request.text.format.schema.required.map(k=>[k,fields[k]])));
+        const updated = compose(brief,{...result.content,...changes},result.style);
+        if (Object.keys(copyIssues(updated.style.journey,updated.content)).length) throw invalid();
+        ledger.finish(repairId,'ok',repairUsage,Buffer.byteLength(updated.html));
+        return {...updated,usage,correctionUsage:repairUsage};
+      } catch (error) {
+        if (repairId != null) ledger.finish(repairId,'failed',repairUsage ?? error.usage ?? null,0);
+        result.correctionUsage = repairUsage ?? error.usage;
+        // A failed or unaffordable optional pass must not lose a complete first draft.
+        result.copyWarnings = Object.keys(issues).map(k=>result.content[k+'Title'].replaceAll('\n','')+'　'+issues[k]);
+      }
+    }
+  }
   return { ...result, usage };
 }

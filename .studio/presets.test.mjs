@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -191,7 +191,7 @@ test('auto uses a validated three-part direction, offline edits and one metered 
       output:[{type:'message', role:'assistant', content:[{type:'output_text',text:JSON.stringify({journey,content})}]}] });
   });
   const draft = await request('generate', { preset:'auto', brief:{genre:'other',purpose:'日本茶',name:'朝露茶寮'} });
-  assert.deepEqual(draft.style.journey, {enabled, ...journey});
+  assert.deepEqual(draft.style.journey, {enabled, format:'folio', ...journey});
   assert.ok(draft.html.includes('data-plan='));
   const {draftId,style} = draft;
   style.journey.aside.touch = 'scatter';
@@ -203,6 +203,49 @@ test('auto uses a validated three-part direction, offline edits and one metered 
   await request('presets',{draftId,content,style},400);
   assert.equal(calls,1);
   assert.equal((await request('status')).ledger.totalTokens,110);
+});
+
+test('a scoped edit sends no local photo and cannot change the rest of the draft', async t => {
+  let calls=0;
+  const request = await setup(t, async (_, {body}) => {
+    calls++;
+    assert.ok(!body.includes('data:image'));
+    assert.deepEqual(JSON.parse(body).text.format.schema.properties.content.required,['footer']);
+    const text = JSON.stringify({content:{footer:'新しい注記',headline:'指定外'},journey:{palette:'paper'}});
+    return Response.json({status:'completed',usage:{input_tokens:10,output_tokens:10,total_tokens:20},
+      output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}]});
+  });
+  const original = await request('presets',{id:'reef'});
+  const {style,content} = original;
+  style.image = 'data:image/webp;base64,'+await readFile(new URL('art/coffeecup.webp',import.meta.url),'base64');
+  const page = await request('presets',{draftId:original.draftId,style,content});
+  const data = {preset:'d',revision:'注記を短く',brief:page.brief,previousHtml:page.html,draftId:page.draftId};
+  await request('generate',{...data,scope:'other'},400);
+  const changed = await request('generate',{...data,scope:'footer'});
+  assert.equal(calls,1);
+  assert.deepEqual(changed.style,style);
+  assert.deepEqual(changed.content,{...content,footer:'新しい注記'});
+});
+
+test('D proofreads only a mismatched scene once and accounts for both calls', async t => {
+  const {brief,journey,content} = structuredClone(samples.find(item=>item.id==='ocean-luna'));
+  const fixed = {asideTitle:content.asideTitle,aside:content.aside};
+  content.aside = 'チョウチンアンコウの光を目で追います。';
+  journey.glyph = 'M10 10 L70 40 L20 80';
+  const calls=[];
+  const request = await setup(t, async (_, {body}) => {
+    const {name,schema} = JSON.parse(body).text.format;
+    calls.push(name);
+    if (name==='scene_copy') assert.deepEqual(schema.required.sort(),['aside','asideTitle']);
+    const text = JSON.stringify(name==='scene_copy' ? fixed : {journey,content});
+    return Response.json({status:'completed',usage:{input_tokens:7,output_tokens:3,total_tokens:10},
+      output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}]});
+  });
+  const result = await request('generate',{preset:'auto',brief});
+  assert.deepEqual(calls,['page_copy','scene_copy']);
+  assert.deepEqual(result.content,{...content,...fixed});
+  assert.ok(result.style.journey.glyph.endsWith('Z'));
+  assert.equal((await request('status')).ledger.totalTokens,20);
 });
 
 test('D renders locally, advances the illustrated index and respects reduced motion', async t => {
