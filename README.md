@@ -5,6 +5,8 @@ Official website for 助手A
 
 開発者は[ホームページ制作室](.studio/README.md)で、静的な1ページの生成・修正、PCとスマホでの確認、模擬購入後のHTMLダウンロードを試せます。制作室はローカルの認証付きNode.jsサーバーで起動します。3種類の実測済み作例はAPIキーなしで利用できます。
 
+「触れるホログラム地球儀」のデータ、ニュース更新と動作確認は[教材の運用手順](docs/learning-hologram-globe.md)にまとめています。
+
 ## Cloudflare Pages
 
 - Production branch: `main`

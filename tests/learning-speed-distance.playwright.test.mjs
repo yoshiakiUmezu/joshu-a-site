@@ -10,7 +10,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const lessonPath = '/learning/speed-distance-time/';
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
 };
 const viewports = [
   { width: 320, height: 568 },
@@ -341,7 +345,8 @@ test('learning catalog mobile layout, filters, lesson links, and return path', a
           assert.ok(initial.scrollWidth <= initial.width, 'catalog should not scroll horizontally');
           assert.ok(initial.filters.every(filter => filter.height >= 44 && filter.left >= 0 && filter.right <= viewport.width), 'filter buttons should be visible 44px tap targets');
           assert.ok(initial.card.height >= 44 && initial.card.left >= 0 && initial.card.right <= viewport.width, 'lesson card should be a visible tap target');
-          assert.equal(initial.visibleLessons, 10);
+          assert.equal(initial.visibleLessons, 11);
+          assert.equal(await page.locator('#filter-status').textContent(), '公開中の教材 11件');
 
           await page.locator('#subject-math').tap();
           assert.equal(await page.locator('#subject-math').getAttribute('aria-pressed'), 'true');
@@ -352,8 +357,12 @@ test('learning catalog mobile layout, filters, lesson links, and return path', a
           await page.locator('#subject-history').tap();
           assert.equal(await page.locator('#subject-history').getAttribute('aria-pressed'), 'true');
           assert.equal(new URL(page.url()).hash, '#subject-history');
-          assert.equal(await page.locator('[data-learning-item]:visible').count(), 1);
-          assert.equal(await page.locator('[data-learning-card][href="/learning/japan-and-world-history/"]').count(), 1);
+          assert.equal(await page.locator('[data-learning-item]:visible').count(), 2);
+          assert.equal(await page.locator('#filter-status').textContent(), '公開中の教材 2件');
+          assert.equal(await page.locator('[data-learning-card][href="/learning/japan-and-world-history/"]:visible').count(), 1);
+          const globe = page.locator('[data-learning-card][href="/learning/hologram-globe/"]:visible');
+          assert.equal(await globe.locator('h3').textContent(), '触れるホログラム地球儀');
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'social studies catalog should not scroll horizontally');
           await page.locator('[data-filter="all"]').tap();
 
           await Promise.all([
@@ -369,7 +378,7 @@ test('learning catalog mobile layout, filters, lesson links, and return path', a
           ]);
           assert.equal(new URL(page.url()).pathname, '/learning/');
           assert.equal(await page.locator('[data-filter="all"]').getAttribute('aria-pressed'), 'true');
-          assert.equal(await page.locator('[data-learning-item]:visible').count(), 10);
+          assert.equal(await page.locator('[data-learning-item]:visible').count(), 11);
         } finally {
           await context.close();
         }
