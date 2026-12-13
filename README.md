@@ -3,6 +3,8 @@ Official website for 助手A
 
 静的HTMLの公式サイト。公開製品の情報が揃ってから、詳細ページと購入・ダウンロード・利用先を追加します。
 
+「触れるホログラム地球儀」のデータ、ニュース更新と動作確認は[教材の運用手順](docs/learning-hologram-globe.md)にまとめています。
+
 ## Cloudflare Pages
 
 - Production branch: `main`

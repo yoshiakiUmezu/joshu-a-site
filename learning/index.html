@@ -95,6 +95,12 @@
           "position": 10,
           "name": "日本のあの頃、世界では？",
           "url": "https://joshu-a.com/learning/japan-and-world-history/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "触れるホログラム地球儀",
+          "url": "https://joshu-a.com/learning/hologram-globe/"
         }
       ]
     }
@@ -130,7 +136,7 @@
     .subject-mark { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(125,180,237,.28); border-radius: 12px; background: rgba(56,189,248,.08); color: #b9d9f6; font-size: 19px; }
     .lesson-copy { min-width: 0; }
     .lesson-meta { margin: 0 0 3px; color: #92a8c5; font-size: 11px; letter-spacing: .06em; }
-    .lesson-copy h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+    .lesson-copy h3 { margin: 0; font-size: 16px; line-height: 1.4; word-break: auto-phrase; text-wrap: balance; }
     .lesson-description { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .card-arrow { color: #a8bdd9; font-size: 20px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -179,7 +185,7 @@
             <button class="filter" id="subject-history" type="button" data-filter="history" aria-pressed="false" aria-controls="learning-list">社会</button>
           </div>
         </div>
-        <p id="filter-status" class="sr-only" aria-live="polite">公開中の教材 5件</p>
+        <p id="filter-status" class="sr-only" aria-live="polite">公開中の教材 11件</p>
         <ul class="lesson-list" id="learning-list">
           <li class="lesson-card" data-learning-item data-subject="math">
             <a data-learning-card href="/learning/linear-function/">
@@ -260,6 +266,18 @@
             <a data-learning-card href="/learning/japan-and-world-history/">
               <span class="subject-mark" aria-hidden="true">⌛</span>
               <span class="lesson-copy"><span class="lesson-meta">社会 / 無料Web教材</span><h3>日本のあの頃、世界では？</h3><span class="lesson-description">弥生から大正まで、日本と世界の出来事を年代で見比べます。</span></span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li class="lesson-card" data-learning-item data-subject="history">
+            <a data-learning-card href="/learning/hologram-globe/">
+              <span class="subject-mark" aria-hidden="true">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                  <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/>
+                  <path d="M2 12h20M4 6q8 4 16 0M4 18q8-4 16 0"/>
+                </svg>
+              </span>
+              <span class="lesson-copy"><span class="lesson-meta">社会 / 無料Web教材</span><h3>触れるホログラム地球儀</h3><span class="lesson-description">地球儀を回して、各国の首都や人口、名産品を調べます。</span></span>
               <span class="card-arrow" aria-hidden="true">→</span>
             </a>
           </li>

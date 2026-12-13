@@ -9,6 +9,7 @@
     "test:point-p-mobile": "node --test tests/learning-point-p.playwright.test.mjs",
     "test:linear-function": "node --test tests/learning-linear-function.test.mjs",
     "test:linear-function-mobile": "node --test tests/learning-linear-function.playwright.test.mjs",
+    "test:globe": "node --test tests/hologram-globe.test.mjs tests/refresh-globe-news.test.mjs tests/hologram-globe.playwright.test.mjs",
     "test:release": "node --test tests/check-release.test.mjs tests/build-products.test.mjs"
   },
   "devDependencies": {

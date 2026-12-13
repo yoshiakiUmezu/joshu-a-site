@@ -335,6 +335,21 @@ test('Japan and world history lesson has public metadata, subject filter, and pa
   assert.deepEqual(checkSite(root).errors, []);
 });
 
+test('hologram globe has a dedicated social image and a social studies catalog entry', t => {
+  const root = fixture(t);
+  const page = fs.readFileSync(path.join(root, 'learning', 'hologram-globe', 'index.html'), 'utf8');
+  assert.match(page, /name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/);
+  assert.match(page, /rel="canonical" href="https:\/\/joshu-a\.com\/learning\/hologram-globe\/"/);
+  assert.match(page, /property="og:image" content="https:\/\/joshu-a\.com\/assets\/og-learning-hologram-globe\.png"/);
+  assert.match(page, /name="twitter:image" content="https:\/\/joshu-a\.com\/assets\/og-learning-hologram-globe\.png"/);
+  assert.match(page, /data-learning-subject="history"/);
+  const catalog = fs.readFileSync(path.join(root, 'learning', 'index.html'), 'utf8');
+  assert.match(catalog, /data-learning-card href="\/learning\/hologram-globe\/"/);
+  const result = checkSite(root);
+  assert.deepEqual(result.errors, []);
+  assert.ok(catalog.includes('公開中の教材 ' + result.learningCount + '件'));
+});
+
 test('learning catalog links only published lessons and exposes only published subjects', t => {
   const root = fixture(t);
   const catalog = path.join(root, 'learning', 'index.html');
