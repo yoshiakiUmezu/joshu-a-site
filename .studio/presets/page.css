@@ -47,6 +47,7 @@ nav a:after{content:"";position:absolute;bottom:-4px;left:0;width:100%;height:2p
 .hero.a{position:relative;padding:clamp(68px,7vw,132px) var(--gutter) 0;display:grid;align-items:center;grid-template-columns:1.06fr 1fr;gap:6vw;overflow:clip}
 .cover{min-width:0;z-index:1}
 h1{font-size:clamp(44px,5vw,84px);line-height:1.4;letter-spacing:.035em}
+h1 span{display:inline-block;max-width:100%}
 .cover h1{margin:.5em 0}
 .lead{max-width:30em;line-height:2.05;letter-spacing:.04em}
 .down,.detail{display:inline-flex;align-items:center;gap:1.6em;min-height:44px;font-size:15px}

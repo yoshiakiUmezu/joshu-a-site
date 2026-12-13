@@ -43,7 +43,11 @@ export function renderPreset({ brief, content:c, style }, theme) {
   const nav = `<nav aria-label="ページ内"><a href="#collection">${escape(c.collection)}</a><a href="#story">読みもの</a><a href="#contact">ご案内</a></nav>`;
   const header = `<header ${attrs('header')}>${brand}${nav}<button class="menu" aria-expanded="false">メニュー<span></span></button></header>`;
   const kicker = `<p class="kicker">${escape(c.kicker)}</p>`;
-  const headline = `<h1>${escape(c.headline)}</h1>`;
+  // Keep two short phrases together on narrow screens, without forcing long or hand-broken lines.
+  const phrases = c.headline.match(/^([^、\n]{2,8}、)([^、\n]{2,9})$/u);
+  const headline = phrases
+    ? `<h1><span>${escape(phrases[1])}</span><span>${escape(phrases[2])}</span></h1>`
+    : `<h1>${escape(c.headline)}</h1>`;
   const lead = `<p class="lead">${escape(c.lead)}</p>`;
   const stamp = `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rim" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1 -86 0"/></defs>
     <circle cx="60" cy="60" r="59"/><text><textPath href="#rim" textLength="265">${label}　✳　${total}　／　${label}　✳　${total}　／　</textPath></text>

@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { chromium } from 'playwright';
 import { chromiumOptions } from './chromium.mjs';
-import { startStudio } from './server.mjs';
+import { editorialNotes, startStudio } from './server.mjs';
+import { generatePreset, samples } from './presets/model.mjs';
 import { fixturePlan } from './test-plan.mjs';
 
 async function setup(t, fetchImpl) {
@@ -28,6 +29,40 @@ async function setup(t, fetchImpl) {
     return value;
   };
 }
+
+test('private editorial notes use only shared and matching guidance, with a general fallback', () => {
+  const genres = ['food','shop','event','service','portfolio','other'];
+  const policy = ['shared', ...genres.map(key => '## ' + key + '\r\nprivate-' + key)].join('\r\n');
+  for (const genre of genres) assert.equal(editorialNotes(policy, genre), 'shared\nprivate-' + genre);
+  assert.equal(editorialNotes(policy, ''), 'shared\nprivate-other');
+  assert.equal(editorialNotes('plain notes', 'food'), 'plain notes');
+});
+
+test('explicit timed sessions supply gaps and a final time without another model call', async () => {
+  const sample = samples.find(s => s.id === 'film');
+  const responses = [];
+  const content = structuredClone(sample.content);
+  content.contact = '気になる一本を選んでください。';
+  const input = { preset:'auto', brief:{ ...sample.brief, request:'11:00『返却口の灯』14分、12:10『水曜日の鯨』18分、14:00『透明な郵便』12分、16:20『土星までのレシート』21分' } };
+  const options = {
+    apiKey:'local-fixture', limits:{}, ledger:{ reserve() {}, finish() {} },
+    fetchImpl: async (_url, options) => {
+      responses.push(JSON.parse(JSON.parse(options.body).input));
+      const text = JSON.stringify({ variant:'a', content });
+      return Response.json({ status:'completed', usage:{input_tokens:10,output_tokens:20,total_tokens:30},
+        output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}] });
+    },
+  };
+  const result = await generatePreset(input, undefined, options);
+  assert.equal(responses.length, 1);
+  assert.deepEqual(responses[0].program.slice(0,3).map(slot => slot.gapMinutes), [56,92,128]);
+  assert.match(result.content.contact, /16:41/);
+  for (const request of ['10:15開場。','11:00「午前」30分、11:15「午後」20分','11:00「午前」10分前集合、14:00「午後」10分前集合']) {
+    const draft = await generatePreset({ ...input, brief:{ ...input.brief, request } }, undefined, options);
+    assert.equal(responses.at(-1).program, undefined);
+    assert.equal(draft.content.contact, content.contact);
+  }
+});
 
 test('offline presets allow section edits without changing other sections or spending credits', async t => {
   const request = await setup(t);
@@ -109,6 +144,8 @@ test('preset generation and revision each request structured copy once and accou
   const draft = await request('generate', input);
   assert.equal(requests.length, 1);
   assert.equal(draft.style.variants.hero, 1);
+  assert.ok(!requests[0].input.includes('film-0'));
+  assert.ok(!JSON.stringify(requests[0].text.format.schema).includes('film-0'));
   assert.ok(draft.html.includes(content.storyTitle));
   const revision = '朝食の楽しさを伝えてください';
   content.storyTitle = '朝食の楽しみ';

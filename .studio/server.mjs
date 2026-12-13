@@ -32,6 +32,14 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 const digest = value => createHash('sha256').update(value).digest();
 const directions = ['', 'editorial', 'showcase', 'graphic', 'guide'];
 
+// The preamble is shared. Only the section for this brief goes to the model.
+export function editorialNotes(source, genre) {
+  const [common, ...parts] = source.split(/^## ([a-z]+)[ \t]*\r?$/m);
+  const sections = new Map();
+  for (let i = 0; i < parts.length; i += 2) sections.set(parts[i], parts[i + 1].trim());
+  return [common.trim(), sections.get(genre) ?? sections.get('other')].filter(Boolean).join('\n');
+}
+
 async function loadDesignInstructions() {
   try {
     const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
@@ -43,7 +51,13 @@ async function loadDesignInstructions() {
       const presetNotes = await readFile(join(dirname(root), 'studio-preset-policy.txt'), 'utf8')
         .catch(error => { if (error.code !== 'ENOENT') throw error; return ''; });
       if (Buffer.byteLength(presetNotes) > 8192) throw new Error();
-      return (brief, context) => context.preset ? { presetNotes } : module.designInstructions(brief, context);
+      return (brief, context) => {
+        const editorial = editorialNotes(presetNotes, brief.genre);
+        if (context.preset) return { presetNotes: editorial };
+        const plan = module.designInstructions(brief, context);
+        if (!editorial || !plan?.notes?.trim()) return plan;
+        return { ...plan, notes: plan.notes + '\n' + editorial };
+      };
     }
   } catch { /* Never include the private module or its contents in diagnostics. */ }
   throw new Error('非公開の制作設定を読み込めません。リポジトリ外の設定ファイルを確認してください。');
@@ -206,7 +220,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       const input = await readInput(req);
       if (input.preset) {
         const previous = input.instruction ? drafts.get(input.draftId) : undefined;
-        const plan = designInstructions(input.brief, { preset:input.preset, instruction:input.instruction });
+        const plan = designInstructions(previous?.brief ?? input.brief, { preset:input.preset, instruction:input.instruction });
         const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger, instructions:plan.presetNotes });
         const layout = await inspectDraft(result.html);
         return json(200, { ...savePreset(result), layout, ledger:ledger.summary() });
