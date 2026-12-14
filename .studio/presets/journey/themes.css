@@ -1,4 +1,5 @@
 body{overflow-wrap:anywhere}
+.art-description{position:absolute;pointer-events:none}
 footer{position:relative}
 nav a{padding-block:2px}
 .paused .scene,.paused .ribbon span{animation:none!important}
@@ -46,7 +47,7 @@ footer small.latin{max-width:36em;letter-spacing:.1em;font-size:12px;line-height
 .guide-text{font-size:clamp(15px,1.2vw,22px);max-width:38em}
 .title h2{font-size:clamp(27px,3.25vw,64px)}
 .stage,footer{background:color-mix(in srgb,var(--main),#030b15 48%)}
-body:not(.tone-deep) .blue{background:radial-gradient(ellipse at 68% 0,color-mix(in srgb,var(--cyan) 33%,var(--main)),var(--main) 66%,transparent)}
+body:not(.tone-deep) .blue,body.drawn .blue{background:radial-gradient(ellipse at 68% 0,color-mix(in srgb,var(--cyan) 28%,var(--main)),var(--main) 66%,transparent)}
 body:not(.tone-deep) :is(#aside .kicker,#aside svg,.intro .latin,.animal em){color:color-mix(in srgb,var(--cyan),white 30%)}
 body:not(.tone-deep) .shade{background:linear-gradient(90deg,color-mix(in srgb,var(--main),#111b 70%),transparent 63%),linear-gradient(0deg,#080a17cc,transparent 40%,#080a1755)}
 body.abstract .shade{background:radial-gradient(ellipse at 72% 24%,color-mix(in srgb,var(--cyan) 24%,var(--main)),var(--main) 55%,transparent)}
@@ -66,7 +67,8 @@ body.abstract .shade{background:radial-gradient(ellipse at 72% 24%,color-mix(in 
 .align-center .dive{left:var(--g)}
 .align-center .shade{background:#020a1e77}
 :is(.tone-ember,.tone-indigo){--book:var(--sans)}
-.tone-paper{color:#292b25;--ink:#292b25;--page:#faf9f2;--dark:#f1eddf;--cyan:color-mix(in srgb,var(--main) 18%,#765224)}
+.tone-paper{color:#292b25;--ink:#292b25;--page:#faf9f2;--dark:#f1eddf}
+.tone-paper:not(.drawn){--cyan:color-mix(in srgb,var(--main) 18%,#765224)}
 .tone-paper .stage{background:color-mix(in srgb,var(--main) 12%,#f7f5e9)}
 body.tone-paper .stage :is(.blue,.shade){background:radial-gradient(ellipse at 74% 25%,transparent 0,#faf7ed 90%)}
 .tone-paper .surface-photo{opacity:calc(.59 * var(--water,1))}

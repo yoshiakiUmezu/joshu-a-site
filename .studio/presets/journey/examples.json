@@ -99,6 +99,438 @@
     }
   },
   {
+    "id": "sail-immersive",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "ヨットスクール",
+      "name": "風の帆",
+      "mainColor": "#133143",
+      "subColor": "#f9cf91"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M 18 82 L 50 14 L 50 82 Z M 54 82 L 54 30 L 84 82 Z M 12 86 L 89 86 L 78 94 L 24 94 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "帆を照らす",
+        "caption": "First Wind",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 6 72 Q 22 67 38 72 Q 55 77 72 71 Q 87 66 96 70 L 96 94 L 6 94 Z","color":"#164865","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 8 79 Q 26 74 42 79 Q 61 84 78 77 Q 88 74 96 76 L 96 94 L 8 94 Z","color":"#26728a","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 20 29 Q 33 18 49 13 L 49 69 Q 34 61 20 29 Z","color":"#f2e9d5","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 53 22 Q 69 33 81 63 L 53 69 Z","color":"#e8a84a","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 49 11 L 49 76 L 52 76 L 52 11 Z","color":"#352f39","paint":"metal","motion":"still","pivot":"center"},
+            {"d":"M 16 72 Q 48 68 86 72 L 77 82 Q 46 85 24 81 Z","color":"#f6f1e5","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 20 73 L 79 73 L 75 77 L 23 77 Z","color":"#b74735","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 27 71 L 27 78 L 31 78 L 31 71 Z M 68 71 L 68 78 L 72 78 L 72 71 Z","color":"#426a71","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 12 61 Q 23 58 34 61 L 40 64 L 27 64 L 20 67 L 10 66 Z","color":"#f5c768","paint":"light","motion":"trace","pivot":"start"},
+            {"d":"M 57 49 Q 67 46 77 50 L 84 54 L 71 52 L 61 53 Z","color":"#fff0b3","paint":"light","motion":"trace","pivot":"start"},
+            {"d":"M 9 58 Q 16 55 23 58 M 77 60 Q 85 57 92 60 M 38 88 Q 49 85 60 88","color":"#a6dce0","paint":"line","motion":"wave","pivot":"center"}
+          ],
+          "gesture": "shine",
+          "alt": "青い海に浮かぶ白い帆のヨット。大きな帆が風を受けている。"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "sparse",
+        "action": "風を送る",
+        "caption": "Windward",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 8 73 Q 24 67 40 73 Q 58 80 78 71 L 94 73 L 94 94 L 8 94 Z","color":"#164865","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 31 20 L 31 74 L 33 74 L 33 20 Z","color":"#433c42","paint":"metal","motion":"still","pivot":"center"},
+            {"d":"M 30 24 Q 17 37 13 64 Q 23 59 30 62 Z","color":"#f2e9d5","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 35 31 Q 53 40 63 64 L 35 70 Z","color":"#e8a84a","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 19 72 Q 48 68 78 72 L 71 81 Q 44 84 26 80 Z","color":"#f6f1e5","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 8 61 Q 18 57 29 60 M 67 60 Q 78 57 90 60","color":"#a6dce0","paint":"line","motion":"trace","pivot":"start"}
+          ],
+          "gesture": "wind",
+          "alt": "風を受けて傾くヨットの帆と、船べりの小さな波。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "dense",
+        "action": "舵輪を回す",
+        "caption": "At The Helm",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 12 20 Q 35 10 57 20 L 57 66 Q 36 73 12 66 Z","color":"#173b50","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 20 28 Q 34 20 49 28 L 49 59 Q 35 65 20 59 Z","color":"#89bdc0","paint":"glass","motion":"still","pivot":"center"},
+            {"d":"M 32 73 L 32 43 L 34 43 L 34 73 Z","color":"#d9c8a0","paint":"metal","motion":"still","pivot":"center"},
+            {"d":"M 22 41 Q 33 30 44 41 Q 53 51 43 60 Q 32 68 22 59 Q 13 50 22 41 Z","color":"#dba747","paint":"metal","motion":"turn","pivot":"center"},
+            {"d":"M 18 50 L 49 50 M 33 36 L 33 64 M 22 40 L 44 60 M 44 40 L 22 60","color":"#f4e8ce","paint":"line","motion":"turn","pivot":"center"},
+            {"d":"M 7 77 Q 23 72 39 77 Q 56 82 74 76 L 93 78 L 93 93 L 7 93 Z","color":"#26728a","paint":"solid","motion":"wave","pivot":"center"}
+          ],
+          "gesture": "spin",
+          "alt": "ヨットの舵輪と、その向こうに見える帆の下端。"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてなら何を基準に選べばいいですか？",
+          "a": "まず、帆の扱いを知りたいのか、舵で進路を変える感覚を知りたいのかを考えてみてください。気になる場面を決めておくと、相談時に希望を伝えやすくなります。"
+        },
+        {
+          "q": "相談の前に考えておくことはありますか？",
+          "a": "ヨットに乗った経験の有無や、知りたいことを一つメモしておくと話がしやすくなります。参加に必要な準備や条件は、相談時に確認してください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "KAZE NO HO",
+      "headline": "風をつかむ\n海へ進もう",
+      "lead": "帆がふくらみ、舵で船首が変わる。風を読むヨットの時間を、帆と進路の二つの視点からたどります。",
+      "collection": "見るポイント",
+      "intro": "帆の形、舵の手応え、風と波。気になる場面からヨットの楽しみを見つけてください。",
+      "storyTitle": "帆が受ける\n風の向き",
+      "story": "ヨットの白い帆が風を受け、船体が波の上で傾きます。風上へ向きを変えると、帆のふくらみと進む向きが変わります。",
+      "asideTitle": "舵を切る\n進路を読む",
+      "aside": "舵輪を握る手に合わせて、ヨットの船首がゆっくり向きを変えます。帆の角度と波の流れを見比べると、進路を選ぶ手がかりが見つかります。",
+      "contactTitle": "相談の準備",
+      "contact": "知りたいことを一つ、乗船経験の有無とあわせて整理しておくと、相談が具体的になります。帆の扱いに関心があるか、舵や進路を知りたいか、自分に近い方を選んで伝えてみてください。参加に必要な準備や条件も、あわせて確認できます。",
+      "footer": "風や海の状況により、ヨットでの体験は変わります。",
+      "items": [
+        {
+          "label": "帆のふくらみ",
+          "title": "風を受ける帆",
+          "subtitle": "風上と風下で変わる、布の張り。",
+          "body": "水面を進むヨットでは、風を受けた帆がふくらみます。風向きに目を向けると、帆の形と船の進み方が結びついて見えてきます。",
+          "meta": "注目点｜帆と風向き",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "舵の手応え",
+          "title": "船首の向きを変える",
+          "subtitle": "舵輪を動かし、進路の変化を追う。",
+          "body": "舵輪を切ると、船首は少しずつ別の向きへ。波の筋と帆の角度を見比べれば、進路を決めるときに何を見ればよいかが分かります。",
+          "meta": "注目点｜舵と船首",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "水面の手がかり",
+          "title": "風と波を読む",
+          "subtitle": "舵の先に広がる海の表情。",
+          "body": "水面に走る波の筋は、風の向きを考える手がかりになります。船上で周囲を見渡すと、目の前の帆だけでなく海全体が進路とつながります。",
+          "meta": "注目点｜波の筋",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sail-folio",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "ヨットスクール",
+      "name": "風の帆",
+      "mainColor": "#e2f2f8",
+      "subColor": "#7c3923"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "right",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 50 5 L 50 92 L 14 92 Z M 53 24 L 53 92 L 88 92 Z M 8 94 L 92 94 L 84 100 L 16 100 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "full",
+        "action": "風を送る",
+        "caption": "First Wind",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 7 83 Q 22 77 37 83 Q 52 89 67 83 Q 82 77 95 82 L 95 94 Q 80 89 65 94 Q 50 99 35 94 Q 20 89 7 94 Z","color":"#3d7890","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 9 92 Q 24 87 39 92 Q 54 97 69 92 Q 84 87 95 91 L 95 97 Q 80 93 65 98 Q 50 100 35 97 Q 20 93 9 98 Z","color":"#244c67","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 77 16 C 84 12 89 16 90 22 C 89 28 84 32 78 28 C 74 24 74 20 77 16 Z","color":"#dc9a55","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 15 17 Q 22 13 29 17 L 26 19 Q 20 17 15 20 Z","color":"#c8d4ce","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 33 27 Q 39 22 46 26 L 43 29 Q 38 27 33 30 Z","color":"#c8d4ce","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 50 14 L 50 79 L 18 79 Z","color":"#f3eee1","paint":"solid","motion":"still","pivot":"start"},
+            {"d":"M 54 27 L 54 79 L 83 79 Z","color":"#d96f4d","paint":"solid","motion":"still","pivot":"start"},
+            {"d":"M 49 10 L 52 10 L 53 81 L 49 81 Z","color":"#594c43","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 79 L 85 79 Q 80 87 67 89 L 31 87 Q 21 85 17 79 Z","color":"#e7e0d0","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 40 85 Q 49 82 59 85 L 58 89 L 39 89 Z","color":"#587b70","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 10 70 Q 24 66 37 70 L 31 72 Q 20 69 10 73 Z","color":"#f0c982","paint":"light","motion":"trace","pivot":"center"}
+          ],
+          "gesture": "wind",
+          "alt": "帆を大きく張った白いヨットが青い波を進む"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "帆をふくらませる",
+        "caption": "Read the Wind",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 8 82 Q 26 76 43 82 Q 61 88 78 82 L 92 83 L 88 93 Q 67 98 47 93 Q 27 88 9 94 Z","color":"#52798a","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 80 17 C 86 14 91 18 91 23 C 90 28 85 31 80 28 C 76 25 76 20 80 17 Z","color":"#d9a15e","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 48 23 L 48 77 L 22 77 Z","color":"#eee7d8","paint":"solid","motion":"still","pivot":"start"},
+            {"d":"M 52 36 L 52 77 L 76 77 Z","color":"#cb7656","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 47 19 L 50 19 L 52 79 L 48 79 Z","color":"#554c43","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 20 77 L 78 77 Q 72 85 60 87 L 35 85 Q 25 83 20 77 Z","color":"#e6ddcb","paint":"solid","motion":"still","pivot":"center"}
+          ],
+          "gesture": "lift",
+          "alt": "小さな帆船の帆が風を受けてふくらむ"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "quick",
+        "density": "dense",
+        "action": "向きを変える",
+        "caption": "Turn and Tack",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 5 75 Q 20 69 35 75 Q 50 81 65 75 Q 80 69 95 75 L 95 94 Q 80 88 65 94 Q 50 100 35 94 Q 20 88 5 94 Z","color":"#4c8491","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 12 88 Q 28 84 42 89 Q 56 94 72 88 Q 84 84 94 88 L 94 96 Q 79 92 65 97 Q 50 100 34 96 Q 21 92 12 97 Z","color":"#263f5c","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 81 12 C 87 10 92 15 91 21 C 90 27 85 29 80 26 C 76 22 77 16 81 12 Z","color":"#e3a05a","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 48 25 L 48 73 L 25 73 Z","color":"#f1eadd","paint":"solid","motion":"still","pivot":"start"},
+            {"d":"M 52 32 C 67 34 75 46 74 61 L 73 73 L 52 73 Z","color":"#d66e4e","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 47 20 L 50 20 L 52 76 L 48 76 Z","color":"#51483f","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 23 73 L 76 73 Q 71 81 59 83 L 36 81 Q 27 79 23 73 Z","color":"#e6dfcf","paint":"solid","motion":"still","pivot":"center"}
+          ],
+          "gesture": "travel",
+          "alt": "舵を切るヨットが波間で向きを変える"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてでも楽しめますか？",
+          "a": "まずは風や波の様子を眺め、帆と舵がどう働くかに注目してみてください。参加を検討する場合は、案内で対象者や必要な準備を確認しましょう。"
+        },
+        {
+          "q": "参加前に何を確認すればよいですか？",
+          "a": "参加方法、持ち物、服装、当日の実施条件を事前に確認すると安心です。水上での活動に不安があれば、相談時に気になる点を具体的に伝えてください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "SAILING",
+      "headline": "帆に風を\n舵で進む",
+      "lead": "帆が風を受け、船首が波を越える。ヨットを動かす風と舵の手がかりを見つけます。",
+      "collection": "三つの帆景",
+      "intro": "帆の形、風の読み方、舵を切る瞬間。気になる場面から眺めてください。",
+      "storyTitle": "風を読む\n帆がふくらむ",
+      "story": "帆船の白い帆が、風を受けてゆっくりふくらみます。海面の筋を目で追うと、進む向きの手がかりが見えてきます。",
+      "asideTitle": "舵を切る\n波を越える",
+      "aside": "舵を切ったヨットが、波のうねりに合わせて船首の向きを変えます。帆の張りが変わる瞬間、風と舵のつながりが見えてきます。",
+      "contactTitle": "参加前に確認",
+      "contact": "参加を考えている方は、案内で参加方法や対象者、持ち物、服装、当日の実施条件をご確認ください。相談する際は、ヨット経験の有無と知りたいことを整理しておくと、確認がスムーズです。",
+      "footer": "風や海の状況により、実際の体験は異なります。",
+      "items": [
+        {
+          "label": "帆と風",
+          "title": "風を受ける帆のふくらみ",
+          "subtitle": "風の通り道を帆の形から探す",
+          "body": "港を出たヨットで、白い帆のふくらみが少しずつ変わります。帆の向きと海面の筋を見比べると、風を受けて進む仕組みが見えてきます。",
+          "meta": "注目点｜帆の張りと風向き",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "舵の手応え",
+          "title": "船首が波を越える瞬間",
+          "subtitle": "舵を切ると進む向きが変わる",
+          "body": "波間で舵を動かすと、船首がゆっくり別の向きを指します。帆の張りも変わるため、舵だけでなく風との組み合わせを確かめられます。",
+          "meta": "注目点｜船首の向き",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "風の兆し",
+          "title": "水面に走る風の筋",
+          "subtitle": "海の表情から次の動きを読む",
+          "body": "出発前、海面を横切る細かな筋に目を凝らします。風が吹く場所と静かな場所の違いを見つけると、帆を上げる前の観察も航海の一部になります。",
+          "meta": "注目点｜波の細かな筋",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sail-poster",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "ヨットスクール",
+      "name": "風の帆",
+      "mainColor": "#133243",
+      "subColor": "#f9a291"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "center",
+      "palette": "indigo",
+      "meter": "progress",
+      "glyph": "M 18 78 L 50 18 L 82 78 Q 50 68 18 78 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "ヨットを走らせる",
+        "caption": "Windward",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {"d":"M 6 78 Q 28 71 50 78 Q 74 85 96 76 L 94 91 Q 70 96 48 89 Q 25 83 7 94 Z","color":"#286b91","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 12 83 Q 29 80 44 85","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"},
+            {"d":"M 61 84 Q 77 88 91 82","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"},
+            {"d":"M 50 19 L 50 76 L 18 72 Z","color":"#f3e7c8","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 53 25 L 53 75 L 82 72 Z","color":"#ed684e","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M 46 76 Q 67 73 88 78 L 80 86 Q 58 88 39 81 Z","color":"#f5f0df","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 50 15 L 50 78","color":"#e5b65a","paint":"metal","motion":"still","pivot":"start"},
+            {"d":"M 30 69 Q 42 66 49 69","color":"#c3e4e5","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 59 66 Q 70 64 77 68","color":"#fff1ca","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 11 59 Q 19 55 27 59","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"},
+            {"d":"M 78 49 Q 86 46 93 50","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"}
+          ],
+          "gesture": "travel",
+          "alt": "青い帆を張った白いヨットが波を進む"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "sparse",
+        "action": "舵を切る",
+        "caption": "Tiller Turn",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 12 77 Q 35 71 54 78 L 81 73 L 88 82 Q 62 90 39 85 L 16 87 Z","color":"#f3e7c8","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 18 80 Q 41 78 58 82","color":"#ed684e","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 55 78 L 77 37 Q 80 34 83 37 L 62 82 Z","color":"#e5b65a","paint":"metal","motion":"swing","pivot":"start"},
+            {"d":"M 69 57 Q 77 52 84 56 Q 88 61 81 65 L 74 64 Z","color":"#d89575","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 77 41 Q 83 35 89 39","color":"#f6cc70","paint":"line","motion":"trace","pivot":"start"}
+          ],
+          "gesture": "spin",
+          "alt": "舵を握る手のそばで舵柄が動く"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "spiral",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "帆を照らす",
+        "caption": "Sail Light",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 17 79 Q 40 73 62 79 L 82 75 L 87 83 Q 62 89 39 85 L 20 87 Z","color":"#f3e7c8","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 50 22 L 50 78 L 22 73 Z","color":"#f3e7c8","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 54 28 L 54 77 L 79 72 Z","color":"#ed684e","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M 50 18 L 50 79","color":"#e5b65a","paint":"metal","motion":"still","pivot":"start"},
+            {"d":"M 57 34 Q 68 43 74 58","color":"#ffd77b","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 11 87 Q 34 82 49 87","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"}
+          ],
+          "gesture": "shine",
+          "alt": "帆の縁に夕日の橙色が差すヨット"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてのスクール選びでは何を比べればよいですか？",
+          "a": "まず、希望する体験が体験乗船なのか、操船を学ぶことなのかを整理しましょう。対象者や内容、必要な準備を確認し、自分の目的に合うかを比べる手がかりにしてください。"
+        },
+        {
+          "q": "参加前に用意しておくとよいものはありますか？",
+          "a": "服装や持ち物は実施内容や天候で異なります。候補のスクールに確認する項目として、濡れてもよい服、靴、日差しや風への備えが必要かをメモしておくと相談しやすくなります。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "KAZE NO HO",
+      "headline": "帆に風を\n海へ出る",
+      "lead": "帆が風を受けてふくらむ一瞬から、舵を切る手応えまで。ヨットに乗る楽しみを場面ごとにたどります。",
+      "collection": "航海の断片",
+      "intro": "風を受け、舵を切る。ヨットの一日を三つの景色から。",
+      "storyTitle": "舵を切る\n風を読む",
+      "story": "ヨットの舵柄を握ると、船首がすっと向きを変える。風を頬に受けながら小さく舵を切り、進む向きの違いを感じる。",
+      "asideTitle": "帆に差す\n夕日の色",
+      "aside": "ヨットの白い帆を夕日が橙色に染める。波間の光を見つめると、帆の縁に淡い金色が走り、海の色まで変わって見える。",
+      "contactTitle": "参加前に確認",
+      "contact": "ヨットスクールを選ぶときは、体験したいことと参加する人の経験を整理してから、各スクールの案内で対象者、内容、服装、持ち物を確認しましょう。風や天候に備えるものが必要かも、事前に尋ねておくと安心です。",
+      "footer": "海上では天候や安全上の判断が優先されます。参加条件は各スクールの案内をご確認ください。",
+      "items": [
+        {
+          "label": "風を受ける",
+          "title": "帆がふくらむ瞬間",
+          "subtitle": "海面に白い帆が立ち上がる",
+          "body": "岸から見送る人の目の前で、ヨットの帆が風を受けてふくらむ。船体が水を押し分けて進み始めると、海面に細い航跡が伸びていく。",
+          "meta": "風と帆の出会い",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "舵を切る",
+          "title": "船首の向きを変える",
+          "subtitle": "手の動きが進路に伝わる",
+          "body": "舵柄を握る手が少し動くと、ヨットの船首がゆるやかに向きを変える。風を頬に感じながら進路を見つめると、操る手応えが伝わってくる。",
+          "meta": "操船の手応え",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "光を追う",
+          "title": "帆に残る夕日",
+          "subtitle": "白い面に金色が差す",
+          "body": "夕暮れの海で、帆の白さが橙色に染まる。波間の光が揺れるたび、帆の縁にも金色の線が走り、同じ海が少しずつ違う表情を見せる。",
+          "meta": "夕暮れの色",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
     "id": "inn",
     "motif": "breeze",
     "brief": {

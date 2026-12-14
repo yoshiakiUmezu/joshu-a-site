@@ -489,6 +489,9 @@ function showJourneyScenes(journey, key) {
       }
       if (next.artwork && next.subject === "glyph") {
         next.artwork.effect = anotherChoice(journeyOptions.effect, next.artwork.effect);
+        next.artwork.gesture = anotherChoice(journeyOptions.gesture, next.artwork.gesture);
+        next.action = journeyOptions.gesture[next.artwork.gesture];
+        return;
       }
       next.action = ({ glow: "光を灯す", scatter: "散らしてみる" })[next.touch] || journeyOptions.touch[next.touch];
     }));
@@ -502,6 +505,13 @@ function showJourneyScenes(journey, key) {
       const options = document.createElement("div");
       options.className = "illustration-effect";
       choiceField(options, illustration, prefix, "effect", "絵の演出");
+      const gesture = choiceField(options, illustration, prefix, "gesture", "絵を押すと", { "":"操作名に合わせる", ...journeyOptions.gesture });
+      gesture.value = illustration.gesture || "";
+      gesture.addEventListener("input", () => {
+        if (!gesture.value) { delete illustration.gesture; return; }
+        const label = details.querySelector('input[id$="action"], textarea[id$="action"]');
+        if (label) label.value = scene.action = journeyOptions.gesture[gesture.value];
+      });
       const hint = document.createElement("p");
       hint.className = "feedback";
       hint.textContent = "絵の周りやタップ時の変化を選べます。" + (allowImage ? "自分の写真を使うと絵は小さくなります。" : "");
@@ -563,6 +573,10 @@ function showSection() {
     });
   }
   if (key !== "collection") return;
+  if (journey && style.journey.hero.artwork) {
+    const gallery = choiceField(container, style.journey, "journey-", "gallery", "図版の切り替え方");
+    gallery.value = style.journey.gallery || "auto";
+  }
   const allowArt = currentSite.brief.photoPreference !== "no";
   const choices = journey ? { ...journeyScenes } : scenes;
   if (journey) {
@@ -667,7 +681,7 @@ function showEditor(anchor = "") {
   byId("journey-design").hidden = !journey?.enabled;
   if (journey?.enabled) {
     const choices = Object.fromEntries(Object.entries(journeyOptions.format).map(([id, title]) => [
-      id, title + "　" + ({ immersive:"場面を巡る", folio:"写真と文章を読む", poster:"見出しが主役" })[id],
+      id, title + "　" + ({ immersive:"場面を巡る", folio:"絵と文章を読む", poster:"見出しが主役" })[id],
     ]));
     choiceField(format, journey, "journey-", "format", "ページの見せ方", choices);
     choiceField(settings, journey, "journey-", "layout", "構図");
@@ -683,10 +697,12 @@ function showEditor(anchor = "") {
   }
   const story = section.querySelector('[value="story"]');
   const collection = section.querySelector('[value="collection"]');
-  if (journey?.enabled) section.insertBefore(story, collection);
+  const lineUpFirst = journey?.format === "poster" && journey.hero.artwork && !edits.style.image && journey.cover === "graphic";
+  const storyFirst = journey?.enabled && !lineUpFirst;
+  if (storyFirst) section.insertBefore(story, collection);
   else section.insertBefore(collection, story);
-  story.text = (journey?.enabled ? "03" : "04") + "　詳しい紹介";
-  collection.text = (journey?.enabled ? "04" : "03") + "　ラインナップ";
+  story.text = (storyFirst ? "03" : "04") + "　詳しい紹介";
+  collection.text = (storyFirst ? "04" : "03") + "　ラインナップ";
   section.querySelector('[value="contact"]').text = journey?.enabled ? "05　お問い合わせ・よくある質問" : "05　お問い合わせ";
   for (const button of document.querySelectorAll("[data-layout]")) {
     const layout = Number(button.dataset.layout);
@@ -1047,6 +1063,7 @@ async function refreshLedger() {
         genreLabel.textContent = ({ rain: "喫茶店", music: "音楽", flower: "華道", build: "建築",
           stars: "天体観測", ocean: "雑貨", film: "映画祭", food: "飲食店", salon: "美容室",
           reef: "水族館・お手本", tea: "茶寮", "ocean-luna": "水族館・Luna",
+          "sail-immersive":"ヨット・没入型", "sail-folio":"ヨット・雑誌風", "sail-poster":"ヨット・ポスター風",
           "roast-folio":"珈琲・雑誌風", "roast-poster":"珈琲・ポスター風", "roast-immersive":"珈琲・没入型",
           ikebana:"華道・Luna", vinyl:"レコード・Luna", planet:"プラネタリウム・Luna",
           books:"古書店・Luna", bread:"パン屋・Luna", inn:"温泉旅館", rhythm:"ダンス", umbrella:"雨傘", balloon:"気球" })[id] || brief?.purpose || "作例";

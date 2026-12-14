@@ -234,10 +234,14 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
         const previous = input.instruction ? drafts.get(input.draftId) : undefined;
         const plan = designInstructions(previous?.brief ?? input.brief, { preset:input.preset, instruction:input.instruction });
         const identity = JSON.stringify([input.brief.genre,input.brief.purpose,input.brief.name]);
-        const edition = editions.get(identity) ?? 0;
-        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger, edition,
+        const { edition=0, covers=[] } = editions.get(identity) ?? {};
+        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger, edition, covers,
           instructions:plan.presetNotes, journeyNotes:plan.journeyNotes });
-        if (!previous && result.style.journey.enabled) editions.set(identity, edition + 1);
+        if (!previous && result.style.journey.enabled) {
+          const {artwork} = result.style.journey.hero;
+          const next = artwork ? [...covers,{gesture:artwork.gesture,effect:artwork.effect}].slice(-2) : [];
+          editions.set(identity, { edition:edition+1, covers:next });
+        }
         const layout = await inspectDraft(result.html, undefined, false, false, result.style.journey.enabled);
         return json(200, { ...savePreset(result), layout, ledger:ledger.summary() });
       }

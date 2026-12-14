@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { MODEL, MAX_OUTPUT_TOKENS, requestText } from '../engine.mjs';
 import { renderPreset } from './render.mjs';
 import { sceneNames } from './scenes.mjs';
-import { closeContours, journeyOptions, journeySchema, legacyJourney, validateJourney, scenesFor, journeyColors, journeyScenes, marineBrief } from './journey/plan.mjs';
+import { chapterOrder, closeContours, journeyOptions, journeySchema, legacyJourney, validateJourney, scenesFor, journeyColors, journeyScenes, marineBrief } from './journey/plan.mjs';
 import { directionFor, sceneChoices, chapterSchema, copyIssues, correctionRequest } from './journey/direction.mjs';
 import { renderJourney } from './journey/render.mjs';
 
@@ -30,8 +30,29 @@ const itemFields = { label:60, title:120, subtitle:240, body:800, meta:240 };
 const object = properties => ({ type:'object', properties, required:Object.keys(properties), additionalProperties:false });
 const strings = limits => Object.fromEntries(Object.entries(limits).map(([key, max]) =>
   [key, { type:'string', description: max + '字以内' }]));
+
+// Backmost colour for the page, most saturated pigment for the accent.
+function drawingColors(plan) {
+  let base,accent,range=0;
+  for (const {color,paint} of plan.hero.artwork?.layers ?? []) {
+    if (paint==='light'||!/^#[\da-f]{6}$/i.test(color)) continue;
+    const rgb=color.slice(1).match(/../g).map(hex=>parseInt(hex,16));
+    const lo=Math.min(...rgb),span=Math.max(...rgb)-lo;
+    if (span<30) continue;
+    const hue=rgb.map(c=>(c-lo)/span);
+    base ??= hue;
+    if (span>range) { accent=hue; range=span; }
+  }
+  if (!base) return journeyColors[plan.palette];
+  const tone=(hue,from,to)=>'#'+hue.map(c=>Math.round(from+(to-from)*c).toString(16).padStart(2,'0')).join('');
+  return plan.palette==='paper' ? [tone(base,226,248),tone(accent,35,124)] : [tone(base,19,67),tone(accent,145,249)];
+}
 function schemaFor(materials, scenes, design) {
   const copyFields = strings(fields);
+  if (design?.drawn) {
+    copyFields.headline.description = (design.format==='poster' ? '縦書き' : '横書き')+'。各行4〜8字の二行を改行で区切る。';
+    copyFields.kicker.description = '題材を表す短い英字。24字以内';
+  }
   if (design) for (const key of ['storyTitle','story','asideTitle','aside']) delete copyFields[key];
   const choices = design ? { journey:chapterSchema(design,materials) } : {
     variant:{type:'string',enum:['a','b']}, motif:{type:'string',enum:Object.keys(motifs)},
@@ -210,7 +231,7 @@ export function editPreset(input, previous) {
   return compose({ ...previous.brief, name }, input.content, input.style);
 }
 
-export async function generatePreset(input, previous, { apiKey, fetchImpl, ledger, limits, instructions, journeyNotes, edition = 0 }) {
+export async function generatePreset(input, previous, { apiKey, fetchImpl, ledger, limits, instructions, journeyNotes, edition = 0, covers = [] }) {
   if (input.instruction && (!previous?.content || previous.html !== input.previousHtml)) {
     throw Object.assign(new Error('修正対象の版を開き直してください。'), { status:400 });
   }
@@ -225,7 +246,10 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
     const canUsePhoto = Object.keys(materials).length>1;
     design.drawn = !(canUsePhoto && brief.photoPreference==='yes') &&
       (!design.focus || design.focus==='glyph' || (!canUsePhoto && design.focus==='facet'));
-    if (design.drawn) materials = {graphic:art.graphic};
+    if (design.drawn) {
+      materials = {graphic:art.graphic};
+      if (!brief.request) design.covers = covers;
+    }
   }
   const scenes = journey ? sceneChoices(scenesFor(brief,previous),design,materials) : sceneNames;
   const immersive = journey || input.preset === 'c';
@@ -237,9 +261,12 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
     const chapter = previousPlan[key];
     if (!chapter.artwork) continue;
     chapter.effect = chapter.artwork.effect;
+    const gesture = chapter.artwork.gesture;
+    if (gesture) chapter.gesture = gesture;
     delete chapter.artwork;
     const plan = responseSchema.properties.journey?.properties;
-    if (plan?.[key]) plan[key] = object({...plan[key].properties, effect:{type:'string',enum:Object.keys(journeyOptions.effect)}});
+    if (plan?.[key]) plan[key] = object({...plan[key].properties, effect:{type:'string',enum:Object.keys(journeyOptions.effect)},
+      ...gesture ? {gesture:{type:'string',enum:Object.keys(journeyOptions.gesture)}} : {}});
   }
   const request = {
     model:MODEL, store:false, service_tier:'default', reasoning:{ effort:'low' },
@@ -256,6 +283,7 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
       ],
       program && 'programは入力から計算した日程。labelはstart、metaにminutesを一度。gapMinutesは次の開始までの分数。contactでその時間の使い方と最終のendを案内する。',
       instructions,
+      design?.drawn && '改行とインデント用の空白を入れないコンパクトなJSONで返す。FAQは2件。操作名は絵のgestureに対応させる。',
       journey && (journeyNotes || 'coverは表紙。hero、story、asideは各章の動き。glyphは0〜100の絶対座標による閉じた輪郭でM L Q C Zのみ使用。'),
       previous && journey && '演出の修正依頼でなければpreviousPlanをそのまま維持する。変更を求められた箇所だけ調整する。',
       previous && '今回の修正はrevisionの指定を優先し、指定外の文章・項目数・順番・素材ID・scene・数値をpreviousから変えない。',
@@ -264,6 +292,9 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
     input:JSON.stringify({ brief, variant:input.preset, art:materials, scenes,
       ...journey ? { choices:journeyOptions, format:design.format, previousPlan } :
         { motifs, suggestion:previous?.style.motif ?? direction(brief) },
+      ...design?.drawn ? { readingOrder:['hero',...chapterOrder(design.format),'contact'],
+        canvas:{folio:'生成りの誌面、印刷の濃淡と輪郭で魅せる静物画',poster:'縦組みと動く円盤、遠くからも読める鮮烈なシルエット',
+          immersive:'奥行きのある空間、光と遠近の変化が印象に残る情景'}[design.format] } : {},
       program, previous:previous?.content, revision:input.instruction, scope:input.scope || undefined }),
     text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:responseSchema } },
   };
@@ -302,16 +333,18 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
         content[key] = plan[key].paragraph ?? content[key];
       }
       style.journey = { ...plan, glyph:closeContours(plan.glyph), format:design.format, cover, enabled:true };
+      if (previous?.style.journey.gallery) style.journey.gallery = previous.style.journey.gallery;
       for (const key of ['hero','story','aside']) {
         const saved = previous?.style.journey[key].artwork;
         if (saved) {
           const chapter = style.journey[key];
-          style.journey[key] = { ...chapter, artwork:{...saved, effect:chapter.effect ?? saved.effect} };
+          style.journey[key] = { ...chapter, artwork:{...saved, effect:chapter.effect ?? saved.effect,
+            ...chapter.gesture ? {gesture:chapter.gesture} : {}} };
         }
       }
       if (!Object.hasOwn(journeyColors,plan.palette)) throw invalid();
       if (!previous || previous.style.journey.palette !== plan.palette) {
-        const [main, sub] = journeyColors[plan.palette];
+        const [main, sub] = design.drawn && !design.custom ? drawingColors(plan) : journeyColors[plan.palette];
         style.mainColor = (!previous && brief.mainColor) || main;
         style.subColor = (!previous && brief.subColor) || sub;
       }

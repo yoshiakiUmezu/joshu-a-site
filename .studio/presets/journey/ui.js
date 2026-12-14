@@ -19,18 +19,43 @@ document.addEventListener('keydown',e=>{
 head.addEventListener('focusout',e=>{if(e.relatedTarget&&!head.contains(e.relatedTarget))toggle(false)});
 matchMedia('(max-width:800px)').addEventListener('change',()=>toggle(false));
 let current=0,swipe;
+const plates=$('.plates'),tabs=$$('.index-tabs button');
+tabs.forEach((tab,i)=>{
+  const art=pictures.children[i].querySelector('.etching');
+  if(art){
+    const icon=art.cloneNode(true);
+    icon.setAttribute('aria-hidden','true');
+    tab.append(icon);
+  }
+  tab.style.setProperty('--pos',i-(tabs.length-1)/2);
+  tab.onclick=()=>select(i-current);
+});
 for (const el of $$('[data-specimen]')) el.innerHTML=specimen(el.dataset.specimen);
 function select(step){
   current=(current+step+pages.length)%pages.length;
   pictures.style.setProperty('--dir',(step<0?'-':'')+'56px');
+  plates.style.setProperty('--sign',step<0?-1:1);
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',i===current));
   pages.forEach((p,i)=>{p.hidden=current!==i;pictures.children[i].hidden=current!==i;pictures.children[i].classList.toggle('is-current',current===i)});
   $('.pager b').textContent=String(current+1).padStart(2,'0');
   $('.pager i').style.setProperty('--at',current*100+'%');
 }
 select(0);
 $('.next').onclick=()=>select(1);$('.prev').onclick=()=>select(-1);
-$('.plates').addEventListener('pointerdown',e=>{swipe=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)});
-$('.plates').addEventListener('pointerup',e=>{if(Math.abs(e.clientX-swipe)>42)select(e.clientX>swipe?-1:1)});
+plates.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+  swipe=e.clientX;plates.setPointerCapture(e.pointerId);
+});
+plates.addEventListener('pointermove',e=>{
+  if(swipe==null||!e.isPrimary||!plan.collectionMotion||stage.paused)return;
+  plates.style.setProperty('--pull',clamp((e.clientX-swipe)/plates.clientWidth,-.6,.6));
+});
+plates.addEventListener('pointerup',e=>{
+  if(!e.isPrimary||swipe==null)return;
+  if(Math.abs(e.clientX-swipe)>42)select(e.clientX>swipe?-1:1);
+  swipe=undefined;plates.style.removeProperty('--pull');
+});
+plates.addEventListener('pointercancel',()=>{swipe=undefined;plates.style.removeProperty('--pull')});
 $('.atlas').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(e.key==='ArrowLeft'?-1:1)}};
 let order=0;
 for(const line of $$('h1 span')){

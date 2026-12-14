@@ -4,6 +4,7 @@ function mountStage(plan){
   const stage=$('.stage'),photo=$('.surface-photo'),head=$('header'),gauge=$('.gauge'),scaleMark=$('.ruler'),readout=$('.depth b');
   const keys=['hero','story','aside'],controls=$('.pause'),areas=[...keys,'collection','contact'].map(id=>$('#'+id));
   const storyText=$('#story .scene-text');
+  const frames=[...document.querySelectorAll('.art-space')];
   const photoCover=!document.body.classList.contains('abstract');
   const paper=plan.palette==='paper',ink=paper?'#33251e':'#ffffff',accent=plan.subColor;
   const dust=seeds(138,59),foam=seeds(20,803),release=seeds(26,509);
@@ -200,6 +201,28 @@ function mountStage(plan){
     c.save();c.globalAlpha=opacity;c.translate(x,y);c.scale(size/300,size/300);
     c.lineCap='round';c.lineJoin='round';
     if(group.artwork){
+      if(!frames.length&&!photoCover&&!folio&&!poster){
+        // A moving light field connects the three planes during an immersive scroll.
+        const z=1-opacity;
+        c.save();
+        c.rotate(-.23+.1*sin(t*.4)+z*.65);
+        const flare=c.createRadialGradient(0,0,6,0,0,199);
+        flare.addColorStop(0,accent+'63');flare.addColorStop(1,accent+'00');
+        c.fillStyle=flare;c.fillRect(-200,-200,400,400);
+        for(let i=0;i<8;i++){
+          const offset=sin(t*.53+i*.13)*17;
+          c.beginPath();
+          c.moveTo(-326,offset+i*3+96);
+          c.bezierCurveTo(-158,-130+i*12+offset,128,180-i*8-offset,350,-65+i);
+          c.lineWidth=i===3?1.6:.7;
+          c.strokeStyle=accent+(i===3?'b0':'48');
+          c.setLineDash(i===3?[1,9]:[20+i*8,5+i]);
+          c.lineDashOffset=-t*(15+i*3)-z*96;
+          c.stroke();
+        }
+        c.restore();
+        if(!s.paused&&cfg.enabled){c.scale(1+.42*z,1+.42*z);c.rotate(z*.32)}
+      }
       group.artwork(c,t,burst,age,accent,ink,density);
       c.restore();return;
     }
@@ -452,10 +475,11 @@ function mountStage(plan){
     const centers=r.map(box=>(box.top+box.bottom-h)*.5);
     const phase=clamp(-centers[1]/(centers[2]-centers[1]));
     const arrival=clamp(-r[0].top/max(1,centers[1]-r[0].top));
-    const abyss=clamp(-centers[2]/(r[3].top-62-centers[2]));
+    const abyss=frames.length ? 0 : clamp(-centers[2]/(r[3].top-62-centers[2]));
     const depart=smooth((1.22*h-r[4].top)/(.54*h));
     const m=plan.meter==='depth'?[0,120,500,1000]:[0,33,67,100];
-    const depth=Math.round(m[0]+arrival*(m[1]-m[0])+phase*(m[2]-m[1])+abyss*(m[3]-m[2]));
+    const depth=Math.round(frames.length ? m[3]*clamp(-r[0].top/max(1,r[4].top-r[0].top-h)) :
+      m[0]+arrival*(m[1]-m[0])+phase*(m[2]-m[1])+abyss*(m[3]-m[2]));
     const landmark=r[4].top<95?'pale':r[0].top<-60?'sunk':'top';
     if(landmark!==lastLandmark){
       head.classList.toggle('sunk',landmark!=='top');head.classList.toggle('pale',landmark==='pale');lastLandmark=landmark;
@@ -471,9 +495,13 @@ function mountStage(plan){
     const top=1-smooth(1.37*arrival);
 
     const focus=smooth(arrival),below=smooth(phase);
-    const weights=[1-focus,focus*(1-below),below*(1-smooth(abyss*1.8))];
+    // A spread may place the index before or between the illustrated chapters.
+    // Anchor each drawing to its own page, including when two pages are visible.
+    const boxes=frames.map(el=>el.getBoundingClientRect());
+    const weights=boxes.length ? boxes.map(box=>smooth(min(box.bottom,h-box.top)/max(1,box.height*.52))) :
+      [1-focus,focus*(1-below),below*(1-smooth(abyss*1.8))];
     const active=groups[weights.indexOf(max(...weights))];
-    const enabled=abyss>.7 ? plan.collectionMotion : active.cfg.enabled;
+    const enabled=abyss>.7||!weights.some(Boolean) ? plan.collectionMotion : active.cfg.enabled;
     const t=enabled?s.t:0;
     const mouse=pointer.engaged*smooth(1.1-arrival);
     stage.style.setProperty('--water',top.toFixed(3));
@@ -498,6 +526,12 @@ function mountStage(plan){
         group.cy-=h*.015;
       }
       if(centered&&!stacked&&i===0){group.cx=w*.82;group.size=min(group.size,w*.23)}
+      if(boxes[i]){
+        const {left,top,width,height}=boxes[i];
+        group.cx=left+width/2;
+        group.cy=top+height/2;
+        group.size=min(width,height)*(s.paused||!cfg.enabled ? 1 : .78+.22*opacity);
+      }
       if(artwork&&i===1&&centered){
         if(stacked){
           const room=max(110,(h-bodyBounds.height)*.5);

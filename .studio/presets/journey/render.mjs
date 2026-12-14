@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { MAX_HTML_BYTES } from '../../engine.mjs';
 import { artwork } from '../render.mjs';
 import { scene, sceneNames, sceneCSS } from '../scenes.mjs';
+import { chapterOrder } from './plan.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url));
 const source = file => read(file).toString().replaceAll('\r\n','\n');
@@ -13,6 +14,8 @@ const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'un
 const css = ['page.css','specimens.css','themes.css'].map(source).join('\n')
   .replace('@SPACE@',read('space.woff2').toString('base64'));
 const editions = { immersive:'', folio:source('folio.css'), poster:source('poster.css') };
+const spreads = { folio:source('paper.css'), poster:source('show.css') };
+const galleryCSS = source('gallery.css');
 const license = source('FONT-LICENSE.txt').replace(/-{2,}/g,'—');
 const icons = source('icons.svg');
 const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -65,7 +68,9 @@ export function renderJourney({ brief, content:c, style }) {
     const {subject,path,touch,pace,density,artwork,action} = j[key];
     const gesture = /ひらく|開く|広げ/.test(action) ? 'open' : /たたむ|畳む|閉じ/.test(action) ? 'close'
       : /浮か|浮く|昇る|上げ/.test(action) ? 'lift' : /照ら|灯|ともす|きらめ/.test(action) ? 'shine' : undefined;
-    plan[key] = { subject,path,touch,pace,density,artwork:artwork && {...artwork,gesture},enabled:motion[key==='aside'?'story':key] };
+    plan[key] = { subject,path,touch,pace,density,
+      artwork:artwork && {gesture:artwork.gesture??gesture,effect:artwork.effect,layers:artwork.layers},
+      enabled:motion[key==='aside'?'story':key] };
   }
   const items = c.items, title = esc(brief.name);
   const parts = brief.name.split(/\s+/);
@@ -74,13 +79,45 @@ export function renderJourney({ brief, content:c, style }) {
     `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-width="2"/><path transform="translate(20,20) scale(.8)" fill="currentColor" fill-rule="evenodd" d="${glyph}"/></svg>`;
   const brand = `<a class="brand" href="#hero" aria-label="${title} トップへ">${logo}<span><small>${esc(tag||c.kicker)}</small>${esc(parts.join(' '))}</span></a>`;
   const folio = format==='folio', poster = format==='poster';
+  const drawn = cover==='graphic' && ['hero','story','aside'].every(key=>j[key].artwork);
+  const spread = drawn && (folio || poster);
+  const order = chapterOrder(drawn && format);
+  const number = id => num(order.indexOf(id)+1);
+  const space = id => {
+    const {subject,artwork} = j[id];
+    const alt = subject==='glyph' && artwork?.alt;
+    if (!spread&&!alt) return '';
+    return `<div class="${spread?'art-space':'art-description'}" ${alt?`role="img" aria-label="${esc(alt)}"`:'aria-hidden="true"'}></div>`;
+  };
+  const links = { story:'見どころ', collection:esc(c.collection) };
+  const gallery = j.gallery && j.gallery!=='auto' ? j.gallery : {folio:'leaf',poster:'fan',immersive:'orbit'}[format];
+  const browsable = j.hero.artwork && items.length>1;
   const ribbon = value => `<div class="ribbon" aria-hidden="true">${`<span>${esc(value)}<i>✳</i></span>`.repeat(6)}</div>`;
   const headingLabel = folio ? 'Index' : poster ? 'Line up' : 'Field notes';
-  const chapter = (id, n, title, paragraph, action) => `<section id="${id}" class="water">
-    <div class="scene-text reveal">${label(n,j[id].caption)}
+  const chapter = (id, title, paragraph, action) => `<section id="${id}" class="water">
+    <div class="scene-text reveal">${label(number(id),j[id].caption)}
       <h2>${text(title)}</h2><p>${text(paragraph)}</p>
       ${motion.story ? `<button class="${action}">${touch}${esc(j[id].action)}</button>` : ''}
-    </div></section>`;
+    </div>${space(id)}</section>`;
+  const collection = `  <section id="collection" aria-labelledby="index-title">
+    ${poster ? ribbon(c.collection) : ''}
+    <div class="atlas reveal">
+      <div class="atlas-head">${label(number('collection'),headingLabel)}<h2 id="index-title">${esc(c.collection)}</h2><p>${text(c.intro)}</p></div>
+      <div class="plates" ${browsable?`data-turn="${gallery}"`:'aria-hidden="true"'}><div class="scope"></div><div class="drawings" aria-hidden="true">
+        ${items.map((item,i)=>`<div class="scene"${i?' hidden':''}>${picture(item,i,j)}</div>`).join('')}
+      </div>${browsable ? `<div class="index-tabs" role="group" aria-label="図版を選ぶ">${items.map((item,i)=>
+        `<button aria-label="${num(i+1)}　${esc(item.title)}">${num(i+1)}</button>`).join('')}</div>` : ''}</div>
+      <div class="captions" aria-live="polite" aria-atomic="true">
+        ${items.map((item,i)=>`<article${i?' hidden':''}><small>${esc(item.label)}</small><h3>${esc(item.title)}</h3>
+          <em>${esc(item.subtitle)}</em><p>${text(item.body)}</p><small>${text(item.meta)}</small></article>`).join('')}
+      </div>
+      <div class="pager" ${items.length===1?'hidden':''}>
+        <button class="round prev" aria-label="前の項目">${arrow}</button>
+        <span class="latin"><b>01</b><span><i style="width:${100/items.length}%"></i></span>${num(items.length)}</span>
+        <button class="round next" aria-label="次の項目">${arrow}</button>
+      </div>
+    </div>
+  </section>`;
   const frozen = Object.entries(motion).filter(([,enabled])=>!enabled)
     .map(([key]) => `#${key}`+(key==='story'?',#aside':'')).join(',');
   const head = `<!doctype html>
@@ -91,16 +128,18 @@ export function renderJourney({ brief, content:c, style }) {
 <title>${title} ｜ ${esc(c.headline.replaceAll('\n',''))}</title>
 <style>${css}
 ${editions[format]}
+${spread ? spreads[format] : ''}
+${browsable ? galleryCSS : ''}
 ${items.some(item=>Object.hasOwn(sceneNames,item.scene)) ? sceneCSS : ''}
 ${frozen ? `:is(${frozen}),:is(${frozen}) *{animation:none!important;transition:none!important;opacity:1}` : ''}
 :root{--main:${mainColor};--cyan:${subColor};--photo:${style.image ? `url("${style.image}")` : `var(--art-${cover},none)`};`;
   const tail = `}</style></head>
-<body class="${format} tone-${palette} align-${layout} ${cover==='graphic'?'abstract':style.image?'custom':''} ${motion.collection?'move':''}" data-plan="${esc(JSON.stringify(plan))}">
+<body class="${format} tone-${palette} align-${layout} ${cover==='graphic'?'abstract':style.image?'custom':''} ${motion.collection?'move':''}${drawn?' drawn':''}" data-plan="${esc(JSON.stringify(plan))}">
 ${icons}
 <a href="#story" class="skip">本文へ</a>
 <header id="header">${brand}
   <nav id="links" aria-label="メインメニュー">
-    <a href="#story">見どころ</a><a href="#collection">${esc(c.collection)}</a>
+    ${order.filter(id=>id!=='aside').map(id=>`<a href="#${id}">${links[id]}</a>`).join('')}
     <a href="#faq">よくあるご質問</a><a href="#contact" class="guide">${esc(c.contactTitle)} ${arrow}</a>
   </nav>
   <button class="pause" aria-label="動きを止める" aria-pressed="false"><span></span></button>
@@ -113,31 +152,15 @@ ${icons}
   <section id="hero" class="water">
     ${folio ? `<div class="imprint" aria-hidden="true"><i></i>00 — ${esc(j.hero.caption)}</div>` : ''}
     ${poster ? ribbon(c.kicker) : ''}
-    <div class="intro"><p class="latin"><svg aria-hidden="true"><use href="#wave"/></svg> ${esc(c.kicker)}</p>
+    <div class="intro${spread && c.kicker===brief.name?' duplicate':''}"><p class="latin"><svg aria-hidden="true"><use href="#wave"/></svg> ${esc(c.kicker)}</p>
       ${heading(c.headline)}<p class="sub">${text(c.lead)}</p></div>
-    <a class="dive" href="#story"><i class="round">${arrow}</i><span class="latin">${meter==='depth'?'SCROLL TO DIVE':'EXPLORE'}</span></a>
+    <a class="dive" href="#${order[0]}"><i class="round">${arrow}</i><span class="latin">${meter==='depth'?'SCROLL TO DIVE':'EXPLORE'}</span></a>
     ${motion.hero ? `<button class="animal"><span>${esc(j.hero.action)}<em>${esc(j.hero.caption)}</em></span><span class="round">${touch}</span></button>` : ''}
+    ${space('hero')}
   </section>
-  ${chapter('story','01',c.storyTitle,c.story,'summon')}
-  ${chapter('aside','02',c.asideTitle,c.aside,'shine')}
-  <section id="collection" aria-labelledby="index-title">
-    ${poster ? ribbon(c.collection) : ''}
-    <div class="atlas reveal">
-      <div class="atlas-head">${label('03',headingLabel)}<h2 id="index-title">${esc(c.collection)}</h2><p>${text(c.intro)}</p></div>
-      <div class="plates" aria-hidden="true"><div class="scope"></div><div class="drawings">
-        ${items.map((item,i)=>`<div class="scene"${i?' hidden':''}>${picture(item,i,j)}</div>`).join('')}
-      </div></div>
-      <div class="captions" aria-live="polite" aria-atomic="true">
-        ${items.map((item,i)=>`<article${i?' hidden':''}><small>${esc(item.label)}</small><h3>${esc(item.title)}</h3>
-          <em>${esc(item.subtitle)}</em><p>${text(item.body)}</p><small>${text(item.meta)}</small></article>`).join('')}
-      </div>
-      <div class="pager" ${items.length===1?'hidden':''}>
-        <button class="round prev" aria-label="前の項目">${arrow}</button>
-        <span class="latin"><b>01</b><span><i style="width:${100/items.length}%"></i></span>${num(items.length)}</span>
-        <button class="round next" aria-label="次の項目">${arrow}</button>
-      </div>
-    </div>
-  </section>
+  ${order.map(id=>id==='collection'?collection:id==='story'?
+    chapter(id,c.storyTitle,c.story,'summon'):chapter(id,c.asideTitle,c.aside,'shine')).join('\n  ')}
+
 </div>
 <section id="contact">
   <svg class="surf" preserveAspectRatio="none" viewBox="0 0 1200 90" aria-hidden="true"><path d="M0 42C350 145 794 -44 1200 30V90H0Z"/></svg>

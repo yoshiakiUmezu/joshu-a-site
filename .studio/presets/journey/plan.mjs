@@ -1,7 +1,15 @@
 import { sceneNames } from '../scenes.mjs';
 
+// Keep the model's reading order, the navigation and the section numbers in sync.
+export function chapterOrder(format) {
+  if (format==='poster') return ['collection','story','aside'];
+  if (format==='folio') return ['story','collection','aside'];
+  return ['story','aside','collection'];
+}
+
 export const journeyOptions = {
   format:{ immersive:'没入型', folio:'雑誌風', poster:'ポスター風' },
+  gallery:{auto:'ページに合わせる',orbit:'軌道を回す',leaf:'ページをめくる',fan:'束から引き出す'},
   layout:{ left:'左に見出し', right:'右に見出し', center:'中央に見出し' },
   palette:{ deep:'深い青', indigo:'夜の紫', forest:'森の緑', ember:'熾火の赤', paper:'明るい紙' },
   meter:{ depth:'水深', progress:'進み具合' },
@@ -13,6 +21,8 @@ export const journeyOptions = {
   pace:{ slow:'ゆったり', flow:'なめらか', quick:'軽快' },
   density:{ sparse:'まばら', full:'豊か', dense:'密集' },
   effect:{mist:'霧がほどける',echo:'残像が重なる',prism:'光が分かれる',current:'波が流れる',burst:'光が弾ける',thread:'線がつながる'},
+  gesture:{open:'ひらく',close:'閉じる',lift:'ふわりと浮かぶ',travel:'走り抜ける',spin:'くるりと回す',
+    stamp:'押して刷る',assemble:'散らして組み立てる',wind:'風を送る',wash:'色を流し込む',shine:'光を走らせる'},
 };
 
 export const journeyColors = {
@@ -52,8 +62,10 @@ const paints = ['solid','glass','metal','line','light'];
 const movements = ['still','bob','turn','swing','rise','wave','trace','breathe'];
 const pivots = ['center','start','top','bottom'];
 export const artworkSchema = {
-  type:'object', additionalProperties:false, required:['effect','layers'], properties:{
-    effect:{type:'string',enum:Object.keys(journeyOptions.effect)},
+  type:'object', additionalProperties:false, required:['alt','gesture','effect','layers'], properties:{
+    alt:{type:'string',description:'何の絵か識別できる短い日本語の代替文。特徴的な形・色・部品の位置関係を含めて40字以内。この通り描く。'},
+    gesture:{type:'string',enum:Object.keys(journeyOptions.gesture),description:'絵を押すと実際に起きる動作。題材固有の体験を各章で変える。'},
+    effect:{type:'string',enum:Object.keys(journeyOptions.effect),description:'素材・温度・状況に合う周辺効果。mistは足元を流れる淡い霧。'},
     layers:{type:'array',minItems:5,maxItems:12,description:'一枚の絵を奥から手前へ重ねる。主役に固有の部品と動きを描く。',
       items:{type:'object',additionalProperties:false,required:['d','color','paint','motion','pivot'],properties:{
         d:{type:'string',description:'共通座標0〜100、M L Q C Zのみ。絶対座標。450字以内。線以外は閉じる。'},
@@ -74,7 +86,10 @@ function artwork(value) {
     if (!d.split(/(?=M)/).every(part=>validGlyph(part.trim().replace(/Z?$/,'Z')))) fail();
     return {d,color,paint,motion,pivot};
   });
-  return {effect:value.effect,layers};
+  const {gesture,alt}=value;
+  if (alt!==undefined && (typeof alt!=='string'||!alt.trim()||alt.length>100)) fail();
+  if (gesture!==undefined && (typeof gesture!=='string'||!Object.hasOwn(journeyOptions.gesture,gesture))) fail();
+  return {effect:value.effect,layers,...gesture?{gesture}:{},...alt?{alt}:{}};
 }
 
 // Closed contours in a 100-unit square. A logo may include cutouts and separate marks.
@@ -95,7 +110,12 @@ function validGlyph(path) {
 // Close only numeric model paths and recheck every command, operand and bound.
 export function closeContours(path) {
   if (typeof path!=='string' || path.length>700 || !/^M[MLQCZ\d.,\s]+$/.test(path)) return path;
-  const joined = path.trim().split(/(?=M)/).map(part => part.trim().replace(/Z?$/, 'Z')).join(' ');
+  const joined = path.trim().split(/(?=M)/).map(part => {
+    // SVG resumes at the subpath's start when a segment directly follows Z.
+    const start = part.match(/^M[\d.,\s]+/)?.[0].trim();
+    const closed = part.trim().replace(/Z?$/, 'Z');
+    return start ? closed.replace(/Z\s*(?=[LQC])/g, 'Z '+start+' ') : closed;
+  }).join(' ');
   const compact = joined.length>350 ? joined.replace(/\s*([MLQCZ])\s*/g,'$1') : joined;
   return compact.length<=350 && validGlyph(compact) ? compact : path;
 }
@@ -121,6 +141,10 @@ function validate(value, spec) {
 export function validateJourney(value) {
   if (typeof value?.enabled !== 'boolean') fail();
   const plan = validate(value,fields);
+  if (value.gallery!==undefined) {
+    if (typeof value.gallery!=='string'||!Object.hasOwn(journeyOptions.gallery,value.gallery)) fail();
+    plan.gallery=value.gallery;
+  }
   const format = value.format ?? 'immersive';
   if (typeof format !== 'string' || !Object.hasOwn(journeyOptions.format, format)) fail();
   for (const key of ['hero','story','aside']) {

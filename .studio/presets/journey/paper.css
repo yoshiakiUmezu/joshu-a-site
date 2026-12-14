@@ -1,0 +1,82 @@
+/* Printed feature with a plate and movable registration marks. */
+.drawn.folio{
+ --ink:color-mix(in srgb,var(--main) 24%,#171216);
+ --page:color-mix(in srgb,var(--cyan) 6%,#fcf9ef);
+ --stamp:color-mix(in srgb,var(--cyan) 60%,#341a14);
+ --book:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+ color:var(--ink);background:var(--page)
+}
+.drawn.tone-paper{--page:color-mix(in srgb,var(--main) 53%,#fffdf6);--stamp:color-mix(in srgb,var(--cyan) 85%,#351d14)}
+.drawn .stage{background:radial-gradient(#4629120d .6px,transparent .7px) 0 0 / 3px 3px,var(--page)}
+.drawn :is(.shade,.blue,.duplicate .latin,.gauge){display:none}
+.drawn .intro .latin:before{background:var(--stamp);border:0;box-shadow:none;width:.65em;height:.65em}
+.drawn canvas{mix-blend-mode:multiply}
+.drawn:not(.open) header{background:color-mix(in srgb,var(--page) 89%,transparent)}
+.drawn .brand svg{color:var(--stamp)}
+.drawn :is(.pause,.menu,.round){border-color:var(--rule)}
+.drawn .animal,.drawn .round:hover,.drawn footer,.drawn .pause:hover,.drawn .menu:hover{color:var(--page);background:var(--ink)}
+.drawn .animal{border-radius:50px;padding:6px 9px 6px 24px;gap:12px;flex-direction:row}
+.drawn .animal .round{width:34px;height:34px}
+.drawn .animal:hover .round{color:var(--ink);background:var(--page)}
+.drawn :is(#hero,#story,#aside){min-height:100svh;border-bottom:1px solid var(--rule)}
+.drawn .art-space{position:absolute;width:min(43vw,64svh);aspect-ratio:1;left:73%;top:50%;translate:-50% -50%;pointer-events:none}
+.drawn.align-right #hero .art-space,.drawn:not(.align-right) #story .art-space,.drawn.align-right #aside .art-space{left:27%}
+.drawn.align-right #story{justify-content:start}
+.drawn.align-right #aside{justify-content:end}
+.drawn .art-space:before,.drawn .art-space:after{content:"";position:absolute;inset:0}
+.drawn .art-space:before{border:1px solid var(--rule);border-radius:50%;rotate:-15deg;scale:1.15 .89}
+.drawn .art-space:after{border:1px dashed var(--stamp);border-radius:50%;opacity:.7;scale:1.15 .89;rotate:15deg;background:radial-gradient(circle at 50% 1%,var(--stamp) 1.4%,transparent 1.55%)}
+.drawn #story .art-space:before{border-radius:50% 50% 0 0;rotate:0deg;scale:1 1}
+.drawn #story .art-space:after{inset:94% 0 auto;height:5%;border:none;background:repeating-linear-gradient(90deg,var(--stamp) 0 1px,transparent 1px 5%);scale:1;rotate:0deg;border-radius:0}
+.drawn #aside .art-space:before{scale:1.15 .68}
+.drawn #aside .art-space:after{scale:.73 1;rotate:-85deg}
+.drawn .imprint,.drawn .kicker,.drawn .scene-text button svg,.drawn .captions em,.drawn #aside :is(svg,.kicker){color:var(--stamp)!important}
+.drawn #hero h1{font-size:min(6vw,calc(35vw / var(--line)));line-height:1.35;letter-spacing:.05em}
+.drawn #hero h1 span:last-child{color:var(--stamp)}
+.drawn :is(#story,#aside) .scene-text{width:38vw;max-width:100%}
+.drawn #collection{background:color-mix(in srgb,var(--main) 7%,var(--page));padding-block:max(102px,11svh)}
+.drawn .plates{width:100%;background:var(--ink);color:var(--page)}
+.drawn .scene>svg.etching{clip-path:none;border-radius:0;width:80%}
+.drawn .pager :is(b,span){color:inherit}
+.drawn .pager>span span{background:var(--rule)}
+.drawn .pager i{background:var(--stamp)}
+.drawn #contact{background:var(--page)}
+.drawn details p{color:var(--ink)}
+.drawn footer :is(.latin,.brand svg){color:inherit}
+.drawn .rise:hover .round{background:var(--page);color:var(--ink)}
+@media(max-width:800px) and (orientation:portrait){
+ .drawn #hero{display:grid;grid-template-columns:100%;grid-template-rows:auto auto minmax(26svh,1fr) auto;padding:calc(var(--edge) + 3svh) 6vw max(70px,11svh);text-align:left}
+ .drawn #hero .intro .latin{justify-content:start;margin-bottom:1.7svh}
+ .drawn .intro{display:contents}
+ .drawn #hero h1{grid-row:2;margin:0 0 2svh;font-size:min(12.6vw,calc(82vw / var(--line)),7svh);line-height:1.28}
+ .drawn #hero.water .art-space{position:relative;inset:auto;translate:none;grid-row:3;width:auto;max-width:74vw;height:100%;max-height:41svh;justify-self:center}
+ .drawn .sub{grid-row:4;max-width:100%;margin:2svh 0 0;line-height:1.9}
+ .drawn #hero .animal{right:var(--g);left:auto;bottom:5.5svh;padding:5px 6px 5px 16px}
+ .drawn #hero .dive{left:var(--g);right:auto;bottom:5.5svh}
+ .drawn #hero .imprint{display:block;inset:50% auto auto 4vw;writing-mode:vertical-rl;max-height:28svh;translate:0 -50%;font-size:9px}
+ .drawn .imprint i{display:none}
+ .drawn #story,.drawn #aside{justify-content:center;padding:max(88px,11svh) var(--g) 47svh;align-items:center}
+ .drawn #aside{padding-block:calc(max(82px,10svh) + 40svh) 7svh}
+ .drawn .water:not(#hero) .art-space{width:min(38svh,76vw);left:50%;top:auto;bottom:5svh;translate:-50% 0}
+ .drawn #aside.water .art-space{bottom:auto;top:max(82px,10svh)}
+ .drawn :is(#story,#aside) .scene-text{width:100%}
+ .drawn .plates{width:min(67vw,34svh)}
+ .drawn .captions small{margin-block:.7em}
+}
+@media(max-height:665px) and (orientation:portrait){
+ .drawn #story{padding-bottom:37svh}
+ .drawn #aside{padding-block:calc(82px + 34svh) 3svh}
+ .drawn .water:not(#hero) .art-space{width:31svh;bottom:3svh}
+ .drawn .scene-text button{margin-top:10px}
+ .drawn .scene-text h2{line-height:1.35}
+}
+@media(prefers-reduced-motion:no-preference){
+ .drawn #hero:has(button) .art-space:after{animation:roll 48s linear infinite}
+ .drawn #story:has(button) .art-space:after{animation:print-in 4s var(--ease) infinite alternate}
+ .drawn #aside:has(button) .art-space:after{animation:roll 27s linear infinite reverse}
+ .drawn :is(#hero,#aside):has(button) .art-space:before{animation:folio-turn 7s ease-in-out infinite alternate}
+ .drawn .in h2{animation-name:print-in}
+ .drawn .scene.is-current{transform-origin:left;animation:folio-leaf .97s var(--ease)}
+}
+@keyframes folio-turn{to{rotate:14deg;scale:.87 1.09}}
+@keyframes folio-leaf{from{transform:perspective(90vw) rotateY(88deg);opacity:.18}}

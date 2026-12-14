@@ -1,0 +1,30 @@
+/* The same controls can turn a proof, spin an orbit or deal the next print. */
+.plates[data-turn]{isolation:isolate;user-select:none;cursor:grab;overflow:visible}
+.plates[data-turn]:active{cursor:grabbing}
+.plates[data-turn] .drawings{inset:1% 6% 13%;translate:calc(40% * var(--pull,0)) 0;rotate:calc(30deg * var(--pull,0));perspective:900px}
+.plates[data-turn] .drawings svg{max-height:100%;clip-path:none;border-radius:0}
+.plates[data-turn] .scene{height:100%;min-height:0;display:grid;place-items:center}
+.plates[data-turn] .scene[hidden]{display:none}
+.index-tabs{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:end;isolation:isolate;gap:2%;translate:0 19%}
+.index-tabs button{position:relative;display:grid;place-items:center;flex:0 1 17%;min-width:32px;max-width:70px;min-height:34px;aspect-ratio:1;color:#252630;background:#fffbf1;border:1px solid #30281536;box-shadow:0 4px 12px #18132224;font:500 11px var(--sans);transition:rotate .55s var(--ease),scale .45s var(--ease),translate .55s var(--ease)}
+.index-tabs button:has(svg){font-size:0}
+.index-tabs button svg{width:86%;pointer-events:none}
+.index-tabs button:is(:hover,[aria-pressed=true]){z-index:2;translate:0 -12%;scale:1.12;outline:2px solid #ff8749}
+.index-tabs button:focus-visible{outline:3px solid #499aff;outline-offset:4px}
+.plates[data-turn] .index-tabs button svg{max-width:86%;height:auto}
+.plates[data-turn]+.captions{padding-top:8px}
+[data-turn=orbit] .index-tabs button{border-radius:50%;translate:0 calc(-7% * var(--pos) * var(--pos))}
+[data-turn=orbit] .index-tabs button:is(:hover,[aria-pressed=true]){translate:0 calc(-15% - 7% * var(--pos) * var(--pos))}
+[data-turn=leaf] .index-tabs button{border-bottom:4px solid #b24e34}
+[data-turn=fan] .index-tabs button{rotate:calc(var(--pos) * 9deg);transform-origin:center 125%;margin-inline:-1.5%;border-radius:6px}
+[data-turn=fan] .index-tabs button:is(:hover,[aria-pressed=true]){translate:0 -24%;rotate:0deg}
+@media(prefers-reduced-motion:no-preference){
+ .move:not(.paused) .plates[data-turn] .is-current{animation:gallery-orbit 1s var(--ease) backwards}
+ .move:not(.paused) .plates[data-turn=leaf] .is-current{transform-origin:left center;animation-name:gallery-leaf}
+ .move:not(.paused) .plates[data-turn=fan] .is-current{transform-origin:50% 110%;animation-name:gallery-deal}
+ .move:not(.paused) .plates[data-turn] .is-current svg{animation:none}
+ .move:not(.paused) .plates[data-turn] .is-current .etching path{animation-duration:.85s}
+}
+@keyframes gallery-leaf{from{transform:rotateY(calc(-88deg * var(--sign)));filter:brightness(.35)}}
+@keyframes gallery-deal{from{transform:rotate(calc(-38deg * var(--sign))) scale(.35);opacity:0}65%{transform:rotate(calc(6deg * var(--sign))) scale(1.04)}}
+@keyframes gallery-orbit{from{transform:rotate(calc(96deg * var(--sign))) scale(.23);opacity:0}}

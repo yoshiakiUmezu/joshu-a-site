@@ -39,12 +39,16 @@ export function chapterSchema(direction, materials) {
   const leadPhoto = canUsePhoto && (focus==='fish' || direction.illustrations?.includes('photo') ||
     (focus==='coffee' && format!=='poster'));
   // A custom drawing replaces the single emblem when no specialist scene is available.
-  if (direction.drawn) fields.cover = choice(['graphic']);
+  if (direction.drawn) {
+    fields.cover = choice(['graphic']);
+    fields.faq = { ...fields.faq, maxItems:2 };
+  }
   if (leadPhoto) fields.cover = choice(Object.keys(materials).filter(key=>key!=='graphic'));
   if (!direction.custom && edition!=null) {
     if (focus==='coffee' && !leadPhoto) fields.cover = choice(['graphic']);
     if (focus==='fish') fields.meter = choice(['depth']);
     if (format==='poster') fields.palette = choice(['ember','indigo','forest']);
+    if (direction.drawn && format==='immersive') fields.palette = choice(['deep','forest','indigo','ember']);
     if (edition%3===1) fields.layout = choice(['right','center']);
     if (edition%3===2) fields.layout = choice(['center','left']);
     if (direction.drawn) fields.layout = choice([{immersive:'left',folio:'right',poster:'center'}[format]]);
@@ -54,9 +58,18 @@ export function chapterSchema(direction, materials) {
     const properties = { ...spec.properties };
     if (direction.drawn) {
       const layers = artworkSchema.properties.layers;
+      const props = { ...artworkSchema.properties };
+      // Reserve a different opening and response on repeated one-click drafts.
+      if (key==='hero' && direction.covers?.length) {
+        for (const field of ['gesture','effect']) {
+          props[field] = { ...props[field], enum:props[field].enum.filter(id=>!direction.covers.some(c=>c[field]===id)) };
+        }
+      }
       properties.subject = choice(['glyph']);
-      properties.artwork = { ...artworkSchema, properties:{ ...artworkSchema.properties,
+      delete properties.action;
+      properties.artwork = { ...artworkSchema, properties:{ ...props,
         layers:{...layers, minItems:key==='hero'?8:5, maxItems:key==='hero'?12:7} } };
+      properties.action = {type:'string',description:'直前のgestureに正確に対応する日本語の操作名。主役を名指しした具体的な動詞で12字以内。'};
     } else if (focus) {
       // Vary the scale and the order. On a photographic cover let the primary illustration
       // appear in the next scene rather than drawing a second copy over the photograph.

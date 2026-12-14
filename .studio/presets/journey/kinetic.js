@@ -17,6 +17,8 @@ function createKinetic({effect:e,layers,gesture}){
   const panels=paths.filter(l=>l.paint==='solid'||l.paint==='glass'||l.paint==='metal'&&l.motion!=='turn');
   for(const l of panels)l.joined=panels.some(q=>q!==l&&
     Math.abs(q.x-l.x)<(q.w+l.w)/2+2&&Math.abs(q.y-l.y)<(q.h+l.h)/2+2);
+  const hinged=l=>l.motion==='swing'&&l.joined&&Math.abs(l.x-all.x)>all.w*.12;
+  const hingeFree=!flap&&!panels.some(hinged);
   const shadow=new Path2D(),flecks=new Path2D();
   for(const u of seeds(650,227))flecks.rect(u.a*100,u.b*100,.11+u.c*.35,.14+u.d*.12);
   for(const l of paths)if(!['light','line'].includes(l.paint))shadow.addPath(l.p);
@@ -56,11 +58,10 @@ function createKinetic({effect:e,layers,gesture}){
       const z=wrap(u.d+f*(.19+u.b*.13)),r=sin(z*PI),color=u.c>.75?ink:accent;
       c.save();c.globalAlpha=a*r*(.56+.36*b);c.fillStyle=color;
       if(steam){
-        const x=(u.a-.5)*178,y=24-z*206;
-        c.translate(x,y);
-        const p=new Path2D(),j=25*sin(t+u.a*6);
-        p.moveTo(0,15);p.bezierCurveTo(-j,-3,j*2,-32,0,-55);
-        stroke(p,color+'39',u.c*9+.6);stroke(p,color+'77',.45);
+        c.translate(410*(z-.5),126-u.a*94+14*sin(f+u.c*5));
+        c.scale(1,.22+u.b*.2);
+        c.fillStyle=grad(c.createRadialGradient(0,0,1,0,0,88),color+'32',color+'00');
+        c.fillRect(-88,-88,176,176);
       }else{
         c.rotate(6.28*u.a+.11*s);c.translate((fire?90:55)+z*((fire?105:127)+49*b),0);
         if(fire){
@@ -84,6 +85,36 @@ function createKinetic({effect:e,layers,gesture}){
       stroke(p,ink+'af',1.2+b*1.3);
     }
     c.restore();
+    // Direct manipulation moves the object; the surrounding effect keeps its own rhythm.
+    if(b>0){
+      if(gesture==='travel'){
+        const pass=smooth(age/1.75);
+        for(const u of stars.slice(0,16)){
+          const x=182-364*wrap(pass*2+u.a),y=(u.b-.5)*243;
+          c.fillStyle=accent+'90';c.fillRect(x,y,(22+u.c*65)*b,1+u.d*1.4);
+        }
+        c.translate(310*(pass<.5?pass:pass-1),-18*b);
+        c.globalAlpha*=smooth(Math.abs(pass-.5)*6);
+      }
+      if(gesture==='spin')c.rotate(2*PI*smooth(age/1.85));
+      if(gesture==='lift')c.translate(21*sin(age*5)*b,-65*b);
+      if(gesture==='wind'){
+        c.translate(0,126);c.transform(1,0,-.39*hit,1,0,0);c.translate(0,-126);
+        for(let i=0;i<6;i++){
+          const x=430*wrap(age*.9+i*.43)-220,y=(i-3)*44;
+          c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+60*b,y+31*hit,x+118*b,y-8);
+          c.lineWidth=1.6*b;c.strokeStyle=ink+'a0';c.stroke();
+        }
+      }
+      if(gesture==='stamp'){
+        const strike=smooth(age/.33)*smooth(1-(age-.32)/.58);
+        c.translate(0,39*strike);c.scale(1+.21*strike,1-.34*strike);
+        if(age>.27){
+          c.save();c.scale(k,k);c.translate(-all.x,-all.y);
+          c.globalAlpha*=b*.52;c.translate(0,-(age-.27)*22);stroke(shadow,accent,1.4);c.restore();
+        }
+      }
+    }
     // The whole silhouette carries the large movement.
     c.translate(wake?hit*22:e==='echo'?b*18:0,steam?-32*b:fire?-b*16:hit*9);
     c.rotate((wake?.15:steam?.05:.11)*hit+(wake?.08:fire?.05:.018)*s);
@@ -91,21 +122,26 @@ function createKinetic({effect:e,layers,gesture}){
     c.scale(k*(1+b*(fire?.17:.07)),k*(1+b*(steam?.18:.08)));
     c.translate(-all.x,-all.y);
     const fold=gesture==='open'?smooth(age/.19)*smooth(1-(age-.19)/.68):gesture==='close'?b:0;
+    if(hingeFree&&fold)c.scale(1-.69*fold,1+.1*fold);
     for(const [i,{p,x,y,w,h,color:v,paint,motion:m,pivot,start,joined}] of paths.entries()){
       const j=sin(f*1.5+i*1.7);
       const edge=paint==='line'||paint==='light',glass=paint==='glass',metal=paint==='metal';
       c.save();
+      if(gesture==='assemble'&&b>0){
+        const spread=smooth(age/.42)*smooth(1-(age-.4-i*.045)/1.13);
+        c.translate(x+(x-all.x+16*sin(i*2.4))*spread,y+(y-all.y+16*cos(i*2.4))*spread);
+        c.rotate(spread*(i%2?1:-1)*.8);c.scale(1-.24*spread,1-.24*spread);c.translate(-x,-y);
+      }
       if(flap&&fold&&y+h/2<=hinge+flap.h+2){
         c.translate(flap.x,hinge);
         c.scale(1-.82*fold,1+.39*fold);
         c.translate(-flap.x,-hinge);
-      }else if(!flap&&fold&&m==='swing'&&joined&&Math.abs(x-all.x)>all.w*.12){
+      }else if(!flap&&fold&&hinged(paths[i])){
         // A hinged side piece fans outward. Never fold a full-height backdrop or torso.
         c.translate(...start);
         c.rotate(Math.sign((start[0]-x)*(y-start[1]))*.64*fold);
         c.translate(-start[0],-start[1]);
       }
-      if(gesture==='lift'&&y<all.y+all.h*.32)c.translate(0,-7*b);
       if(gesture==='shine'&&b>.03&&(edge||metal||glass)){
         c.shadowColor=v;c.shadowBlur=b*18;
       }
@@ -144,6 +180,19 @@ function createKinetic({effect:e,layers,gesture}){
         const glint=grad(c.createLinearGradient(r-l,y,r+l,y+l*.5),'#ffffff00',metal?'#ffffff78':glass?'#ffffff3b':'#ffffff18','#ffffff00');
         c.fillStyle=glint;c.fill(p,'evenodd');
         stroke(p,glass?'#ffffff98':glint,glass?.31:.19);
+        if(b>0&&(gesture==='wash'||gesture==='shine')){
+          c.save();c.clip(p,'evenodd');c.globalAlpha*=b*.82;
+          if(gesture==='wash'){
+            c.fillStyle=accent;c.beginPath();c.moveTo(-2,102);
+            for(let x=-2;x<=102;x+=2)c.lineTo(x,103-113*b+6*sin(.16*x+age*6));
+            c.lineTo(102,102);c.fill();
+          }else{
+            const x=-42+200*smooth(age/1.65);
+            c.fillStyle=grad(c.createLinearGradient(x-21,0,x+21,9),'#fff0',accent,white,'#fff0');
+            c.fillRect(-2,-2,104,104);
+          }
+          c.restore();
+        }
         if(w*h>165){
           c.save();c.clip(p,'evenodd');
           c.fillStyle='#fff9e56e';c.fill(flecks);

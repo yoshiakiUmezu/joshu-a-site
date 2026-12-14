@@ -229,20 +229,31 @@ test('a scoped edit sends no local photo and cannot change the rest of the draft
 });
 
 test('a new topic gets three editable drawings and only safe geometry reaches the offline page', async t => {
-  const sample = samples.find(entry=>entry.id==='balloon');
+  const sample = structuredClone(samples.find(entry=>entry.id==='balloon'));
+  sample.journey.hero.artwork.gesture = 'lift';
+  const openings = [];
   const request = await setup(t, async (_, {body}) => {
     const plan = JSON.parse(body).text.format.schema.properties.journey.properties;
     for (const key of ['hero','story','aside']) assert.ok(plan[key].properties.artwork);
+    openings.push(plan.hero.properties.artwork.properties);
     const text = JSON.stringify({journey:sample.journey,content:sample.content});
     return Response.json({status:'completed',usage:{input_tokens:6,output_tokens:4,total_tokens:10},
       output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}]});
   });
-  const page = await request('generate',{preset:'auto',brief:{purpose:'気球の体験ツアー',name:'空の港',genre:'other'}});
+  const brief = {purpose:'気球の体験ツアー',name:'空の港',genre:'other'};
+  const page = await request('generate',{preset:'auto',brief});
   assert.equal(page.html.match(/class="etching"/g).length,3);
   const {style,content,draftId} = page;
   style.journey.aside.artwork.effect = 'prism';
+  style.journey.gallery = 'fan';
+  style.journey.format = 'poster';
   const edited = await request('presets',{style,content,draftId});
   assert.deepEqual(edited.style,style);
+  assert.match(edited.html,/class="plates" data-turn="fan"/);
+  assert.ok(edited.html.indexOf('<section id="collection"')<edited.html.indexOf('<section id="story"'));
+  style.journey.hero.artwork.gesture='not-a-motion';
+  await request('presets',{style,content,draftId},400);
+  style.journey.hero.artwork.gesture='lift';
   const layer = style.journey.hero.artwork.layers[0];
   const saved = {...layer};
   for (const values of [{d:'M0 0L10 9Z"/><script>'},{d:'M0 0L10 101Z'},{color:'url(x)'},{motion:'unknown'}]) {
@@ -250,13 +261,20 @@ test('a new topic gets three editable drawings and only safe geometry reaches th
     await request('presets',{style,content,draftId},400);
   }
   assert.equal((await request('status')).ledger.calls,1);
+  sample.journey.hero.artwork.gesture='wind';
+  sample.journey.hero.artwork.effect='thread';
+  const second = await request('generate',{preset:'auto',brief});
+  assert.ok(openings[0].gesture.enum.includes('lift'));
+  assert.ok(!openings[1].gesture.enum.includes('lift'));
+  assert.ok(!openings[1].effect.enum.includes(page.style.journey.hero.artwork.effect));
+  assert.notEqual(second.style.journey.format,page.style.journey.format);
 });
 
 test('D proofreads only a mismatched scene once and accounts for both calls', async t => {
   const {brief,journey,content} = structuredClone(samples.find(item=>item.id==='ocean-luna'));
   const fixed = {asideTitle:content.asideTitle,aside:content.aside};
   content.aside = 'チョウチンアンコウの光を目で追います。';
-  journey.glyph = 'M10 10 L70 40 L20 80';
+  journey.glyph = 'M10 10 L70 40 L20 80 Z Q40 50 30 20';
   const calls=[];
   const request = await setup(t, async (_, {body}) => {
     const {name,schema} = JSON.parse(body).text.format;
@@ -269,7 +287,7 @@ test('D proofreads only a mismatched scene once and accounts for both calls', as
   const result = await request('generate',{preset:'auto',brief});
   assert.deepEqual(calls,['page_copy','scene_copy']);
   assert.deepEqual(result.content,{...content,...fixed});
-  assert.ok(result.style.journey.glyph.endsWith('Z'));
+  assert.equal(result.style.journey.glyph,'M10 10 L70 40 L20 80 Z M10 10 Q40 50 30 20Z');
   assert.equal((await request('status')).ledger.totalTokens,20);
 });
 
