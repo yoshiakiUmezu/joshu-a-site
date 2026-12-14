@@ -99,6 +99,574 @@
     }
   },
   {
+    "id": "inn",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "温泉旅館",
+      "name": "風待ちの宿",
+      "mainColor": "#031c38",
+      "subColor": "#85f5ef"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M 20 54 Q 30 48 40 54 Q 50 60 60 54 Q 70 48 80 54 L 80 68 Q 50 78 20 68 Z M 37 49 Q 31 42 37 35 Q 43 28 37 21Z M 51 49 Q 45 41 51 33 Q 57 25 51 17Z M 65 49 Q 59 42 65 35 Q 71 28 65 21 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "湯けむりを灯す",
+        "caption": "Quiet Steam",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {"d":"M 5 78 Q 28 70 50 76 Q 74 82 95 73 L 95 93 L 5 93 Z","color":"#173c45","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 5 62 Q 20 55 35 61 L 35 79 Q 20 85 5 80 Z","color":"#315b60","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 67 57 Q 81 48 95 56 L 95 78 Q 81 83 67 77 Z","color":"#294e55","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 11 39 L 30 29 L 49 39 L 49 65 L 11 65 Z","color":"#684c40","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 30 29 L 45 34 L 45 60 L 30 65 Z","color":"#9a7052","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 8 39 L 30 25 L 52 39 L 47 42 L 30 32 L 13 43 Z","color":"#d4a875","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 18 46 L 26 46 L 26 55 L 18 55 Z M 35 43 L 42 43 L 42 52 L 35 52 Z","color":"#f0bd70","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 51 61 Q 67 55 83 61 Q 89 64 83 68 Q 67 73 51 68 Q 46 65 51 61 Z","color":"#41a9ac","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 51 65 Q 67 61 84 65 L 82 78 Q 67 84 53 78 Z","color":"#195f69","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 58 60 Q 53 52 59 46 Q 65 39 60 32","color":"#b9e4d8","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 68 58 Q 63 50 69 44 Q 75 38 70 30","color":"#e6d7ae","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 78 60 Q 73 52 79 47 Q 85 42 81 36","color":"#8ed4c9","paint":"line","motion":"rise","pivot":"start"}
+          ]
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "湯面を揺らす",
+        "caption": "Ripple Pause",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 5 78 Q 28 70 50 76 Q 74 82 95 73 L 95 93 L 5 93 Z","color":"#173c45","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 24 Q 30 13 43 24 L 43 42 Q 30 49 17 42 Z","color":"#654c3d","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 13 24 L 30 14 L 47 24 L 43 27 L 30 20 L 17 28 Z","color":"#d7a96f","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 22 30 L 28 30 L 28 37 L 22 37 Z M 33 30 L 39 30 L 39 37 L 33 37 Z","color":"#f2c77f","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 17 59 Q 50 50 83 59 Q 90 62 83 67 Q 50 76 17 67 Q 10 63 17 59 Z","color":"#4bb4b1","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 26 63 Q 50 57 75 63","color":"#d4eee0","paint":"line","motion":"wave","pivot":"center"}
+          ]
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "湯けむりを追う",
+        "caption": "Steam Trail",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M 5 78 Q 28 70 50 76 Q 74 82 95 73 L 95 93 L 5 93 Z","color":"#173c45","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 55 Q 32 45 47 55 L 47 74 Q 32 80 17 74 Z","color":"#315960","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 13 55 L 32 42 L 51 55 L 47 58 L 32 49 L 17 60 Z","color":"#c99a68","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 57 69 Q 70 64 84 69 Q 89 72 84 76 Q 70 81 57 76 Q 52 73 57 69 Z","color":"#318d98","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 60 67 Q 54 57 62 50 Q 70 43 64 34","color":"#a9ddd3","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 73 66 Q 68 59 74 53 Q 80 47 76 41","color":"#f0d7a8","paint":"line","motion":"rise","pivot":"start"}
+          ]
+        }
+      },
+      "faq": [
+        {
+          "q": "初めて訪れる前に、何を決めておけばよいですか？",
+          "a": "まず、湯につかる時間を中心に過ごしたいか、宿の周りも歩きたいかを考えてみてください。滞在の目的が見えると、確認したいことを整理しやすくなります。"
+        },
+        {
+          "q": "持ち物は何を準備すればよいですか？",
+          "a": "普段の旅行に必要なものを基本に、着替えや使い慣れた身の回り品を準備しましょう。宿で用意されるものや利用条件は、訪問前に案内をご確認ください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "KAZEMACHI",
+      "headline": "湯けむりの先へ\n風待ちのひととき",
+      "lead": "湯面に灯りが揺れ、湯けむりが夜へ昇る。風待ちの宿で、温泉の静かな表情を見つける。",
+      "collection": "湯の景色",
+      "intro": "湯面、湯口、宿の灯り。温泉のそばで出会う景色を三つの角度から。",
+      "storyTitle": "湯面に触れ\n波紋を聴く",
+      "story": "湯船の縁に立つと、静かな湯面に灯りが揺れます。指先で水を揺らせば、輪がひとつずつ遠くへ広がります。",
+      "asideTitle": "湯けむりを\n目でたどる",
+      "aside": "湯口から立つ湯けむりは、夜の空気に淡く浮かびます。流れの行方を追ううち、宿の静けさがゆっくり近づきます。",
+      "contactTitle": "訪問前の確認",
+      "contact": "訪問を考えたら、まず希望する過ごし方と日程の候補を整理し、宿の案内で受け入れ状況や利用条件をご確認ください。温泉を中心に過ごすか、周辺も歩くかを決めておくと、必要な準備を考えやすくなります。",
+      "footer": "風待ちの宿で、湯の景色に心を休める。",
+      "items": [
+        {
+          "label": "湯面",
+          "title": "灯りを映す湯",
+          "subtitle": "静かな水面に、ひと筋の揺れ",
+          "body": "夜、湯船の縁から水面をのぞくと、灯りが細く伸びて揺れます。小さな波がその形を変え、同じ景色にとどまりません。",
+          "meta": "水面の表情",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "湯口",
+          "title": "湯けむりの行方",
+          "subtitle": "立ちのぼる白さを目で追う",
+          "body": "湯口から上がる湯けむりは、空気の流れに沿って形を変えます。ひと筋を追っていると、湯の熱が景色の一部になっていきます。",
+          "meta": "立ちのぼる湯気",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "宿の灯り",
+          "title": "夜へにじむ光",
+          "subtitle": "湯上がりに残る、やわらかな余韻",
+          "body": "湯から上がったあと、宿の灯りが夜の静けさに浮かびます。湯けむりの向こうを眺めれば、急がない時間の輪郭が見えてきます。",
+          "meta": "夜のひと息",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rhythm",
+    "motif": "beat",
+    "brief": {
+      "genre": "other",
+      "purpose": "ダンススタジオ",
+      "name": "リズムの庭",
+      "mainColor": "#4c1c29",
+      "subColor": "#ffc371"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M 50 8 C 59 8 65 15 64 24 L 61 31 C 70 35 77 43 79 54 L 92 68 L 81 73 L 70 64 C 70 76 66 87 59 94 L 42 94 C 35 85 31 75 31 64 L 19 74 L 9 67 L 25 51 C 27 41 34 34 43 31 L 40 23 C 39 15 44 9 50 8 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "flow",
+        "density": "full",
+        "action": "腕をひらく",
+        "caption": "First Step",
+        "artwork": {
+          "effect": "burst",
+          "layers": [
+            {"d":"M 0 86 C 22 78 36 81 50 74 C 66 66 79 70 100 59 L 100 100 L 0 100 Z","color":"#382c3b","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 0 0 L 100 0 L 100 57 C 78 63 66 59 50 68 C 34 76 19 70 0 80 Z","color":"#6b3441","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 6 27 C 19 12 34 8 48 14 C 61 20 72 18 91 8 L 96 18 C 79 30 61 34 46 26 C 32 19 20 27 10 39 Z","color":"#d05a4e","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 50 12 C 56 12 60 17 59 23 C 58 29 54 32 49 31 C 44 30 42 25 43 20 C 44 15 46 12 50 12 Z","color":"#f4c995","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M 44 31 C 50 29 58 32 61 38 L 68 55 C 70 60 66 63 62 60 L 53 47 L 48 59 L 37 70 L 31 66 L 41 49 L 38 40 C 38 36 40 33 44 31 Z","color":"#f1a267","paint":"solid","motion":"swing","pivot":"center"},
+            {"d":"M 44 34 C 36 34 32 40 30 48 L 22 59 C 19 63 23 67 27 64 L 39 54 L 46 42 Z","color":"#f1a267","paint":"solid","motion":"swing","pivot":"center"},
+            {"d":"M 42 57 L 52 55 C 54 64 61 71 67 78 L 76 88 L 68 93 L 53 82 L 44 73 L 37 90 L 27 88 L 31 70 Z","color":"#533b56","paint":"solid","motion":"rise","pivot":"center"},
+            {"d":"M 29 86 L 39 88 L 36 94 L 24 94 Z M 66 89 L 76 85 L 82 92 L 70 95 Z","color":"#f4c995","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 13 46 C 20 42 25 41 31 43 M 67 28 C 74 25 81 24 88 26 M 12 73 C 19 70 23 69 28 70","color":"#ffd889","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 68 43 C 71 40 74 40 77 43 C 74 46 71 46 68 43 Z M 20 34 C 23 31 26 31 29 34 C 26 37 23 37 20 34 Z","color":"#fff0c9","paint":"light","motion":"breathe","pivot":"center"}
+          ]
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "quick",
+        "density": "dense",
+        "action": "足で刻む",
+        "caption": "On The Beat",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 0 72 C 18 62 34 65 50 57 C 66 49 83 53 100 42 L 100 100 L 0 100 Z","color":"#382c3b","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 50 9 C 56 9 60 14 59 20 C 58 26 54 29 49 28 C 44 27 42 22 43 17 C 44 12 46 9 50 9 Z","color":"#f4c995","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M 44 29 C 51 27 58 30 61 36 L 68 51 L 62 56 L 52 45 L 48 57 L 36 65 L 31 60 L 41 45 L 38 37 C 38 33 40 30 44 29 Z","color":"#f1a267","paint":"solid","motion":"swing","pivot":"center"},
+            {"d":"M 42 54 L 53 52 C 55 62 62 69 68 76 L 78 86 L 69 92 L 53 80 L 44 70 L 36 88 L 26 85 L 31 66 Z","color":"#533b56","paint":"solid","motion":"rise","pivot":"center"},
+            {"d":"M 24 84 L 38 86 L 34 92 L 22 91 Z M 68 88 L 79 83 L 84 90 L 71 94 Z","color":"#f4c995","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 18 32 C 26 25 34 25 41 30 M 60 25 C 70 20 79 22 85 29 M 12 45 C 21 38 29 39 36 43 M 66 39 C 75 34 84 36 91 42","color":"#ffd889","paint":"line","motion":"wave","pivot":"center"},
+            {"d":"M 45 33 C 51 31 58 34 61 40 L 66 50 L 60 52 L 52 43 L 48 54 L 39 59 L 35 56 L 43 43 L 40 38 Z","color":"#d05a4e","paint":"glass","motion":"trace","pivot":"center"}
+          ]
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "spiral",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "腕を巡らす",
+        "caption": "A Quiet Turn",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M 0 84 C 25 78 38 82 53 75 C 70 67 83 71 100 62 L 100 100 L 0 100 Z","color":"#382c3b","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 51 13 C 57 13 61 18 60 24 C 59 29 55 32 50 31 C 45 30 43 25 44 20 C 45 16 47 13 51 13 Z","color":"#f4c995","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M 44 32 C 51 30 57 33 60 39 L 65 52 L 60 56 L 52 47 L 48 59 L 37 65 L 33 61 L 42 47 L 39 40 C 39 36 41 33 44 32 Z","color":"#f1a267","paint":"solid","motion":"turn","pivot":"center"},
+            {"d":"M 43 56 L 53 54 C 55 64 61 71 67 78 L 76 88 L 68 93 L 53 82 L 45 72 L 37 89 L 28 87 L 32 69 Z","color":"#533b56","paint":"solid","motion":"swing","pivot":"center"},
+            {"d":"M 29 85 L 39 87 L 36 93 L 25 93 Z M 66 89 L 76 85 L 81 92 L 70 95 Z","color":"#f4c995","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 55 C 24 44 34 40 43 43 C 52 46 59 54 68 51 C 77 48 82 39 87 31","color":"#ffd889","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 15 61 C 22 58 27 58 32 61 M 74 64 C 80 61 86 61 91 64","color":"#d05a4e","paint":"light","motion":"breathe","pivot":"center"}
+          ]
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてでも参加できますか？",
+          "a": "経験や希望する動き方を整理しておくと、相談時に自分に合う内容を確かめやすくなります。"
+        },
+        {
+          "q": "どのクラスを選べばよいですか？",
+          "a": "軽く身体を動かしたいのか、振り付けを覚えたいのか、まず楽しみたいことを基準に選んでみてください。"
+        },
+        {
+          "q": "当日は何を準備すればよいですか？",
+          "a": "動きやすい服装や必要な持ち物は、参加を検討するクラスごとに事前に確認しておくと安心です。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "RHYTHM GARDEN",
+      "headline": "身体が鳴る\n一歩を踏む",
+      "lead": "床を踏む音から、いつもの身体に新しいリズムを見つけるダンススタジオ。",
+      "collection": "踊る場面",
+      "intro": "一歩目から、鏡の前の余韻まで。動きの違いを手がかりに選べます。",
+      "storyTitle": "足音が\n弾む夜",
+      "story": "鏡の前でひとり、床を踏む。リズムに合わせて腕を振ると、止まっていた身体が次の一歩を探し始めます。",
+      "asideTitle": "腕が描く\n小さな円",
+      "aside": "鏡の前で腕をゆっくり巡らせる。指先が空気をなぞるたび、肩の力が抜け、身体の軸が静かに見えてきます。",
+      "contactTitle": "参加前の準備",
+      "contact": "まずは、踊ってみたい気分をひとつ思い浮かべてください。音に合わせて身体を動かしたいのか、振り付けを覚えたいのかで、確かめる内容が変わります。希望するクラスや参加方法、当日の服装と持ち物は、スタジオへ問い合わせる際にまとめて確認しておくと安心です。",
+      "footer": "自分のリズムを見つける一歩から。",
+      "items": [
+        {
+          "label": "01｜踏み出す",
+          "title": "床を踏んで\nリズムをつかむ",
+          "subtitle": "つま先が先か、かかとが先か",
+          "body": "音楽に合わせて足を置く。かかとから踏むか、つま先から入るかで、同じ一歩にも軽さや弾みが生まれます。",
+          "meta": "最初の一歩に注目",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "02｜振りを覚える",
+          "title": "腕の先まで\n動きをつなぐ",
+          "subtitle": "手首から肩へ、振りが広がる",
+          "body": "鏡を見ながら腕を伸ばすと、指先の向きが全身の印象を変えます。覚えた振りが自分の動きになる瞬間を追います。",
+          "meta": "動きのつながり",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "03｜余韻を聴く",
+          "title": "止まったあと\n身体に残る音",
+          "subtitle": "静止の一拍に目を留める",
+          "body": "音が止まっても、呼吸や視線には動きの余韻が残ります。最後の姿勢を保つと、踊りの終わり方にも表情が生まれます。",
+          "meta": "終わりの一拍",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "umbrella",
+    "motif": "rain",
+    "brief": {
+      "genre": "other",
+      "purpose": "雨傘の専門店",
+      "name": "晴れ待ち",
+      "mainColor": "#231947",
+      "subColor": "#ffb2ec"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "right",
+      "palette": "indigo",
+      "meter": "progress",
+      "glyph": "M 12 43 Q 14 20 50 16 Q 86 20 88 43 Q 80 36 72 43 Q 64 36 56 43 Q 50 37 44 43 Q 36 36 28 43 Q 20 36 12 43 Z M 50 16 L 50 75 Q 50 87 61 82 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "傘をひらく",
+        "caption": "Rain Pause",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 9 39 Q 15 13 50 11 Q 85 13 91 39 Q 82 33 73 40 Q 64 33 55 40 Q 50 35 45 40 Q 36 33 27 40 Q 18 33 9 39 Z","color":"#f2c45c","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 10 39 Q 20 35 27 40 Q 36 34 45 40 Q 50 35 55 40 Q 64 34 73 40 Q 82 34 90 39","color":"#e97867","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 12 L 50 69","color":"#f5eee2","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 68 Q 50 82 61 78 Q 67 76 64 70","color":"#e97867","paint":"line","motion":"still","pivot":"bottom"},
+            {"d":"M 18 48 Q 14 54 18 58 Q 22 54 18 48 Z","color":"#9ed2dc","paint":"glass","motion":"rise","pivot":"center"},
+            {"d":"M 82 49 Q 78 55 82 59 Q 86 55 82 49 Z","color":"#9ed2dc","paint":"glass","motion":"rise","pivot":"center"},
+            {"d":"M 30 54 Q 27 59 30 62 Q 33 59 30 54 Z","color":"#d5a4c8","paint":"glass","motion":"rise","pivot":"center"},
+            {"d":"M 70 56 Q 67 61 70 64 Q 73 61 70 56 Z","color":"#d5a4c8","paint":"glass","motion":"rise","pivot":"center"},
+            {"d":"M 24 17 Q 30 12 36 12","color":"#fff0bd","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 64 13 Q 72 15 77 20","color":"#fff0bd","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 40 23 Q 45 19 50 19","color":"#fff0bd","paint":"line","motion":"still","pivot":"center"}
+          ]
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "fall",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "sparse",
+        "action": "雨粒を受ける",
+        "caption": "Passing Rain",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M 17 49 Q 23 28 50 26 Q 77 28 83 49 Q 76 44 69 50 Q 62 44 55 50 Q 50 45 45 50 Q 38 44 31 50 Q 24 44 17 49 Z","color":"#78aeb7","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 49 Q 25 45 31 50 Q 38 44 45 50 Q 50 45 55 50 Q 62 44 69 50 Q 76 44 83 49","color":"#d8edf0","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 27 L 50 75","color":"#f2e5ca","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 74 Q 50 84 59 81 Q 64 79 62 74","color":"#e97867","paint":"line","motion":"still","pivot":"bottom"},
+            {"d":"M 29 13 L 26 20","color":"#9ed2dc","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 48 8 L 45 16","color":"#9ed2dc","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 68 14 L 65 22","color":"#d5a4c8","paint":"line","motion":"rise","pivot":"start"}
+          ]
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "傘をたたむ",
+        "caption": "After the Shower",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 26 58 Q 32 32 50 22 Q 68 32 74 58 Q 50 65 26 58 Z","color":"#e97867","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 26 58 Q 50 52 74 58","color":"#f2c45c","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 23 L 50 77","color":"#f5eee2","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 76 Q 50 86 59 82 Q 64 80 62 76","color":"#78aeb7","paint":"line","motion":"still","pivot":"bottom"},
+            {"d":"M 34 42 Q 39 35 44 33","color":"#fff0bd","paint":"line","motion":"breathe","pivot":"center"},
+            {"d":"M 56 33 Q 63 38 66 45","color":"#fff0bd","paint":"line","motion":"breathe","pivot":"center"}
+          ]
+        }
+      },
+      "faq": [
+        {
+          "q": "雨傘を選ぶとき、何を比べればよいですか？",
+          "a": "まず、使う場面を思い浮かべてみてください。通勤や通学で持ち歩くなら携帯のしやすさ、雨風の中で使うことが多いなら開いたときの大きさや持ちやすさなど、自分が重視したい点を決めて比べると選びやすくなります。"
+        },
+        {
+          "q": "傘の大きさを決める目安はありますか？",
+          "a": "一人で使うか、荷物も濡らしたくないかを考え、開いた状態の大きさを確かめるのがおすすめです。持ち歩く場面が多い人は、閉じたときの長さや重さもあわせて見てみましょう。"
+        },
+        {
+          "q": "傘を見に行く前に準備できることは？",
+          "a": "普段使うバッグの大きさや、傘を使うことの多い場面を思い出しておくと、必要なサイズや形を絞れます。気になる点を二つほど決めてから、実物を見比べてみてください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "晴れ待ち",
+      "headline": "雨の日にも\n歩く楽しみを",
+      "lead": "雨粒を受ける傘の縁、閉じた先に残る雫。雨の日の歩き方から、あなたに合う一本を考えます。",
+      "collection": "傘を選ぶ",
+      "intro": "使う場面を思い浮かべながら、形や持ち心地に目を向けてみましょう。",
+      "storyTitle": "雨を受け\n歩き出す",
+      "story": "開いた雨傘の縁を、雨粒が細く伝います。傘の下へ入ると、街の音が少し遠のきます。",
+      "asideTitle": "たたむ手に\n残る雫",
+      "aside": "閉じた雨傘の先で、小さな雫が光ります。手元で留め具をとめると、濡れた布が静かにまとまります。",
+      "contactTitle": "選ぶ準備",
+      "contact": "傘を見に行く前に、よく歩く道や使う場面、持ち歩くバッグを思い浮かべてみてください。大きさ、持ちやすさ、閉じたときの扱いやすさなど、気になる点を決めておくと比べやすくなります。実物を確かめる際は、開閉の動きや手に持った感覚にも目を向けてみましょう。",
+      "footer": "雨の日の道に、気に入った傘と出かけるひとときを。",
+      "items": [
+        {
+          "label": "雨を受ける形",
+          "title": "縁から伝う雨粒",
+          "subtitle": "開いた傘が雨を受け止める",
+          "body": "雨の中で傘を開くと、丸い縁を伝った雫がぽたりと落ちます。荷物を濡らしたくない日には、傘の広がりをどこまで求めるか考える手がかりに。",
+          "meta": "使う場面から大きさを考える",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "手に持つ時間",
+          "title": "柄を握る感覚",
+          "subtitle": "歩くあいだ、手元に残るもの",
+          "body": "駅までの道を歩きながら、柄の太さや握りやすさを確かめる場面を想像してみてください。長く持つ日ほど、手に合うかどうかが選ぶ軸になります。",
+          "meta": "持ち歩く距離を思い返す",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "雨上がりの所作",
+          "title": "留め具をとめる",
+          "subtitle": "閉じた傘をまとめるひと手間",
+          "body": "店先で雨がやんだ帰り道、傘を閉じて留め具をとめます。濡れた布をどう扱いたいかまで考えると、使い終わったあとの姿も選ぶポイントに。",
+          "meta": "閉じたときの扱いやすさ",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "balloon",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "気球の体験ツアー",
+      "name": "空の港",
+      "mainColor": "#031c38",
+      "subColor": "#85f5ef"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M50 8 C36 8 27 20 27 34 C27 45 35 54 43 59 L43 77 L57 77 L57 59 C65 54 73 45 73 34 C73 20 64 8 50 8 Z M43 77 L57 77 L60 86 L40 86 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "空へ浮かぶ",
+        "caption": "First Light",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {"d":"M0 82 Q22 72 42 82 Q66 68 100 79 L100 100 L0 100 Z","color":"#263f59","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M0 91 Q24 84 47 92 Q73 81 100 89 L100 100 L0 100 Z","color":"#182d43","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M9 79 Q19 74 29 79 L29 83 L9 83 Z","color":"#e5a45d","paint":"light","motion":"still","pivot":"center"},
+            {"d":"M69 78 Q78 71 87 78 L87 82 L69 82 Z","color":"#f2bd71","paint":"light","motion":"still","pivot":"center"},
+            {"d":"M50 10 C37 10 29 21 29 34 C29 45 37 53 44 58 L56 58 C63 53 71 45 71 34 C71 21 63 10 50 10 Z","color":"#e76c4c","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M50 11 C40 11 34 20 34 32 L50 35 Z","color":"#f3bc66","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M50 11 C60 11 66 20 66 32 L50 35 Z","color":"#f4e3bd","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M34 32 Q50 36 66 32 L64 43 Q50 48 36 43 Z","color":"#d95843","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M44 58 L46 75 L54 75 L56 58 Z","color":"#e9c891","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M43 74 L57 74 L59 84 L41 84 Z","color":"#85563e","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M44 77 L56 77 L57 83 L43 83 Z","color":"#bd8050","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M50 5 Q52 8 50 11 Q48 8 50 5 Z","color":"#fff0b0","paint":"light","motion":"breathe","pivot":"center"}
+          ]
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "雲をかき分ける",
+        "caption": "Cloud Passage",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M5 76 Q25 68 44 76 Q68 64 95 73 L95 100 L5 100 Z","color":"#304d69","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M16 68 Q22 57 31 66 Q39 58 45 68 Q55 64 58 72 L16 72 Z","color":"#d7e3e5","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M54 58 C43 58 37 67 37 77 C37 85 43 90 47 93 L53 93 C57 90 63 85 63 77 C63 67 59 58 54 58 Z","color":"#f0a05e","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M54 59 C47 59 43 66 43 73 L54 75 Z","color":"#f6d184","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M47 93 L53 93 L55 98 L45 98 Z","color":"#795540","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M50 58 Q52 53 50 49 Q48 53 50 58 Z","color":"#fff0b4","paint":"light","motion":"rise","pivot":"center"}
+          ]
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "空を見渡す",
+        "caption": "Horizon Line",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M4 67 Q25 60 48 67 Q74 58 96 66 L96 100 L4 100 Z","color":"#314d60","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M4 74 Q28 70 49 74 Q75 68 96 73 L96 100 L4 100 Z","color":"#20394d","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M50 15 C36 15 28 26 28 39 C28 49 36 56 43 61 L57 61 C64 56 72 49 72 39 C72 26 64 15 50 15 Z","color":"#e87554","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M50 16 C41 16 35 25 35 36 L50 39 Z","color":"#f4c36f","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M43 61 L46 79 L54 79 L57 61 Z","color":"#ecd8b1","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M43 78 L57 78 L59 88 L41 88 Z","color":"#80563e","paint":"solid","motion":"bob","pivot":"center"}
+          ]
+        }
+      },
+      "faq": [
+        {
+          "q": "高いところが少し不安です。",
+          "a": "空の高さや景色の感じ方は人それぞれです。参加を考える際は、気球に乗る体験そのものへの不安や気になる点を整理し、案内されている内容を確認してから検討してください。"
+        },
+        {
+          "q": "服装や持ち物はどう選べばよいですか？",
+          "a": "屋外で過ごす場面を想定し、当日の天候や案内に合わせて選ぶのが目安です。必要な持ち物や服装の指定があるか、参加前に確認しておくと準備しやすくなります。"
+        },
+        {
+          "q": "景色を楽しむなら何を意識するとよいですか？",
+          "a": "遠くの地形、雲の近さ、地上の広がりなど、見たいものを一つ決めておくと空の変化に気づきやすくなります。撮影や持ち込みについては事前の案内に従ってください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "SKY HARBOR",
+      "headline": "風をつかみ\n空へ旅立つ",
+      "lead": "気球が地面を離れる朝、雲の高さから見える景色をたどる体験へ。",
+      "collection": "空の景色",
+      "intro": "浮かび上がる瞬間から、遠い地平を見つけるまで。",
+      "storyTitle": "雲を越えて\n風に乗る",
+      "story": "気球の丸い影が雲の縁をすべり、遠くの地面がゆっくり小さくなる。空の広さに目が慣れると、風の流れまで景色に見えてきます。",
+      "asideTitle": "地平を\n見渡して",
+      "aside": "気球の縁から遠くを眺めると、丘の重なりが淡い色の帯になって続きます。目を凝らすほど、近くの雲と遠い地面の距離が際立ちます。",
+      "contactTitle": "参加前の確認",
+      "contact": "気球の体験を検討するときは、参加できる条件、当日の天候による扱い、集合や服装、持ち物について案内を確認しましょう。高所への不安や移動のことなど、気になる点を書き出しておくと、自分に合う体験か判断しやすくなります。具体的な案内を見ながら、まずは「空から何を見てみたいか」を一つ思い描いてみてください。",
+      "footer": "空の景色や体験の内容は、当日の条件や案内によって異なります。",
+      "items": [
+        {
+          "label": "浮上の一瞬",
+          "title": "地面が遠のく",
+          "subtitle": "かごの縁から見下ろす景色",
+          "body": "気球が地面を離れると、見慣れた道や建物が少しずつ小さく見えてきます。浮かび上がる一瞬を境に、景色の広がり方が変わります。",
+          "meta": "視点の変化を楽しむ",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "雲の近く",
+          "title": "白い縁をたどる",
+          "subtitle": "雲と地上のあいだを眺める",
+          "body": "雲のそばでは、白い輪郭の向こうに地上の色がのぞきます。雲の流れを目で追うと、空を進む感覚がゆっくり深まります。",
+          "meta": "空の近さに注目",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "遠い地平",
+          "title": "丘の重なり",
+          "subtitle": "色の帯になって続く眺め",
+          "body": "遠くの丘は、重なるほど淡い色に変わっていきます。近くの雲と地上を見比べれば、ひとつの景色にある距離の違いを発見できます。",
+          "meta": "遠近を見比べる",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
     "id": "tea",
     "motif": "breeze",
     "brief": {

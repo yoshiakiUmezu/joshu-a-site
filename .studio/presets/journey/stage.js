@@ -3,13 +3,15 @@ function mountStage(plan){
   const $=q=>document.querySelector(q),{PI,sin,cos,min,max}=Math,TAU=PI*2;
   const stage=$('.stage'),photo=$('.surface-photo'),head=$('header'),gauge=$('.gauge'),scaleMark=$('.ruler'),readout=$('.depth b');
   const keys=['hero','story','aside'],controls=$('.pause'),areas=[...keys,'collection','contact'].map(id=>$('#'+id));
+  const storyText=$('#story .scene-text');
   const photoCover=!document.body.classList.contains('abstract');
   const paper=plan.palette==='paper',ink=paper?'#33251e':'#ffffff',accent=plan.subColor;
   const dust=seeds(138,59),foam=seeds(20,803),release=seeds(26,509);
   const groups=keys.map((key,i)=>{
     const cfg=plan[key],fish=cfg.subject==='fish';
     const count=fish?(i===0?100:248):54;
-    return {cfg,i,count,units:seeds(count,73+i*8),speed:{slow:.66,flow:1,quick:1.53}[cfg.pace],
+    const artwork=cfg.subject==='glyph'&&cfg.artwork&&createKinetic(cfg.artwork);
+    return {cfg,i,count,artwork,units:seeds(count,73+i*8),speed:{slow:.66,flow:1,quick:1.53}[cfg.pace],
       density:{sparse:.34,full:.68,dense:1}[cfg.density],lit:-10};
   });
   let lastLandmark='',lastDepth=-1;
@@ -197,6 +199,10 @@ function mountStage(plan){
     group.spot=[x,y];
     c.save();c.globalAlpha=opacity;c.translate(x,y);c.scale(size/300,size/300);
     c.lineCap='round';c.lineJoin='round';
+    if(group.artwork){
+      group.artwork(c,t,burst,age,accent,ink,density);
+      c.restore();return;
+    }
     const gradient=(g,...colors)=>{
       colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
       return g;
@@ -408,7 +414,7 @@ function mountStage(plan){
         c.save();c.globalAlpha*=(1-a)**2*.75;
         halo(c,0,0,min(w*.85,435),accent);c.restore();
       }
-      for(let j=0;j<3;j++){
+      if(!group.artwork||touch==='ripple')for(let j=0;j<3;j++){
         const p=clamp(a-j*.115);
         if(!p)continue;
         const size=(2-p)*p*min(w*.47,245);
@@ -442,6 +448,7 @@ function mountStage(plan){
     if(!w||!h)return;
     const small=w<=800&&h>w;
     const r=areas.map(el=>el.getBoundingClientRect());
+    const bodyBounds=groups[1].artwork&&!folio&&!poster&&storyText.getBoundingClientRect();
     const centers=r.map(box=>(box.top+box.bottom-h)*.5);
     const phase=clamp(-centers[1]/(centers[2]-centers[1]));
     const arrival=clamp(-r[0].top/max(1,centers[1]-r[0].top));
@@ -478,7 +485,7 @@ function mountStage(plan){
     const water=groups.reduce((a,g,i)=>a+(['fish','jelly'].includes(g.cfg.subject)||g.cfg.touch==='bubbles'?weights[i]:0),0);
     if(water>.005)caustics(c,w,h,t,water*(1-below)*(.88+.1*sin(t)));
     for(const group of groups){
-      const {cfg,i,speed,density,units,count}=group,opacity=weights[i];
+      const {cfg,i,speed,density,units,count,artwork}=group,opacity=weights[i];
       if(opacity<.002)continue;
       const centered=!folio&&!poster&&(i===1||i===0&&plan.layout==='center');
       const [px,py,span]=placements[i];
@@ -491,6 +498,16 @@ function mountStage(plan){
         group.cy-=h*.015;
       }
       if(centered&&!stacked&&i===0){group.cx=w*.82;group.size=min(group.size,w*.23)}
+      if(artwork&&i===1&&centered){
+        if(stacked){
+          const room=max(110,(h-bodyBounds.height)*.5);
+          group.cy=h+centers[1]-room*.53;
+          group.size=min(w*.71,room*.82);
+        }else{
+          group.cx=w*.81;
+          group.size=min(h*.55,w*.27,max(.16*w,1.8*(group.cx-bodyBounds.right)));
+        }
+      }
       // Treat large drawings as a small moving seal beside a photograph.
       if(i===0&&photoCover&&(parts[cfg.subject]||cfg.subject==='glyph'||cfg.subject==='jelly')){
         group.cx=w*(stacked?.75:right?.16:.84);
@@ -499,14 +516,14 @@ function mountStage(plan){
       }
       group.small=small;
       const time=cfg.enabled?s.t*speed:0;
-      if(i===0 && plan.emblem&&!parts[cfg.subject])emblem(c,group,time,w,h,opacity);
+      if(i===0&&!artwork&&plan.emblem&&!parts[cfg.subject])emblem(c,group,time,w,h,opacity);
       const pulses=cfg.enabled?s.pulses.filter(hit=>hit.section===i):[];
       if(cfg.subject==='jelly')constellation(s,group,time,opacity);
       else{
         group.spot=i===1&&centered?[w*.43,h*.715]:cfg.path==='wave'&&i===0?[w*.45,h*(small?.48:.78)]:[group.cx,group.cy];
         const amount=Math.round(count*density*(small?.63:1));
         const settings={reach:small?96:158,force:cfg.touch==='scatter'?2.33:1.65,damping:5.8,stiffness:16,amount};
-        c.save();c.globalAlpha=opacity;
+        c.save();c.globalAlpha=opacity*(artwork?.45:1);
         flow({...s,pulses,dt:cfg.enabled?s.dt:0},units,settings,
           u=>route(group,u,time,w,h),(ctx,u)=>shape(ctx,u,time,cfg.subject));
         c.restore();

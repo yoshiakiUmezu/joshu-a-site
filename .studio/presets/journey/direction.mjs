@@ -1,4 +1,4 @@
-import { journeyOptions, journeySchema, marineBrief } from './plan.mjs';
+import { artworkSchema, journeyOptions, journeySchema, journeyScenes, marineBrief } from './plan.mjs';
 
 // Fit the choices to the available illustrations. Unknown topics use Luna's own contour.
 export function directionFor(brief, edition = 0) {
@@ -23,8 +23,10 @@ export function directionFor(brief, edition = 0) {
   if (/古書|書店|図書館|絵本|出版/.test(subject)) return design(1,'book','spark',['glyph','facet'],['clock','window']);
   if (/温泉|旅館/.test(subject)) return design(0,'glyph','leaf',['spark','petal'],['window','rain','petals']);
   if (/ガラス工芸/.test(subject)) return design(2,'facet','spark',['glyph'],['light','window']);
-  const seed = Array.from(subject).reduce((sum,char)=>sum+char.codePointAt(0),0);
-  return design(({shop:1,food:1,event:2,portfolio:1})[brief.genre] ?? seed%3);
+  // Include ordering so similar names and briefs within a single genre needn't share a layout.
+  let seed = 2166136261;
+  for (const char of subject) seed = Math.imul(seed ^ char.codePointAt(0),16777619) >>> 0;
+  return design(seed%3);
 }
 
 // Keep the paragraph and its moving subject together in the model's output.
@@ -36,6 +38,8 @@ export function chapterSchema(direction, materials) {
   const canUsePhoto = Object.keys(materials).length>1;
   const leadPhoto = canUsePhoto && (focus==='fish' || direction.illustrations?.includes('photo') ||
     (focus==='coffee' && format!=='poster'));
+  // A custom drawing replaces the single emblem when no specialist scene is available.
+  if (direction.drawn) fields.cover = choice(['graphic']);
   if (leadPhoto) fields.cover = choice(Object.keys(materials).filter(key=>key!=='graphic'));
   if (!direction.custom && edition!=null) {
     if (focus==='coffee' && !leadPhoto) fields.cover = choice(['graphic']);
@@ -43,11 +47,17 @@ export function chapterSchema(direction, materials) {
     if (format==='poster') fields.palette = choice(['ember','indigo','forest']);
     if (edition%3===1) fields.layout = choice(['right','center']);
     if (edition%3===2) fields.layout = choice(['center','left']);
+    if (direction.drawn) fields.layout = choice([{immersive:'left',folio:'right',poster:'center'}[format]]);
   }
   for (const key of ['hero','story','aside']) {
     const spec = fields[key];
     const properties = { ...spec.properties };
-    if (focus) {
+    if (direction.drawn) {
+      const layers = artworkSchema.properties.layers;
+      properties.subject = choice(['glyph']);
+      properties.artwork = { ...artworkSchema, properties:{ ...artworkSchema.properties,
+        layers:{...layers, minItems:key==='hero'?8:5, maxItems:key==='hero'?12:7} } };
+    } else if (focus) {
       // Vary the scale and the order. On a photographic cover let the primary illustration
       // appear in the next scene rather than drawing a second copy over the photograph.
       const groups = focus==='fish' ? [accents,[focus],[secondary]]
@@ -68,7 +78,7 @@ export function chapterSchema(direction, materials) {
     if (action) properties.action = choice(action);
     if (key!=='hero') {
       properties.title = { type:'string',description:'この場面の見出し。各行8字以内で2行' };
-      properties.paragraph = { type:'string',description:'今選んだsubjectとその変化。本文45〜75字' };
+      properties.paragraph = { type:'string',description:direction.drawn?'絵に描いた具体物と来訪者の体験を45〜75字で':'今選んだsubjectとその変化。本文45〜75字' };
     }
     fields[key] = { ...spec, properties, required:Object.keys(properties) };
   }
@@ -76,6 +86,7 @@ export function chapterSchema(direction, materials) {
 }
 
 export function sceneChoices(all, direction, materials) {
+  if (direction.drawn) return Object.fromEntries(['plate1','plate2','plate3'].map(id=>[id,journeyScenes[id]]));
   if (direction.focus==='fish') return Object.fromEntries(direction.illustrations.map(k=>[k,all[k]]));
   if (direction.illustrations?.includes('photo') && Object.keys(materials).length>1) return {photo:all.photo};
   const entries = Object.entries(all).filter(([key]) =>

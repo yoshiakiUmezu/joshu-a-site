@@ -218,12 +218,29 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
   const part = input.scope && editable[input.scope];
   const brief = part ? previous.brief : previous ? { ...previous.brief, mood:input.brief.mood } : input.brief;
   const program = previous ? undefined : timedProgram(brief.request);
-  const materials = materialChoices(brief, previous);
+  let materials = materialChoices(brief, previous);
   const journey = previous ? previous.style.journey.enabled : ['auto','d'].includes(input.preset);
   const design = journey ? (previous ? {format:previous.style.journey.format} : directionFor(brief,edition)) : null;
+  if (design && !previous) {
+    const canUsePhoto = Object.keys(materials).length>1;
+    design.drawn = !(canUsePhoto && brief.photoPreference==='yes') &&
+      (!design.focus || design.focus==='glyph' || (!canUsePhoto && design.focus==='facet'));
+    if (design.drawn) materials = {graphic:art.graphic};
+  }
   const scenes = journey ? sceneChoices(scenesFor(brief,previous),design,materials) : sceneNames;
   const immersive = journey || input.preset === 'c';
   const schema = schemaFor(materials,scenes,design);
+  const responseSchema = part ? sectionSchema(schema,part) : schema;
+  // A revision can change the animation without retransmitting every path.
+  const previousPlan = journey && previous ? structuredClone(previous.style.journey) : undefined;
+  if (previousPlan) for (const key of ['hero','story','aside']) {
+    const chapter = previousPlan[key];
+    if (!chapter.artwork) continue;
+    chapter.effect = chapter.artwork.effect;
+    delete chapter.artwork;
+    const plan = responseSchema.properties.journey?.properties;
+    if (plan?.[key]) plan[key] = object({...plan[key].properties, effect:{type:'string',enum:Object.keys(journeyOptions.effect)}});
+  }
   const request = {
     model:MODEL, store:false, service_tier:'default', reasoning:{ effort:'low' },
     max_output_tokens: Math.min(5200, limits.maxOutputTokens ?? MAX_OUTPUT_TOKENS),
@@ -245,10 +262,10 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
       part && 'scopeで指定された場所のみを修正。出力欄にない情報はサーバーが維持する。',
     ].filter(Boolean).join('\n'),
     input:JSON.stringify({ brief, variant:input.preset, art:materials, scenes,
-      ...journey ? { choices:journeyOptions, format:design.format, previousPlan:previous?.style.journey } :
+      ...journey ? { choices:journeyOptions, format:design.format, previousPlan } :
         { motifs, suggestion:previous?.style.motif ?? direction(brief) },
       program, previous:previous?.content, revision:input.instruction, scope:input.scope || undefined }),
-    text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:part ? sectionSchema(schema,part) : schema } },
+    text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:responseSchema } },
   };
   const id = ledger.reserve(previous ? 'revise' : 'generate',
     Buffer.byteLength(JSON.stringify(request)) + request.max_output_tokens + 1024);
@@ -285,6 +302,13 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
         content[key] = plan[key].paragraph ?? content[key];
       }
       style.journey = { ...plan, glyph:closeContours(plan.glyph), format:design.format, cover, enabled:true };
+      for (const key of ['hero','story','aside']) {
+        const saved = previous?.style.journey[key].artwork;
+        if (saved) {
+          const chapter = style.journey[key];
+          style.journey[key] = { ...chapter, artwork:{...saved, effect:chapter.effect ?? saved.effect} };
+        }
+      }
       if (!Object.hasOwn(journeyColors,plan.palette)) throw invalid();
       if (!previous || previous.style.journey.palette !== plan.palette) {
         const [main, sub] = journeyColors[plan.palette];

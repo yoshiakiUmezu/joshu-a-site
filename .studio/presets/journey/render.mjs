@@ -7,7 +7,7 @@ import { scene, sceneNames, sceneCSS } from '../scenes.mjs';
 const read = file => readFileSync(new URL(file, import.meta.url));
 const source = file => read(file).toString().replaceAll('\r\n','\n');
 const script = "(()=>{\n'use strict';\n" +
-  ['motion.js','medusa.js','specimens.js','objects.js','stage.js','ui.js'].map(source).join('\n') + '\n})();';
+  ['motion.js','medusa.js','specimens.js','objects.js','kinetic.js','stage.js','ui.js'].map(source).join('\n') + '\n})();';
 export const journeyHash = 'sha256-' + createHash('sha256').update(script).digest('base64');
 const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src '${journeyHash}'; base-uri 'none'; form-action 'none'`;
 const css = ['page.css','specimens.css','themes.css'].map(source).join('\n')
@@ -32,7 +32,17 @@ function heading(value) {
   return `<h1 style="--line:${Math.min(10,width)}">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</h1>`;
 }
 
-function picture({scene:id,art}, index, glyph) {
+function picture({scene:id,art}, index, journey) {
+  const {glyph} = journey;
+  const drawing = ({plate1:journey.hero,plate2:journey.story,plate3:journey.aside})[id]?.artwork;
+  if (drawing) {
+    const layers = drawing.layers.map(({d,color,paint},i)=>{
+      const line = paint==='line' || paint==='light';
+      return `<path d="${d}" pathLength="1" fill="${line?'none':color}" fill-opacity="${paint==='glass'?'.6':1}"
+        stroke="${line?color:'currentColor'}" stroke-width="${line?1.1:.23}" style="--step:${i*45}ms"/>`;
+    });
+    return `<svg class="etching" viewBox="-9 -9 118 118" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd">${layers.join('')}</svg>`;
+  }
   if (Object.hasOwn(sceneNames,id)) return scene(id,index);
   if (id==='photo' && art!=='graphic') return `<div class="photograph" style="--image:var(--art-${art},none)"><svg viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="${glyph}"/></svg></div>`;
   if (['octopus','nautilus','angler'].includes(id)) return `<div data-specimen="${id}"></div>`;
@@ -52,8 +62,10 @@ export function renderJourney({ brief, content:c, style }) {
   const plan = { format, layout, palette, meter, glyph, mainColor, subColor, collectionMotion:motion.collection,
     emblem:cover==='graphic' && !['fish','jelly','glyph','coffee','planet','flower','vinyl','book','bread'].includes(j.hero.subject) };
   for (const key of ['hero','story','aside']) {
-    const {subject,path,touch,pace,density} = j[key];
-    plan[key] = { subject,path,touch,pace,density,enabled:motion[key==='aside'?'story':key] };
+    const {subject,path,touch,pace,density,artwork,action} = j[key];
+    const gesture = /ひらく|開く|広げ/.test(action) ? 'open' : /たたむ|畳む|閉じ/.test(action) ? 'close'
+      : /浮か|浮く|昇る|上げ/.test(action) ? 'lift' : /照ら|灯|ともす|きらめ/.test(action) ? 'shine' : undefined;
+    plan[key] = { subject,path,touch,pace,density,artwork:artwork && {...artwork,gesture},enabled:motion[key==='aside'?'story':key] };
   }
   const items = c.items, title = esc(brief.name);
   const parts = brief.name.split(/\s+/);
@@ -113,7 +125,7 @@ ${icons}
     <div class="atlas reveal">
       <div class="atlas-head">${label('03',headingLabel)}<h2 id="index-title">${esc(c.collection)}</h2><p>${text(c.intro)}</p></div>
       <div class="plates" aria-hidden="true"><div class="scope"></div><div class="drawings">
-        ${items.map((item,i)=>`<div class="scene"${i?' hidden':''}>${picture(item,i,glyph)}</div>`).join('')}
+        ${items.map((item,i)=>`<div class="scene"${i?' hidden':''}>${picture(item,i,j)}</div>`).join('')}
       </div></div>
       <div class="captions" aria-live="polite" aria-atomic="true">
         ${items.map((item,i)=>`<article${i?' hidden':''}><small>${esc(item.label)}</small><h3>${esc(item.title)}</h3>

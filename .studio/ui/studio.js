@@ -473,6 +473,7 @@ function showJourneyScenes(journey, key) {
   const parts = key === "hero" ? ["hero"] : key === "story" ? ["story", "aside"] : [];
   for (const part of parts) {
     const scene = journey[part];
+    const illustration = scene.artwork;
     const details = document.createElement("details");
     details.className = "journey";
     details.name = "chapter-motion";
@@ -486,13 +487,35 @@ function showJourneyScenes(journey, key) {
       for (const key of ["path", "touch", "pace", "density"]) {
         next[key] = anotherChoice(journeyOptions[key], next[key]);
       }
+      if (next.artwork && next.subject === "glyph") {
+        next.artwork.effect = anotherChoice(journeyOptions.effect, next.artwork.effect);
+      }
       next.action = ({ glow: "光を灯す", scatter: "散らしてみる" })[next.touch] || journeyOptions.touch[next.touch];
     }));
     shuffle.id = "shuffle-" + part;
     shuffle.disabled = !edits.style.motion[key];
     details.append(shuffle);
+    const choices = illustration ? { ...journeyOptions.subject, glyph: "このサイトの描き下ろし" } : journeyOptions.subject;
+    const subject = choiceField(details, scene, prefix, "subject", "動かすもの", choices);
+    const path = choiceField(details, scene, prefix, "path", "動き方");
+    if (illustration) {
+      const options = document.createElement("div");
+      options.className = "illustration-effect";
+      choiceField(options, illustration, prefix, "effect", "絵の演出");
+      const hint = document.createElement("p");
+      hint.className = "feedback";
+      hint.textContent = "絵の周りやタップ時の変化を選べます。" + (allowImage ? "自分の写真を使うと絵は小さくなります。" : "");
+      options.append(hint);
+      subject.after(options);
+      const showEffect = () => {
+        options.hidden = scene.subject !== "glyph";
+        path.previousElementSibling.textContent = options.hidden ? "動き方" : "背景の動き方";
+      };
+      subject.addEventListener("input", showEffect);
+      showEffect();
+    }
     for (const [field, label] of Object.entries({
-      subject: "動かすもの", path: "動き方", touch: "触れたとき", pace: "速さ", density: "密度",
+      touch: "触れたとき", pace: "速さ", density: "密度",
     })) choiceField(details, scene, prefix, field, label);
     textFields(details, scene, [["action", "操作ボタンの名前", 24], ["caption", "短い英字見出し", 45]], prefix);
     container.append(details);
@@ -542,7 +565,12 @@ function showSection() {
   if (key !== "collection") return;
   const allowArt = currentSite.brief.photoPreference !== "no";
   const choices = journey ? { ...journeyScenes } : scenes;
-  if (journey && !allowArt) delete choices.photo;
+  if (journey) {
+    if (!allowArt) delete choices.photo;
+    for (const [plate, chapter] of Object.entries({ plate1: "hero", plate2: "story", plate3: "aside" })) {
+      if (!style.journey[chapter].artwork) delete choices[plate];
+    }
+  }
   const items = content.items;
   const editItem = index => {
     showSection();
@@ -1021,7 +1049,7 @@ async function refreshLedger() {
           reef: "水族館・お手本", tea: "茶寮", "ocean-luna": "水族館・Luna",
           "roast-folio":"珈琲・雑誌風", "roast-poster":"珈琲・ポスター風", "roast-immersive":"珈琲・没入型",
           ikebana:"華道・Luna", vinyl:"レコード・Luna", planet:"プラネタリウム・Luna",
-          books:"古書店・Luna", bread:"パン屋・Luna" })[id] || brief?.purpose || "作例";
+          books:"古書店・Luna", bread:"パン屋・Luna", inn:"温泉旅館", rhythm:"ダンス", umbrella:"雨傘", balloon:"気球" })[id] || brief?.purpose || "作例";
         button.append(genreLabel, name);
         button.addEventListener("click", () => openSample(id));
         byId("samples").append(button);

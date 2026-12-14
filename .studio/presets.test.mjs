@@ -210,12 +210,13 @@ test('a scoped edit sends no local photo and cannot change the rest of the draft
   const request = await setup(t, async (_, {body}) => {
     calls++;
     assert.ok(!body.includes('data:image'));
+    assert.ok(!JSON.parse(body).input.includes('"layers"'));
     assert.deepEqual(JSON.parse(body).text.format.schema.properties.content.required,['footer']);
     const text = JSON.stringify({content:{footer:'新しい注記',headline:'指定外'},journey:{palette:'paper'}});
     return Response.json({status:'completed',usage:{input_tokens:10,output_tokens:10,total_tokens:20},
       output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}]});
   });
-  const original = await request('presets',{id:'reef'});
+  const original = await request('presets',{id:'umbrella'});
   const {style,content} = original;
   style.image = 'data:image/webp;base64,'+await readFile(new URL('art/coffeecup.webp',import.meta.url),'base64');
   const page = await request('presets',{draftId:original.draftId,style,content});
@@ -225,6 +226,30 @@ test('a scoped edit sends no local photo and cannot change the rest of the draft
   assert.equal(calls,1);
   assert.deepEqual(changed.style,style);
   assert.deepEqual(changed.content,{...content,footer:'新しい注記'});
+});
+
+test('a new topic gets three editable drawings and only safe geometry reaches the offline page', async t => {
+  const sample = samples.find(entry=>entry.id==='balloon');
+  const request = await setup(t, async (_, {body}) => {
+    const plan = JSON.parse(body).text.format.schema.properties.journey.properties;
+    for (const key of ['hero','story','aside']) assert.ok(plan[key].properties.artwork);
+    const text = JSON.stringify({journey:sample.journey,content:sample.content});
+    return Response.json({status:'completed',usage:{input_tokens:6,output_tokens:4,total_tokens:10},
+      output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}]});
+  });
+  const page = await request('generate',{preset:'auto',brief:{purpose:'気球の体験ツアー',name:'空の港',genre:'other'}});
+  assert.equal(page.html.match(/class="etching"/g).length,3);
+  const {style,content,draftId} = page;
+  style.journey.aside.artwork.effect = 'prism';
+  const edited = await request('presets',{style,content,draftId});
+  assert.deepEqual(edited.style,style);
+  const layer = style.journey.hero.artwork.layers[0];
+  const saved = {...layer};
+  for (const values of [{d:'M0 0L10 9Z"/><script>'},{d:'M0 0L10 101Z'},{color:'url(x)'},{motion:'unknown'}]) {
+    Object.assign(layer,saved,values);
+    await request('presets',{style,content,draftId},400);
+  }
+  assert.equal((await request('status')).ledger.calls,1);
 });
 
 test('D proofreads only a mismatched scene once and accounts for both calls', async t => {

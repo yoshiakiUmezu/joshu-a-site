@@ -213,6 +213,8 @@ summary:focus-visible, #preset-fields select:focus-visible, #revision-scope:focu
 .journey summary { padding: .55rem .7rem; color: var(--blue); }
 .journey[open] { padding: 0 .7rem .7rem; }
 .journey[open] summary { padding-inline: 0; }
+.illustration-effect { margin-top: .85rem; }
+.illustration-effect .feedback { font-size: .8rem; }
 .tint { background: #0b1016; border: 1px solid #414c5c; padding: .35rem .4rem; border-radius: .45rem; gap: .35rem; }
 .tint input { padding: 0; min-width: 0; border: none; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .tint [type="color"] { flex: 0 0 1.85rem; height: 1.85rem; cursor: pointer; }

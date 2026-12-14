@@ -12,6 +12,7 @@ export const journeyOptions = {
   touch:{ bubbles:'泡を放つ', glow:'灯す', ripple:'波紋を広げる', scatter:'散って戻る', trails:'軌跡を引く' },
   pace:{ slow:'ゆったり', flow:'なめらか', quick:'軽快' },
   density:{ sparse:'まばら', full:'豊か', dense:'密集' },
+  effect:{mist:'霧がほどける',echo:'残像が重なる',prism:'光が分かれる',current:'波が流れる',burst:'光が弾ける',thread:'線がつながる'},
 };
 
 export const journeyColors = {
@@ -19,11 +20,15 @@ export const journeyColors = {
   ember:['#4c1c29','#ffc371'], paper:['#ede7d4','#805732'],
 };
 const marine = { octopus:'メンダコ', nautilus:'オウムガイ', angler:'チョウチンアンコウ' };
-const common = { glyph:'独自のシンボルの組み絵', photo:'選んだ素材' };
+const common = { glyph:'独自のシンボルの組み絵', photo:'選んだ素材',
+  plate1:'表紙の絵', plate2:'本文の絵', plate3:'補足の絵' };
 export const journeyScenes = { ...common, ...marine, ...sceneNames };
 export const marineBrief = brief => /水族館|海洋生物|深海魚|aquarium/i.test(brief.purpose + ' ' + brief.name);
 export function scenesFor(brief, previous) {
   const scenes = { ...common, ...marineBrief(brief) ? marine : sceneNames };
+  for (const [i,key] of ['hero','story','aside'].entries()) {
+    if (!previous?.style.journey[key]?.artwork) delete scenes['plate'+(i+1)];
+  }
   for (const {scene} of previous?.content.items ?? []) scenes[scene] = journeyScenes[scene];
   return scenes;
 }
@@ -42,6 +47,36 @@ function schema(fields) {
 }
 export const journeySchema = schema(fields);
 
+// Each layer is geometry in the same 100-unit frame. No SVG markup, scripts or URLs.
+const paints = ['solid','glass','metal','line','light'];
+const movements = ['still','bob','turn','swing','rise','wave','trace','breathe'];
+const pivots = ['center','start','top','bottom'];
+export const artworkSchema = {
+  type:'object', additionalProperties:false, required:['effect','layers'], properties:{
+    effect:{type:'string',enum:Object.keys(journeyOptions.effect)},
+    layers:{type:'array',minItems:5,maxItems:12,description:'一枚の絵を奥から手前へ重ねる。主役に固有の部品と動きを描く。',
+      items:{type:'object',additionalProperties:false,required:['d','color','paint','motion','pivot'],properties:{
+        d:{type:'string',description:'共通座標0〜100、M L Q C Zのみ。絶対座標。450字以内。線以外は閉じる。'},
+        color:{type:'string',description:'色 #rrggbb'},paint:{type:'string',enum:paints},motion:{type:'string',enum:movements},
+        pivot:{type:'string',enum:pivots,description:'回転の軸。startは最初のM座標。'},
+      }}},
+  },
+};
+
+function artwork(value) {
+  if (typeof value?.effect!=='string' || !Object.hasOwn(journeyOptions.effect,value.effect) ||
+      !Array.isArray(value.layers) || value.layers.length<5 || value.layers.length>12) fail();
+  const layers = value.layers.map(layer=>{
+    const {d,color,paint,motion,pivot} = layer ?? {};
+    if (!pivots.includes(pivot) || !paints.includes(paint) || !movements.includes(motion) || typeof color!=='string' || !/^#[a-f0-9]{6}$/i.test(color) ||
+        typeof d!=='string' || d.length>450 || !/^M[MLQCZ\d.,\s]+$/.test(d)) fail();
+    // Multiple open strokes are valid. Check the same operands and bounds as a closed brand mark.
+    if (!d.split(/(?=M)/).every(part=>validGlyph(part.trim().replace(/Z?$/,'Z')))) fail();
+    return {d,color,paint,motion,pivot};
+  });
+  return {effect:value.effect,layers};
+}
+
 // Closed contours in a 100-unit square. A logo may include cutouts and separate marks.
 function validGlyph(path) {
   if (!/^M[MLQCZ\d.,\s]+Z$/.test(path)) return false;
@@ -59,9 +94,10 @@ function validGlyph(path) {
 // A second contour often describes an open seam (e.g. a coffee bean).
 // Close only numeric model paths and recheck every command, operand and bound.
 export function closeContours(path) {
-  if (typeof path!=='string' || path.length>350 || !/^M[MLQCZ\d.,\s]+$/.test(path)) return path;
+  if (typeof path!=='string' || path.length>700 || !/^M[MLQCZ\d.,\s]+$/.test(path)) return path;
   const joined = path.trim().split(/(?=M)/).map(part => part.trim().replace(/Z?$/, 'Z')).join(' ');
-  return joined.length<=350 && validGlyph(joined) ? joined : path;
+  const compact = joined.length>350 ? joined.replace(/\s*([MLQCZ])\s*/g,'$1') : joined;
+  return compact.length<=350 && validGlyph(compact) ? compact : path;
 }
 
 function fail() { throw Object.assign(new Error('演出の設定や文字数を確認してください。'), { status:400 }); }
@@ -87,6 +123,9 @@ export function validateJourney(value) {
   const plan = validate(value,fields);
   const format = value.format ?? 'immersive';
   if (typeof format !== 'string' || !Object.hasOwn(journeyOptions.format, format)) fail();
+  for (const key of ['hero','story','aside']) {
+    if (value[key].artwork!==undefined) plan[key].artwork = artwork(value[key].artwork);
+  }
   if (!validGlyph(plan.glyph)) fail();
   return { enabled:value.enabled, format, ...plan };
 }

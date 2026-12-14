@@ -39,6 +39,8 @@ footer small.latin{max-width:36em;letter-spacing:.1em;font-size:12px;line-height
 .photograph:after{content:"";position:absolute;inset:0;background:var(--image) center/cover}
 .rosette{color:var(--cyan);width:72%!important}
 .move .is-current .rosette{rotate:360deg;animation:spin 40s linear infinite}
+.move:not(.paused) .is-current .etching path{stroke-dasharray:1;animation:ink-in 1.45s var(--ease) var(--step) backwards}
+@keyframes ink-in{from{stroke-dashoffset:1;fill-opacity:0;translate:0 5px}45%{fill-opacity:0}to{stroke-dashoffset:0}}
 @keyframes spin{from{rotate:0deg}to{rotate:360deg}}
 .pager[hidden],.scene[hidden]{display:none}
 .guide-text{font-size:clamp(15px,1.2vw,22px);max-width:38em}
