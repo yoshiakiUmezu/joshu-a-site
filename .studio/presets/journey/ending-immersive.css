@@ -1,0 +1,13 @@
+.immersive .paper{text-align:center;display:block;max-width:75em;padding-inline:var(--g)}
+.immersive .title .kicker{justify-content:center;color:var(--ink)}
+.immersive .title .kicker:after{content:"";width:32px;border-top:1px solid}
+.immersive .guide-text{margin:1.4em auto 3.5em;text-align:left}
+.immersive #faq{display:block}
+.immersive #faq h3{margin-bottom:1em}
+.immersive #faq details{text-align:left}
+.immersive #footer{background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--cyan) 22%,#091626),color-mix(in srgb,var(--main) 13%,#030e1a) 74%);padding-top:clamp(68px,7vw,168px)}
+.immersive #footer:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--photo) center/cover;opacity:.24}
+.immersive .rise{flex-direction:column;gap:2.4em}
+.immersive .seal{color:color-mix(in srgb,var(--cyan),white 52%);width:clamp(76px,8vw,136px)}
+.immersive .seal:before,.immersive .seal:after{content:"";position:absolute;inset:-17% -55%;border:1px solid;border-radius:50%;rotate:-15deg;opacity:.6}
+.immersive .seal:after{border-style:dashed;opacity:.36;rotate:15deg}

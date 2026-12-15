@@ -33,7 +33,14 @@ const marine = { octopus:'メンダコ', nautilus:'オウムガイ', angler:'チ
 const common = { glyph:'独自のシンボルの組み絵', photo:'選んだ素材',
   plate1:'表紙の絵', plate2:'本文の絵', plate3:'補足の絵' };
 export const journeyScenes = { ...common, ...marine, ...sceneNames };
-export const marineBrief = brief => /水族館|海洋生物|深海魚|aquarium/i.test(brief.purpose + ' ' + brief.name);
+// A shop named after a star is still a shop. Use the name as a hint for broad genres only.
+export function topic(brief) {
+  const purpose = brief.purpose==='飲食店・カフェ' ? '飲食店' : brief.purpose;
+  return /^(飲食店|作品・活動の紹介|イベント・公演|教室・サービスの案内|お店・商品の紹介|その他|お店|教室|施設|店舗|会社紹介|サービス|イベント)$/.test(purpose)
+    ? purpose+' '+brief.name : purpose;
+}
+export const marineBrief = brief => /水族館|海洋生物|深海魚|aquarium/i.test(topic(brief));
+export const salonBrief = brief => /美容室|美容院|理容室|ヘア|髪型|hair\s*(?:salon|studio)/i.test(topic(brief));
 export function scenesFor(brief, previous) {
   const scenes = { ...common, ...marineBrief(brief) ? marine : sceneNames };
   for (const [i,key] of ['hero','story','aside'].entries()) {
@@ -45,7 +52,7 @@ export function scenesFor(brief, previous) {
 
 // The same field list drives both structured output and the server-side editor boundary.
 const chapter = { subject:0, path:0, touch:0, pace:0, density:0, action:24, caption:45 };
-const fields = { layout:0, palette:0, meter:0, glyph:350, hero:chapter, story:chapter, aside:chapter, faq:[{ q:100, a:300 }] };
+const fields = { layout:0, palette:0, meter:0, glyph:450, hero:chapter, story:chapter, aside:chapter, faq:[{ q:100, a:300 }] };
 function schema(fields) {
   if (Array.isArray(fields)) return {type:'array', minItems:2, maxItems:3, items:schema(fields[0])};
   const properties = {};
@@ -56,21 +63,28 @@ function schema(fields) {
   return { type:'object', properties, required:Object.keys(fields), additionalProperties:false };
 }
 export const journeySchema = schema(fields);
+journeySchema.properties.glyph.description = 'ロゴの輪郭。SVGのdだけ。Mで始まりZで終わる絶対座標0〜100。M L Q C Zと数字だけで350字以内。';
+const pathPattern = '^M\\s*(?:100|[0-9]{1,2})(?:[\\s,MLQCZ]+(?:100|[0-9]{1,2}))*[\\sZ]*$';
+journeySchema.properties.glyph.pattern = pathPattern;
 
 // Each layer is geometry in the same 100-unit frame. No SVG markup, scripts or URLs.
 const paints = ['solid','glass','metal','line','light'];
 const movements = ['still','bob','turn','swing','rise','wave','trace','breathe'];
 const pivots = ['center','start','top','bottom'];
+const responses = ['hold','up','down','left','right','hingeLeft','hingeRight','wheel','expand','trace'];
 export const artworkSchema = {
   type:'object', additionalProperties:false, required:['alt','gesture','effect','layers'], properties:{
     alt:{type:'string',description:'何の絵か識別できる短い日本語の代替文。特徴的な形・色・部品の位置関係を含めて40字以内。この通り描く。'},
     gesture:{type:'string',enum:Object.keys(journeyOptions.gesture),description:'絵を押すと実際に起きる動作。題材固有の体験を各章で変える。'},
     effect:{type:'string',enum:Object.keys(journeyOptions.effect),description:'素材・温度・状況に合う周辺効果。mistは足元を流れる淡い霧。'},
     layers:{type:'array',minItems:5,maxItems:12,description:'一枚の絵を奥から手前へ重ねる。主役に固有の部品と動きを描く。',
-      items:{type:'object',additionalProperties:false,required:['d','color','paint','motion','pivot'],properties:{
-        d:{type:'string',description:'共通座標0〜100、M L Q C Zのみ。絶対座標。450字以内。線以外は閉じる。'},
-        color:{type:'string',description:'色 #rrggbb'},paint:{type:'string',enum:paints},motion:{type:'string',enum:movements},
-        pivot:{type:'string',enum:pivots,description:'回転の軸。startは最初のM座標。'},
+      items:{type:'object',additionalProperties:false,required:['part','d','color','paint','motion','pivot','press'],properties:{
+        part:{type:'string',description:'描く部品の具体名。左右、取り付け先と動作を含め12字以内。'},
+        d:{type:'string',pattern:pathPattern,description:'共通座標0〜100、M L Q C Zのみ。円は4本のCで描く。絶対座標。450字以内。線以外は閉じる。'},
+        color:{type:'string',pattern:'^#[0-9A-Fa-f]{6}$',description:'色 #rrggbb'},paint:{type:'string',enum:paints},motion:{type:'string',enum:movements},
+        pivot:{anyOf:[{type:'string',enum:pivots},{type:'array',minItems:2,maxItems:2,items:{type:'integer',minimum:0,maximum:100}}],
+          description:'関節・針・刃・模様は共通の支点 [x,y] を図全体の絶対座標で指定。車輪はcenter。それ以外はcenterかstart（最初のM）。'},
+        press:{type:'string',enum:responses,description:'操作で変わる部品と模様の動作を揃える。支えのみhold。全層hold禁止。hingeLeft反時計回り、hingeRight時計回りに支点から37度。wheelは一周。traceは線に光を通す。'},
       }}},
   },
 };
@@ -79,17 +93,25 @@ function artwork(value) {
   if (typeof value?.effect!=='string' || !Object.hasOwn(journeyOptions.effect,value.effect) ||
       !Array.isArray(value.layers) || value.layers.length<5 || value.layers.length>12) fail();
   const layers = value.layers.map(layer=>{
-    const {d,color,paint,motion,pivot} = layer ?? {};
-    if (!pivots.includes(pivot) || !paints.includes(paint) || !movements.includes(motion) || typeof color!=='string' || !/^#[a-f0-9]{6}$/i.test(color) ||
+    const {color,paint,motion,pivot,press} = layer ?? {};
+    const d = compactPath(layer?.d,450);
+    const pinned = Array.isArray(pivot) && pivot.length===2 && pivot.every(n=>Number.isInteger(n)&&n>=0&&n<=100);
+    if ((!pinned && !pivots.includes(pivot)) || !paints.includes(paint) || !movements.includes(motion) || typeof color!=='string' || !/^#[a-f0-9]{6}$/i.test(color) ||
         typeof d!=='string' || d.length>450 || !/^M[MLQCZ\d.,\s]+$/.test(d)) fail();
     // Multiple open strokes are valid. Check the same operands and bounds as a closed brand mark.
     if (!d.split(/(?=M)/).every(part=>validGlyph(part.trim().replace(/Z?$/,'Z')))) fail();
-    return {d,color,paint,motion,pivot};
+    if (press!==undefined && !responses.includes(press)) fail();
+    return {d,color,paint,motion,pivot,...press?{press}:{}};
   });
   const {gesture,alt}=value;
   if (alt!==undefined && (typeof alt!=='string'||!alt.trim()||alt.length>100)) fail();
   if (gesture!==undefined && (typeof gesture!=='string'||!Object.hasOwn(journeyOptions.gesture,gesture))) fail();
   return {effect:value.effect,layers,...gesture?{gesture}:{},...alt?{alt}:{}};
+}
+
+// Optional spaces at SVG command boundaries can push valid model output over budget.
+function compactPath(path,limit) {
+  return typeof path==='string' && path.length>limit && path.length<=2*limit ? path.replace(/\s*([MLQCZ])\s*/g,'$1') : path;
 }
 
 // Closed contours in a 100-unit square. A logo may include cutouts and separate marks.
@@ -116,8 +138,8 @@ export function closeContours(path) {
     const closed = part.trim().replace(/Z?$/, 'Z');
     return start ? closed.replace(/Z\s*(?=[LQC])/g, 'Z '+start+' ') : closed;
   }).join(' ');
-  const compact = joined.length>350 ? joined.replace(/\s*([MLQCZ])\s*/g,'$1') : joined;
-  return compact.length<=350 && validGlyph(compact) ? compact : path;
+  const compact = compactPath(joined,350);
+  return compact.length<=fields.glyph && validGlyph(compact) ? compact : path;
 }
 
 function fail() { throw Object.assign(new Error('演出の設定や文字数を確認してください。'), { status:400 }); }

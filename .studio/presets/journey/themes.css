@@ -68,9 +68,8 @@ body.abstract .shade{background:radial-gradient(ellipse at 72% 24%,color-mix(in 
 .align-center .shade{background:#020a1e77}
 :is(.tone-ember,.tone-indigo){--book:var(--sans)}
 .tone-paper{color:#292b25;--ink:#292b25;--page:#faf9f2;--dark:#f1eddf}
-.tone-paper:not(.drawn){--cyan:color-mix(in srgb,var(--main) 18%,#765224)}
-.tone-paper .stage{background:color-mix(in srgb,var(--main) 12%,#f7f5e9)}
-body.tone-paper .stage :is(.blue,.shade){background:radial-gradient(ellipse at 74% 25%,transparent 0,#faf7ed 90%)}
+.tone-paper .stage{--wash:color-mix(in srgb,var(--main) 48%,#fffdf6);background:var(--wash)}
+body.tone-paper .stage :is(.blue,.shade){background:radial-gradient(ellipse at 74% 25%,transparent 0,var(--wash) 90%)}
 .tone-paper .surface-photo{opacity:calc(.59 * var(--water,1))}
 .tone-paper .intro,.tone-paper #story .scene-text{background:none;text-shadow:0 2px 14px #fff}
 body.tone-paper :is(#aside .kicker,#aside svg,.intro .latin,.animal em,.pager>span,.pager b,.gauge){color:var(--ink);filter:none}

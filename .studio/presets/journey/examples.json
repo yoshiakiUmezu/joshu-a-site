@@ -99,6 +99,704 @@
     }
   },
   {
+    "id": "atelier",
+    "motif": "breeze",
+    "brief": {
+      "genre": "service",
+      "purpose": "美容室",
+      "name": "凪のアトリエ",
+      "mainColor": "#ede7d4",
+      "subColor": "#805732"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 50 8 C 62 8 70 18 70 30 C 70 42 60 48 50 53 C 40 48 30 42 30 30 C 30 18 38 8 50 8 Z M 50 53 C 40 59 31 68 31 80 C 31 88 39 92 50 92 C 61 92 69 88 69 80 C 69 68 60 59 50 53 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "髪を払う",
+        "caption": "Quiet Sweep"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "sparse",
+        "action": "はさみを閉じる",
+        "caption": "Soft Cut",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {
+              "d": "M50 53 L20 15 Q17 12 18 18 L46 56 Z",
+              "color": "#788692",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                54
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M54 53 L82 15 Q85 12 84 18 L58 56 Z",
+              "color": "#aeb5bb",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                54
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M47 55 L43 61 C35 58 27 62 26 70 C25 79 35 84 43 79 C50 75 51 66 47 55 Z M43 63 C47 69 43 75 38 76 C33 77 30 73 31 69 C32 64 38 61 43 63 Z",
+              "color": "#9ca5aa",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                54
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M55 55 L59 61 C67 58 75 62 76 70 C77 79 67 84 59 79 C52 75 51 66 55 55 Z M59 63 C55 69 59 75 64 76 C69 77 72 73 71 69 C70 64 64 61 59 63 Z",
+              "color": "#788692",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                54
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M46 52 C46 48 54 48 54 52 C54 56 46 56 46 52 Z",
+              "color": "#292923",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M47 52 C47 49 53 49 53 52 C53 55 47 55 47 52 Z",
+              "color": "#d8b66b",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            }
+          ],
+          "gesture": "close",
+          "alt": "金色の支点で交わる銀色の開いたはさみ。左右に刃先、下に二つの指穴。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "くしを通す",
+        "caption": "Comb Through",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {
+              "d": "M12 32 Q12 27 17 27 L86 27 Q90 27 90 32 L90 39 Q90 42 86 42 L17 42 Q12 42 12 38 Z",
+              "color": "#a65331",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M18 30 L81 30 Q84 30 85 32 L20 33 Z",
+              "color": "#f1bd83",
+              "paint": "light",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M17 41 L23 41 L25 72 L21 73 Z M29 41 L35 41 L37 75 L33 76 Z M41 41 L47 41 L48 74 L44 75 Z M53 41 L59 41 L59 72 L55 73 Z M65 41 L71 41 L69 69 L65 70 Z M77 41 L83 41 L79 65 L75 66 Z",
+              "color": "#d28b58",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M23 43 L25 71 M35 43 L37 74 M47 43 L48 73 M59 43 L59 71 M71 43 L69 68 M83 43 L79 64",
+              "color": "#f3c28c",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M12 32 Q12 27 17 27 L86 27 Q90 27 90 32 L90 39 Q90 42 86 42 L17 42 Q12 42 12 38 Z M17 41 L23 41 L25 72 L21 73 Z M29 41 L35 41 L37 75 L33 76 Z M41 41 L47 41 L48 74 L44 75 Z M53 41 L59 41 L59 72 L55 73 Z M65 41 L71 41 L69 69 L65 70 Z M77 41 L83 41 L79 65 L75 66 Z",
+              "color": "#b96a3c",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "start",
+              "press": "right"
+            },
+            {
+              "d": "M12 77 C30 72 44 77 58 73 C70 69 80 72 91 67",
+              "color": "#554b43",
+              "paint": "line",
+              "motion": "trace",
+              "pivot": "start",
+              "press": "trace"
+            }
+          ],
+          "gesture": "travel",
+          "alt": "琥珀色の細長いくし。横長の背から細い歯が等間隔に並ぶ。"
+        }
+      },
+      "faq": [
+        {
+          "q": "髪型の希望がまとまっていなくても相談できますか？",
+          "a": "大丈夫です。普段の身支度で気になるところや、避けたいことを一つ話すところから始められます。写真などを見ながら伝える方法もあります。"
+        },
+        {
+          "q": "初めて行くとき、何を伝えればよいですか？",
+          "a": "普段のセットにかける時間、髪の扱いで困る場面、試してみたい雰囲気を考えておくと、希望を整理しやすくなります。"
+        }
+      ],
+      "cover": "salonlight"
+    },
+    "content": {
+      "kicker": "NAGI ATELIER",
+      "headline": "髪にふれる\n自分に出会う",
+      "lead": "鏡の前で髪の癖や毛先を確かめながら、毎日の身支度に合うスタイルを一緒に探します。",
+      "collection": "髪のこと",
+      "intro": "気になる場所を手がかりに、毛先、分け目、仕上がりの印象を比べてみませんか。",
+      "storyTitle": "毛先を整え\n軽さを知る",
+      "story": "鏡の前で毛先の重さを相談しながら、はさみを入れる位置を一緒に考えます。仕上がりの印象だけでなく、普段の整え方も選ぶ手がかりに。",
+      "asideTitle": "髪を分けて\n癖を見つける",
+      "aside": "朝の身支度でまとまりにくい場所を思い出し、くしを通す向きや分け目を相談。いつもの手順を手がかりに、扱いやすい形を探します。",
+      "contactTitle": "相談の準備",
+      "contact": "朝の身支度で気になることを一つ思い出してみてください。「ここが扱いにくい」と伝えるところから、髪型の相談を始められます。",
+      "footer": "凪のアトリエで、髪との付き合い方を見つける時間を。",
+      "items": [
+        {
+          "label": "毛先の軽さ",
+          "title": "毛先を整えると、髪の動きやまとまり方はどう変わる？",
+          "subtitle": "切る長さだけでなく、普段の整え方も相談の手がかりに。",
+          "body": "毛先が肩に当たると外にはねる、結ぶと重く感じる。そんな日常の場面を伝えれば、どこを整えたいかを話しやすくなります。鏡を見ながら、残したい長さも一緒に考えてみましょう。",
+          "meta": "迷ったら、気になる場面と残したい長さから。",
+          "scene": "photo",
+          "art": "haircut"
+        },
+        {
+          "label": "髪のうねり",
+          "title": "くしを通す向きから、分け目や髪の癖を見つける。",
+          "subtitle": "いつもの朝の手順を振り返り、扱いにくさを言葉に。",
+          "body": "分け目を変えても同じところが浮く、乾かすと片側だけまとまりにくい。普段の動きを伝えると、自分の髪に合う整え方を考えるきっかけになります。",
+          "meta": "朝のセットで困る場所を一つ挙げてみる。",
+          "scene": "photo",
+          "art": "hairwave"
+        },
+        {
+          "label": "相談のひととき",
+          "title": "鏡の前で、なりたい印象と日々の過ごし方をつなぐ。",
+          "subtitle": "仕上がりの好みと、毎日の手入れのしやすさを見比べる。",
+          "body": "好きな雰囲気があっても、毎朝同じように整えられるとは限りません。普段の時間のかけ方や避けたいことも伝えながら、無理なく続けられるスタイルを一緒に探せます。",
+          "meta": "理想の雰囲気と、毎日の手入れを並べて考える。",
+          "scene": "photo",
+          "art": "salonroom"
+        }
+      ]
+    }
+  },
+  {
+    "id": "moon-books",
+    "motif": "prism",
+    "brief": {
+      "genre": "shop",
+      "purpose": "書店",
+      "name": "月明書房",
+      "mainColor": "#ede7d4",
+      "subColor": "#805732"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "left",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 18 18 C 35 10 44 16 50 22 C 58 15 70 11 82 18 L 82 78 C 68 70 58 75 50 82 C 41 74 30 70 18 78 Z M 50 22 L 50 82 Z",
+      "hero": {
+        "subject": "book",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "full",
+        "action": "ページをめくる",
+        "caption": "A Page Turns"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "しおりを引き上げる",
+        "caption": "Between Pages",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {
+              "d": "M18 27 Q49 20 50 27 L50 81 Q36 74 18 80 Z M50 27 Q65 20 82 25 L82 78 Q65 73 50 81 Z",
+              "color": "#6b2417",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M21 28 Q39 23 49 29 L49 77 Q37 72 21 77 Z M51 29 Q65 23 79 27 L79 75 Q64 72 51 77 Z",
+              "color": "#e9d5a5",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M22 28 Q39 23 49 29 L49 75 Q36 70 22 76 Z",
+              "color": "#fff3d3",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M51 29 Q65 23 78 27 L78 74 Q64 71 51 76 Z",
+              "color": "#fff0c9",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M48 28 Q50 27 52 29 L52 79 Q50 81 48 79 Z",
+              "color": "#a65b25",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M27 39 Q38 37 45 40 M27 44 Q38 42 45 45 M27 49 Q38 47 45 50 M27 54 Q38 52 45 55 M27 59 Q38 57 45 60 M55 40 Q65 37 74 38 M55 45 Q65 42 74 43 M55 50 Q65 47 74 48 M55 55 Q65 52 74 53 M55 60 Q65 57 74 58",
+              "color": "#8c6541",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M50 71 Q53 76 48 81 Q46 85 45 91 Q43 94 41 92 Q42 84 46 79 Q49 75 48 71 Z",
+              "color": "#b52228",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": [
+                50,
+                72
+              ],
+              "press": "up"
+            }
+          ],
+          "gesture": "lift",
+          "alt": "左右に開いた本の中央から赤い布のしおりが垂れている"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "眼鏡に光を走らせる",
+        "caption": "Reading Light",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {
+              "d": "M 13 40 C 13 31 20 27 29 29 C 38 31 41 39 38 48 C 35 57 24 60 17 54 C 14 51 13 45 13 40 Z",
+              "color": "#8b6650",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 62 40 C 62 31 69 27 78 29 C 87 31 90 39 87 48 C 84 57 73 60 66 54 C 63 51 62 45 62 40 Z",
+              "color": "#8b6650",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 39 39 Q 50 32 62 39",
+              "color": "#d2a45f",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 14 39 Q 8 37 7 44 L 10 52",
+              "color": "#b9864e",
+              "paint": "line",
+              "motion": "swing",
+              "pivot": [
+                14,
+                39
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M 86 39 Q 93 37 94 44 L 91 52",
+              "color": "#b9864e",
+              "paint": "line",
+              "motion": "swing",
+              "pivot": [
+                86,
+                39
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M 22 37 Q 26 33 31 36 M 71 37 Q 75 33 80 36",
+              "color": "#fff0c9",
+              "paint": "light",
+              "motion": "trace",
+              "pivot": "start",
+              "press": "trace"
+            }
+          ],
+          "gesture": "shine",
+          "alt": "丸いレンズ二つを細い橋でつないだ金色の読書眼鏡"
+        }
+      },
+      "faq": [
+        {
+          "q": "読みたい本が決まっていなくても楽しめますか？",
+          "a": "はい。まずは小説か実用書か、今の気分に近い方から選ぶと探しやすくなります。表紙や冒頭の数頁を手がかりに、気になる一冊を開いてみてください。"
+        },
+        {
+          "q": "候補が二冊あって決められません。",
+          "a": "読み始めたい場面を比べてみましょう。物語の世界に浸りたい日なら小説、すぐ試せる知識が欲しい日なら実用書、というように、読む時間の使い方で選べます。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "月明書房",
+      "headline": "頁をひらく\n夜をえらぶ",
+      "lead": "棚の前で一冊を手に取り、頁をめくる。いまの気分に合う読みものと出会う時間をご案内します。",
+      "collection": "本を選ぶ",
+      "intro": "物語に浸るか、暮らしの知恵を探すか。頁を開いて、今日の読みたい気分を見つけてください。",
+      "storyTitle": "頁のあいだ\n赤いしおり",
+      "story": "棚の前で気になった本を開くと、赤いしおりが頁のあいだから顔を出します。続きを読みたい気持ちごと、今日の一冊を連れて帰ってください。",
+      "asideTitle": "灯りをたよりに\n頁を追う",
+      "aside": "読書眼鏡をかけて、気になる一文の前で立ち止まる夜。頁を追う速さを自分に合わせれば、短い時間でも本の中に深く入れます。",
+      "contactTitle": "選び方",
+      "contact": "迷ったら、読みたい時間と気分をひとつ決めてみてください。物語を味わうか、知りたいことを探すかで、手に取る一冊が変わります。",
+      "footer": "月明書房で、次の一冊との出会いを。",
+      "items": [
+        {
+          "label": "物語を読む",
+          "title": "頁の先へ進む",
+          "subtitle": "小説を開くひととき",
+          "body": "帰り道に物語を一冊選び、冒頭の頁をゆっくり追う。登場人物の声が気になったら、続きを読む理由はもう見つかっています。",
+          "meta": "物語の世界に浸りたい日に",
+          "scene": "pages",
+          "art": "graphic"
+        },
+        {
+          "label": "知恵を探す",
+          "title": "暮らしの手がかり",
+          "subtitle": "実用書から一つ持ち帰る",
+          "body": "知りたいことをひとつ思い浮かべて棚を見る。目当ての項目を開き、明日試せそうな工夫があるかを手元で確かめます。",
+          "meta": "すぐ役立つ発見を求める人へ",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "読む時間を選ぶ",
+          "title": "眼鏡の向こう",
+          "subtitle": "自分の速さで頁を追う",
+          "body": "夜の静かな時間に眼鏡をかけ、短い章から読み始める。最後まで読めるかより、いま心に留まる一文があるかを大切に。",
+          "meta": "短い時間から始めたい日に",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "branch",
+    "motif": "bloom",
+    "brief": {
+      "genre": "service",
+      "purpose": "華道教室",
+      "name": "枝間",
+      "mainColor": "#4c1c29",
+      "subColor": "#ffc371"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "left",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M 50 7 C 45 25 34 31 23 37 C 12 44 13 57 22 61 C 32 65 41 56 50 46 C 59 56 68 65 78 61 C 87 57 88 44 77 37 C 66 31 55 25 50 7 Z",
+      "hero": {
+        "subject": "flower",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "花をひらく",
+        "caption": "First Bloom"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "full",
+        "action": "鋏を閉じる",
+        "caption": "Clean Cut",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {
+              "d": "M 42 58 C 34 43 27 28 21 14 L 27 11 C 35 27 42 42 49 55 Z",
+              "color": "#202126",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 48 55 C 43 63 38 70 32 77 C 28 82 23 80 25 74 C 28 66 36 58 44 53 Z",
+              "color": "#34383b",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 50 57 C 47 42 43 27 39 12 L 47 10 C 51 26 55 42 57 56 Z",
+              "color": "#292b30",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 53 55 C 63 60 70 68 74 76 C 77 82 72 85 67 80 C 60 73 55 65 49 59 Z",
+              "color": "#45494b",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                57
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M 42 58 C 34 43 27 28 21 14 M 50 57 C 47 42 43 27 39 12",
+              "color": "#aab0ad",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 48 55 C 39 63 31 72 27 79 M 53 55 C 63 64 70 72 74 80",
+              "color": "#c5cbc5",
+              "paint": "line",
+              "motion": "turn",
+              "pivot": [
+                50,
+                57
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M 50 53 C 52 53 54 55 54 57 C 54 59 52 61 50 61 C 48 61 46 59 46 57 C 46 55 48 53 50 53 Z",
+              "color": "#d8b66c",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            }
+          ],
+          "gesture": "close",
+          "alt": "黒い花鋏。二本の長い柄の先で短い刃が重なり、中央の鋲で留まる。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "枝を傾ける",
+        "caption": "Vase Balance",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {
+              "d": "M 29 39 L 71 39 L 67 78 C 66 85 62 89 50 89 C 38 89 34 85 33 78 Z",
+              "color": "#168a88",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 53 41 L 70 41 L 66 78 C 65 84 61 87 53 88 Z",
+              "color": "#106c70",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 28 37 C 28 34 39 32 50 32 C 62 32 72 34 72 37 C 72 41 62 43 50 43 C 39 43 28 41 28 37 Z",
+              "color": "#65b8b2",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 33 37 C 38 35 62 35 67 37 C 62 39 38 39 33 37 Z",
+              "color": "#123f45",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 34 41 C 41 43 59 43 66 41",
+              "color": "#a2dad0",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 49 39 C 51 32 55 25 59 18 C 61 14 63 11 65 8 L 69 10 C 66 15 63 19 61 23 C 57 30 55 35 54 41 Z",
+              "color": "#80553b",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                38
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M 55 27 C 47 18 38 17 34 19 C 38 27 46 30 55 29 Z",
+              "color": "#7fb96b",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                38
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M 60 18 C 60 10 67 6 73 7 C 73 14 68 19 61 21 Z",
+              "color": "#92c879",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                38
+              ],
+              "press": "hingeRight"
+            }
+          ],
+          "gesture": "travel",
+          "alt": "口の広い青緑の花器に一本の枝が斜めに差さり、葉が左右に伸びる。"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてで、花の名前を知らなくても大丈夫ですか？",
+          "a": "名前を知らない花でも、枝の長さや曲がり方、花の向きを見て選ぶ手がかりになります。気になる花を一つ決め、どの向きから眺めたいか考えてみてください。"
+        },
+        {
+          "q": "何を準備して参加すればよいですか？",
+          "a": "持ち物や当日の進め方は、参加前に教室へ確認するのが確実です。問い合わせる際は、華道が初めてであることと、知りたいことを一つ添えると相談しやすくなります。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "EDAMA",
+      "headline": "枝先に花\n余白を生ける",
+      "lead": "花を選び、枝の向きを探る。一本の動きが変わるたび、花器の中に自分の景色が見えてきます。",
+      "collection": "生け方の手がかり",
+      "intro": "花の向き、枝の傾き、花器との取り合わせ。気になる入口から選んでください。",
+      "storyTitle": "枝を切る\n切り口を整える",
+      "story": "枝先を切るとき、花鋏の刃が入る角度で枝の向きも変わります。どこで止めるかを考えると、花器に生けた後の姿まで見通せます。",
+      "asideTitle": "花器を選ぶ\n枝を受け止める",
+      "aside": "花器の口に枝を差し、少し傾けると、同じ一本でも見える向きが変わります。口の広さと枝の動きを比べて、落ち着く位置を探します。",
+      "contactTitle": "参加を考える",
+      "contact": "まずは、花を生けるときに気になることを一つ選んでみてください。初めてなら「枝の向きをどう決める？」を手がかりに、教室へ参加方法や準備を問い合わせてみましょう。",
+      "footer": "枝間｜花と枝に向き合う華道教室。",
+      "items": [
+        {
+          "label": "花の向き",
+          "title": "一輪の顔を見つける",
+          "subtitle": "花の正面を決めると、枝の流れも見えてくる。",
+          "body": "花を手に取って、正面を少しずつ変えて眺めます。花びらの重なりがよく見える向きが見つかると、枝をどちらへ流すかも選びやすくなります。",
+          "meta": "迷ったら、いちばん目を留めた向きから。",
+          "scene": "petals",
+          "art": "graphic"
+        },
+        {
+          "label": "枝の切り方",
+          "title": "切る位置で変わる枝の表情",
+          "subtitle": "花鋏を入れる前に、枝先の先を読む。",
+          "body": "枝の曲がりや芽の位置を追ってから、切る場所を決めます。短くするだけでなく、残した枝がどちらへ伸びるかを考えるのが次の一手です。",
+          "meta": "手元では刃の角度と枝の向きを意識。",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "花器との相性",
+          "title": "枝が落ち着く場所を探す",
+          "subtitle": "口の広さと枝の傾き、その組み合わせ。",
+          "body": "枝を花器に入れたとき、傾きが無理なく保てるかを見ます。口元で枝が動きすぎるなら、枝の向きを変えるか、花器との組み合わせを見直します。",
+          "meta": "生けたい枝の動きから考える。",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
     "id": "sail-immersive",
     "motif": "breeze",
     "brief": {

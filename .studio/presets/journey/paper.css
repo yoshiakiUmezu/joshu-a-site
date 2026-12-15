@@ -1,7 +1,7 @@
 /* Printed feature with a plate and movable registration marks. */
 .drawn.folio{
  --ink:color-mix(in srgb,var(--main) 24%,#171216);
- --page:color-mix(in srgb,var(--cyan) 6%,#fcf9ef);
+ --page:color-mix(in srgb,var(--main) 13%,#fffdf7);
  --stamp:color-mix(in srgb,var(--cyan) 60%,#341a14);
  --book:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
  color:var(--ink);background:var(--page)
@@ -55,6 +55,11 @@
  .drawn #hero .dive{left:var(--g);right:auto;bottom:5.5svh}
  .drawn #hero .imprint{display:block;inset:50% auto auto 4vw;writing-mode:vertical-rl;max-height:28svh;translate:0 -50%;font-size:9px}
  .drawn .imprint i{display:none}
+ .drawn.align-right #hero{grid-template-rows:auto minmax(25svh,1fr) auto auto;text-align:right}
+ .drawn.align-right #hero .intro .latin{justify-content:end;max-width:none}
+ .drawn.align-right #hero.water .art-space{grid-row:2;max-height:36svh}
+ .drawn.align-right #hero h1{grid-row:3;margin:2svh 0 0}
+ .drawn.align-right #hero .sub{text-align:start}
  .drawn #story,.drawn #aside{justify-content:center;padding:max(88px,11svh) var(--g) 47svh;align-items:center}
  .drawn #aside{padding-block:calc(max(82px,10svh) + 40svh) 7svh}
  .drawn .water:not(#hero) .art-space{width:min(38svh,76vw);left:50%;top:auto;bottom:5svh;translate:-50% 0}

@@ -3,6 +3,8 @@ export const sceneNames = {
   rain:'雨粒と水面の波紋', cup:'立ちのぼる湯気と珈琲', clock:'本と進む時計', window:'風の通る窓辺',
   petals:'花びらが開く一輪', orbit:'星空と公転する惑星', sound:'回るレコードと音の波', film:'映写機のリールと光',
   weave:'糸を織り上げる布', build:'組み上がる建築模型', tide:'波間を進む帆船', light:'舞台を照らす光',
+  loaf:'切れ目から湯気ののぼる焼きたてのパン',
+  pages:'見開きの本とめくれるページ',
 };
 
 const repeat = (n, draw) => Array.from({length:n}, (_, i) => draw(i)).join('');
@@ -21,6 +23,32 @@ const buildings = (x,y,color,delay) => `<g transform="translate(${x} ${y})">
   </g></g>`;
 
 const drawings = {
+  pages: `${paper('19373f')}
+    <circle cx="250" cy="253" r="182" fill="#27535a"/>
+    <circle cx="250" cy="253" r="187" fill="none" stroke="#d9aa69" stroke-dasharray="1 6"/>
+    <g fill="#ffd5a2">${repeat(9,i=>`<path transform="translate(250 264) rotate(${i*34-137}) translate(0 -173)" d="M-6 0Q0-1 0-11Q1-1 6 0Q0 1 0 11Q0 1-6 0"/>`)}</g>
+    <path d="M52 205Q164 172 250 215Q336 172 448 205V400Q330 376 250 420Q170 376 52 400Z" fill="#0c2028"/>
+    <path d="M52 193Q164 161 250 202Q336 161 448 193V386Q330 360 250 408Q170 360 52 386Z" fill="#c57647"/>
+    ${repeat(2,i=>`<g transform="translate(250 0) scale(${i?-1:1} 1)">
+      ${repeat(3,j=>`<path d="M0 388Q87 344 180 365V182Q90 144 0 205Z" transform="translate(0 ${-9*j})" fill="${['#d3b581','#f2d7a8','#ffeed0'][j]}" stroke="#aa8e67"/>`)}
+      <path d="M0 187Q12 177 38 173Q12 211 18 362L0 370Z" fill="#dfc598"/>
+      <g stroke="#ad754a" stroke-width="2" fill="none">${repeat(8,k=>`<path transform="translate(0 ${15*k})" d="M27 211Q82 184 ${k===7?'115 190':'156 197'}"/>`)}</g>
+    </g>`)}
+    <path d="M131 156Q136 245 124 395L147 372L164 396V157Z" fill="#a33737"/>
+    <g class="sc-page">
+      <path d="M250 370Q302 288 411 313V124Q301 99 250 187Z" fill="#fff5dc" stroke="#deb783" stroke-width="2"/>
+      <g stroke="#ac794b" stroke-width="2" fill="none">${repeat(7,i=>`<path transform="translate(0 ${17*i})" d="M274 188Q311 143 388 151"/>`)}</g>
+    </g>`,
+  loaf: `${paper('38272d')}
+    <circle cx="250" cy="250" r="187" fill="#de7843"/>
+    <ellipse cx="250" cy="395" rx="185" ry="25" fill="#231c23"/>
+    <g fill="none" stroke="#ffecd1" stroke-width="4" stroke-linecap="round">
+      ${repeat(3,i=>`<path class="sc-steam" transform="translate(${170+80*i} 221)" style="animation-delay:${-i*.8}s" d="M0 0C55-42-55-89 0-154"/>`)}
+    </g>
+    <path fill="#b64e2e" d="M70 345Q58 201 250 187Q442 195 430 345Q430 405 250 405Q70 405 70 345"/>
+    <path fill="#edaa56" d="M70 334Q68 180 250 179Q432 180 430 334Q382 369 250 367Q118 369 70 334"/>
+    ${repeat(3,i=>`<path transform="translate(${160+91*i} ${i===1?194:209})" fill="#fff1bd" stroke="#ce6934" stroke-width="6" d="M28 0Q-44 9-34 94Q15 75 28 0"/>`)}
+    ${repeat(17,i=>`<circle cx="${105+i*18}" cy="${330+8*Math.sin(i*1.7)}" r="${1+i%3}" fill="#fff4c1"/>`)}`,
   rain: `${paper('143941')}
     <pattern id="sc-rain" patternUnits="userSpaceOnUse" width="69" height="132" patternTransform="rotate(19)">
       <path stroke="#96c4bf" stroke-width="2" stroke-linecap="round" d="M1 4v46m32 30v48M17 30v8m35 10v15"/>
@@ -187,6 +215,8 @@ export function scene(id, index) {
 
 export const sceneCSS = `
 @keyframes sc-turn{to{transform:rotate(360deg)}}
+@keyframes sc-turn-page{0%,16%{transform:perspective(800px) rotateY(-12deg)}75%,100%{transform:perspective(800px) rotateY(-168deg)}}
+.move .scene.is-current .sc-page{transform-origin:250px 270px;animation:sc-turn-page 3.3s ease-in-out infinite alternate}
 @keyframes sc-rain{to{transform:translate(-43px,124.8px)}}
 @keyframes sc-drop{0%{transform:translateY(-313px);opacity:0}16%,97%{opacity:1}100%{transform:translateY(10px);opacity:0}}
 @keyframes sc-ring{0%{opacity:.95;transform:scale(.05)}to{opacity:0;transform:scale(1.24)}}

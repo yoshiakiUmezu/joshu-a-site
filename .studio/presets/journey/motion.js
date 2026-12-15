@@ -2,6 +2,7 @@
 function createStage(canvas, paint, onRest) {
   const ctx = canvas.getContext('2d', {alpha:true});
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if(!ctx)return {paused:true,pause(){},pulse(){},get time(){return 0}};
   const pointer={x:-2000,y:-2000,tx:-2000,ty:-2000,engaged:0};
   const s={ctx,w:0,h:0,t:0,dt:0,pointer,pulses:[],paused:motion.matches};
   let raf=0,last=0,dirty=true,visible=true;
@@ -16,7 +17,8 @@ function createStage(canvas, paint, onRest) {
     while(s.pulses.length&&s.t-s.pulses[0].time>3.4)s.pulses.shift();
     ctx.clearRect(0,0,s.w,s.h);
     paint(s);dirty=false;
-    if(visible&&!s.paused)raf=requestAnimationFrame(tick);
+    if(!ctx.isContextLost?.()&&!document.body.classList.contains('painted'))document.body.classList.add('painted');
+    if(visible&&!s.paused&&!raf)raf=requestAnimationFrame(tick);
   }
   function request(){dirty=true;if(!raf)raf=requestAnimationFrame(tick)}
   function fit(){
@@ -44,6 +46,8 @@ function createStage(canvas, paint, onRest) {
   addEventListener('pointerdown',follow,{passive:true});
   addEventListener('scroll',request,{passive:true});
   document.addEventListener('visibilitychange',()=>{last=0;request()});
+  canvas.addEventListener('contextlost',()=>document.body.classList.remove('painted'));
+  canvas.addEventListener('contextrestored',fit);
   motion.addEventListener('change',()=>pause(motion.matches));
   new ResizeObserver(fit).observe(canvas);fit();pause(motion.matches);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request()}).observe(canvas);

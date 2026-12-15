@@ -6,16 +6,28 @@ import test from 'node:test';
 import { chromium } from 'playwright';
 import { chromiumOptions } from './chromium.mjs';
 import { editorialNotes, startStudio } from './server.mjs';
-import { generatePreset, samples } from './presets/model.mjs';
+import { generatePreset, parsePresetReply, samples } from './presets/model.mjs';
+import { directionFor } from './presets/journey/direction.mjs';
 import { fixturePlan } from './test-plan.mjs';
 
-async function setup(t, fetchImpl) {
+test('a specific purpose leads the cover, and a slightly oversized model drawing keeps its shared axis', () => {
+  assert.equal(directionFor({purpose:'書店',name:'星空'}).focus,'book');
+  assert.equal(directionFor({purpose:'喫茶店',name:'星空書房'}).focus,'coffee');
+  assert.equal(directionFor({purpose:'犬のトリミングサロン',name:'しっぽ'}).focus,undefined);
+  const openings=Array.from({length:6},(_,i)=>directionFor({purpose:'工房',name:'森'},i));
+  assert.equal(new Set(openings.map(d=>d.format+'/'+d.side)).size,6);
+  const part={d:'M53 53 C106 53 90 96 53 53Z',pivot:[53,53]};
+  const reply=parsePresetReply(JSON.stringify({layers:[part,{d:'M53 53L0 0Z',pivot:'start'}]}));
+  assert.deepEqual(reply.layers,[{d:'M50 50 C100 50 85 91 50 50Z',pivot:[50,50]},{d:'M50 50L0 0Z',pivot:'start'}]);
+});
+
+async function setup(t, fetchImpl, screenNotes) {
   const dir = await mkdtemp(join(tmpdir(), 'studio-presets-'));
   const password = 'only-for-local-tests';
   const authorization = 'Basic ' + Buffer.from('developer:' + password).toString('base64');
   const app = await startStudio({
     password, ledgerPath: join(dir, 'usage.json'), examplesOnly: !fetchImpl,
-    apiKey: fetchImpl ? 'local-fixture' : undefined, designInstructions: () => fixturePlan(),
+    apiKey: fetchImpl ? 'local-fixture' : undefined, designInstructions: () => ({ ...fixturePlan(), screenNotes }),
     fetchImpl: fetchImpl ?? (() => assert.fail('unexpected provider request')),
   });
   t.after(async () => { await app.close(); await rm(dir, { recursive: true, force: true }); });
@@ -154,7 +166,7 @@ test('preset generation and revision each request structured copy once and accou
   const payload = JSON.parse(requests[0].input);
   assert.equal(payload.suggestion,'rain');
   assert.equal(Object.keys(payload.motifs).length,6);
-  assert.equal(Object.keys(payload.scenes).length,12);
+  assert.equal(Object.keys(payload.scenes).length,14);
   assert.ok(!('salonroom' in payload.art));
   assert.ok(!requests[0].input.includes('film-0'));
   assert.ok(!JSON.stringify(requests[0].text.format.schema).includes('film-0'));
@@ -195,8 +207,12 @@ test('auto uses a validated three-part direction, offline edits and one metered 
   assert.ok(draft.html.includes('data-plan='));
   const {draftId,style} = draft;
   style.journey.aside.touch = 'scatter';
+  style.mainColor = '#fffaf4';
+  style.subColor = '#f8df63';
   const edited = await request('presets',{draftId,content,style});
   assert.deepEqual(edited.style, style);
+  assert.match(edited.html,/tone-paper /);
+  assert.match(edited.html,/--cyan:color-mix\(in srgb,#f8df63 /);
   style.journey.glyph = 'M1 2 L300 30 Z';
   await request('presets',{draftId,content,style},400);
   style.journey.glyph = 'M0 0 Z"><script>';
@@ -210,6 +226,7 @@ test('a scoped edit sends no local photo and cannot change the rest of the draft
   const request = await setup(t, async (_, {body}) => {
     calls++;
     assert.ok(!body.includes('data:image'));
+    assert.ok(!body.includes('mail@example.org'));
     assert.ok(!JSON.parse(body).input.includes('"layers"'));
     assert.deepEqual(JSON.parse(body).text.format.schema.properties.content.required,['footer']);
     const text = JSON.stringify({content:{footer:'新しい注記',headline:'指定外'},journey:{palette:'paper'}});
@@ -218,14 +235,67 @@ test('a scoped edit sends no local photo and cannot change the rest of the draft
   });
   const original = await request('presets',{id:'umbrella'});
   const {style,content} = original;
+  style.email='mail@example.org';
   style.image = 'data:image/webp;base64,'+await readFile(new URL('art/coffeecup.webp',import.meta.url),'base64');
   const page = await request('presets',{draftId:original.draftId,style,content});
+  assert.ok(page.html.includes('href="mailto:mail@example.org"'));
+  const project={version:1,brief:page.brief,style,content,html:'ignored'};
+  assert.equal((await request('presets',{project})).html,page.html);
+  await request('presets',{project:{...project,style:{...style,email:'mail@example.org?bcc=extra@example.org'}}},400);
   const data = {preset:'d',revision:'注記を短く',brief:page.brief,previousHtml:page.html,draftId:page.draftId};
   await request('generate',{...data,scope:'other'},400);
   const changed = await request('generate',{...data,scope:'footer'});
   assert.equal(calls,1);
   assert.deepEqual(changed.style,style);
   assert.deepEqual(changed.content,{...content,footer:'新しい注記'});
+});
+
+test('visual review compares rendered scenes separately and keeps a metered draft on failure', async t => {
+  const {journey,content} = structuredClone(samples.find(entry=>entry.id==='balloon'));
+  journey.hero.artwork.gesture=journey.story.artwork.gesture='lift';
+  const phases = [];
+  let originals;
+  const request = await setup(t, async (_, {body}) => {
+    const {input,text,store} = JSON.parse(body);
+    assert.equal(store,false);
+    phases.push(text.format.name);
+    let output = {journey,content};
+    if (text.format.name==='page_review') {
+      originals = input[0].content.slice(1).map(p=>p.image_url);
+      assert.equal(originals.length,5);
+      assert.ok(originals.every(url=>url.startsWith('data:image/jpeg;base64,')));
+      const repairs = ['hero','story'].map(id=>({id,alt:'新しい絵',
+        layers:journey[id].artwork.layers.map(layer=>({...layer,color:'#ff0022'}))}));
+      if (phases.length>3) repairs[0].layers[0].d='M1 2 L500 30 Z';
+      const rules=text.format.schema.properties.motion.properties;
+      assert.deepEqual(Object.keys(rules),['story']);
+      assert.ok(!rules.story.properties.gesture.enum.includes('lift'));
+      output = {headline:'別の見出し',repairs,motion:{story:{gesture:'wind',action:'風を送る'}}};
+    } else if (text.format.name==='art_choice') {
+      const [a,b,c,d]=input[0].content.filter(p=>p.type==='input_image').map(p=>p.image_url);
+      assert.ok([a,b].includes(originals[2]) && [c,d].includes(originals[3]));
+      output = {hero:{choice:a===originals[2]?'B':'A'},story:{choice:'tie'}};
+    }
+    return Response.json({status:'completed',usage:{input_tokens:30,output_tokens:10,total_tokens:40},
+      output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify(output)}]}]});
+  },'inspect\n## compare\nchoose');
+  const input = {preset:'auto',brief:{purpose:'気球の体験ツアー',name:'空の港',genre:'other'}};
+  const draft = await request('generate',input);
+  assert.deepEqual(phases,['page_copy','page_review','art_choice']);
+  assert.equal(draft.callCount,3);
+  assert.equal(draft.reviewTokens,80);
+  assert.equal(draft.style.journey.hero.artwork.alt,'新しい絵');
+  assert.deepEqual(draft.style.journey.story,{...journey.story,action:'風を送る',artwork:{...journey.story.artwork,gesture:'wind'}});
+  assert.equal(draft.content.headline,content.headline);
+  const failed = await request('generate',input);
+  assert.equal(failed.callCount,2);
+  assert.equal(failed.reviewTokens,40);
+  assert.deepEqual(failed.style.journey.hero,journey.hero);
+  const last = await request('generate',input);
+  assert.equal(last.ledger.calls,6);
+  assert.equal(last.ledger.totalTokens,240);
+  assert.equal(last.callCount,1);
+  assert.match(last.review,/残り枠/);
 });
 
 test('a new topic gets three editable drawings and only safe geometry reaches the offline page', async t => {
@@ -255,8 +325,12 @@ test('a new topic gets three editable drawings and only safe geometry reaches th
   await request('presets',{style,content,draftId},400);
   style.journey.hero.artwork.gesture='lift';
   const layer = style.journey.hero.artwork.layers[0];
+  layer.pivot=[33,66];
+  const pinned = await request('presets',{style,content,draftId});
+  assert.deepEqual(pinned.style.journey.hero.artwork.layers[0].pivot,[33,66]);
   const saved = {...layer};
-  for (const values of [{d:'M0 0L10 9Z"/><script>'},{d:'M0 0L10 101Z'},{color:'url(x)'},{motion:'unknown'}]) {
+  for (const values of [{d:'M0 0L10 9Z"/><script>'},{d:'M0 0L10 101Z'},{color:'url(x)'},{press:'unknown'},{motion:'unknown'},
+    {pivot:[100,101]},{pivot:[0,'0']},{pivot:[50,50,50]}]) {
     Object.assign(layer,saved,values);
     await request('presets',{style,content,draftId},400);
   }
@@ -305,6 +379,8 @@ test('D renders locally, advances the illustrated index and respects reduced mot
   assert.equal(await page.locator('.sp-plate').count(),3);
   await page.locator('.next').click({timeout:4500});
   assert.equal(await page.locator('article:visible h3').innerText(),'オウムガイ');
+  await page.locator('.routes a').first().click();
+  assert.equal(await page.locator('article:visible h3').innerText(),'メンダコ');
   assert.deepEqual(errors,[]);
 });
 

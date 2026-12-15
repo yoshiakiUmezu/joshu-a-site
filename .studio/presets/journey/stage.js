@@ -5,6 +5,7 @@ function mountStage(plan){
   const keys=['hero','story','aside'],controls=$('.pause'),areas=[...keys,'collection','contact'].map(id=>$('#'+id));
   const storyText=$('#story .scene-text');
   const frames=[...document.querySelectorAll('.art-space')];
+  const front=$('.front-plate');
   const photoCover=!document.body.classList.contains('abstract');
   const paper=plan.palette==='paper',ink=paper?'#33251e':'#ffffff',accent=plan.subColor;
   const dust=seeds(138,59),foam=seeds(20,803),release=seeds(26,509);
@@ -193,7 +194,7 @@ function mountStage(plan){
   const grain=seeds(180,33);
   function illustrate(s,group,t,opacity){
     const {ctx:c,w,h,pointer:p}=s,{cfg,cx,cy,size,density}=group;
-    const age=s.t-group.lit,burst=smooth(age*4)*smooth(1-age/2.5);
+    const age=group.scrub??(s.t-group.lit),burst=smooth(age*4)*smooth(1-age/2.5);
     const track=s.paused||!cfg.enabled?0:p.engaged*size*.043;
     const x=cx+clamp((p.x-cx)/size,-1,1)*track;
     const y=cy+clamp((p.y-cy)/size,-1,1)*track+size*.017*sin(t*1.25);
@@ -434,7 +435,7 @@ function mountStage(plan){
       c.save();c.translate(hit.x,hit.y);
       if(!paper)c.globalCompositeOperation='screen';
       if(touch==='glow'&&subject!=='jelly'){
-        c.save();c.globalAlpha*=(1-a)**2*.75;
+        c.save();c.globalAlpha*=(1-a)**2*(paper||folio ? .16 : .58);
         halo(c,0,0,min(w*.85,435),accent);c.restore();
       }
       if(!group.artwork||touch==='ripple')for(let j=0;j<3;j++){
@@ -514,6 +515,13 @@ function mountStage(plan){
     if(water>.005)caustics(c,w,h,t,water*(1-below)*(.88+.1*sin(t)));
     for(const group of groups){
       const {cfg,i,speed,density,units,count,artwork}=group,opacity=weights[i];
+      // Demonstrate each action once after the reader settles on its chapter.
+      // A manual tap takes precedence. Scene time stops when the tab or animation rests.
+      if (!s.paused && cfg.enabled && group.lit<0) {
+        const settled = active===group && opacity>.84 && !depart && Math.abs(centers[i])<h*.34;
+        if (!settled) group.arrival=undefined;
+        else if (s.t-(group.arrival??=s.t) > (i ? .55 : 1.35)) trigger(keys[i]);
+      }
       if(opacity<.002)continue;
       const centered=!folio&&!poster&&(i===1||i===0&&plan.layout==='center');
       const [px,py,span]=placements[i];
@@ -526,8 +534,9 @@ function mountStage(plan){
         group.cy-=h*.015;
       }
       if(centered&&!stacked&&i===0){group.cx=w*.82;group.size=min(group.size,w*.23)}
-      if(boxes[i]){
-        const {left,top,width,height}=boxes[i];
+      const plate=boxes[i]||i===0&&front?.getBoundingClientRect();
+      if(plate){
+        const {left,top,width,height}=plate;
         group.cx=left+width/2;
         group.cy=top+height/2;
         group.size=min(width,height)*(s.paused||!cfg.enabled ? 1 : .78+.22*opacity);
@@ -581,12 +590,65 @@ function mountStage(plan){
     if(scene.paused||!group?.cfg.enabled)return;
     if(x==null)[x,y]=group.spot||[innerWidth*.5,innerHeight*.5];
     group.lit=scene.time;
+    areas[group.i].querySelector('button')?.classList.add('tapped');
     scene.pulse(x,y,group.i);
   }
   for(const el of document.querySelectorAll('.water')){
     el.addEventListener('click',e=>{
       if(!e.target.closest('a,button'))trigger(el.id,e.clientX,e.clientY);
     });
+    const group=groups[keys.indexOf(el.id)],button=el.querySelector('button');
+    if(!group.artwork||!button)continue;
+    // Drag horizontally to explore a mechanical action, leave vertical reading to the browser.
+    el.classList.add('playable');
+    button.title='押すと再生。左右になぞるか、左右の矢印キーで動きを調整できます';
+    button.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
+    let start,dragged;
+    function seek(amount){
+      group.scrub=amount*1.75;
+      el.classList.add('scrub');
+      el.style.setProperty('--sweep',amount*100+'%');
+    }
+    function resume(){
+      if(group.scrub==null)return;
+      group.lit=scene.time-group.scrub;
+      group.scrub=undefined;el.classList.remove('scrub');
+    }
+    button.onkeydown=e=>{
+      if(scene.paused||dragged||e.altKey||e.ctrlKey||e.metaKey)return;
+      if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+      e.preventDefault();
+      const forward=e.key==='ArrowRight';
+      const from=group.scrub==null?(forward?0:1):group.scrub/1.75;
+      seek(clamp(from+(forward?.1:-.1)));
+    };
+    button.onkeyup=e=>{if(!dragged&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))resume()};
+    button.onblur=()=>{if(!dragged)resume()};
+    el.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||scene.paused||e.target.closest('a,h1,h2,p'))return;
+      dragged=false;start={id:e.pointerId,x:e.clientX,y:e.clientY};
+    };
+    el.onpointermove=e=>{
+      if(e.pointerId!==start?.id||scene.paused)return;
+      if(!e.buttons&&!dragged){start=null;return}
+      const dx=Math.abs(e.clientX-start.x),dy=Math.abs(e.clientY-start.y);
+      if(!dragged){
+        if(dy>dx&&dy>8){start=null;return}
+        if(dx<8)return;
+        dragged=true;el.setPointerCapture(e.pointerId);
+        group.lit=scene.time;
+      }
+      seek(clamp(dx/min(275,innerWidth*.5)));
+    };
+    el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+      if(e.pointerId!==start?.id)return;
+      start=null;
+      if(!dragged)return;
+      resume();
+    };
+    el.addEventListener('click',e=>{
+      if(dragged&&e.detail){dragged=false;e.stopImmediatePropagation()}
+    },true);
   }
   scene.trigger=trigger;
   return scene;

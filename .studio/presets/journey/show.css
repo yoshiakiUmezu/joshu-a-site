@@ -44,7 +44,7 @@
  .drawn #hero .art-space{left:32%;top:calc(var(--cap) + 27svh)}
  .drawn.poster #hero h1{top:calc(var(--cap) + 27svh);left:78%;font-size:min(12vw,calc(36svh / var(--line)))}
  .drawn .dive{bottom:42px;left:7vw;right:auto}
- .drawn.poster #hero .animal{bottom:36px;max-width:51vw}
+ .drawn.poster #hero .animal{bottom:36px;max-width:56vw;text-wrap:balance}
  .drawn .water:not(#hero){padding:calc(134px + var(--band)) 8vw 50px;align-items:start}
  .drawn #story .art-space,.drawn #aside .art-space{left:50%;width:var(--band);top:calc(106px + var(--band)/2)}
  .drawn #story .scene-text,.drawn #aside .scene-text{width:100%}
@@ -65,6 +65,12 @@
  .drawn #hero .sub{margin-top:.65em;line-height:1.72}
 }
 @media(max-width:1100px) and (orientation:landscape){.drawn .dive .latin{display:none}}
+@media(max-height:480px) and (orientation:landscape){
+ .drawn #hero{min-height:540px;padding-bottom:120px}
+ .drawn #hero .intro{width:80vw}
+ .drawn.poster #hero .animal{max-width:55vw;bottom:36px}
+ .drawn #hero .dive{left:7vw;right:auto;bottom:40px}
+}
 @keyframes shutters{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:no-preference){
  .drawn .water:has(button) .art-space:before{animation:roll 40s linear infinite}

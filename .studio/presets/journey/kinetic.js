@@ -9,7 +9,26 @@ function createKinetic({effect:e,layers,gesture}){
   }
   const all=bounds(layers.map(l=>l.d).join(' '));
   const k=min(4,278/max(all.w,all.h));
-  const paths=layers.map(l=>({...l,...bounds(l.d),p:new Path2D(l.d)}));
+  // A layer can contain several wheels. Group each rim with its cut-outs,
+  // then turn each assembly around its own axle, not the centre of the page.
+  function pieces(l){
+    if(l.motion!=='turn'&&l.press!=='wheel'||l.pivot!=='center')return [l];
+    let groups=[];
+    for(const d of l.d.trim().split(/(?=M)/)){
+      let part={d,...bounds(d)};
+      groups=groups.filter(g=>{
+        if(Math.abs(g.x-part.x)*2>g.w+part.w+2||Math.abs(g.y-part.y)*2>g.h+part.h+2)return true;
+        const both=g.d+' '+part.d;
+        part={d:both,...bounds(both)};
+        return false;
+      });
+      groups.push(part);
+    }
+    return groups.length<=6 ? groups.map(g=>({...l,d:g.d})) : [l];
+  }
+  const paths=layers.flatMap(pieces).map(l=>({...l,...bounds(l.d),p:new Path2D(l.d)}));
+  const rotor=paths.some(l=>l.press==='wheel'||l.motion==='turn'&&(l.paint==='line'||l.paint==='metal'));
+  const posed=paths.some(l=>l.press&&l.press!=='hold'&&l.press!=='trace');
   // Find a broad moving surface and its upper hinge. Keep handles and the ground fixed.
   const flap=paths.find(l=>l.w>all.w*.56&&l.h>all.h*.16&&l.h<all.h*.72&&l.y<all.y&&l.paint==='solid');
   const hinge=flap&&flap.y-flap.h/2;
@@ -93,11 +112,12 @@ function createKinetic({effect:e,layers,gesture}){
           const x=182-364*wrap(pass*2+u.a),y=(u.b-.5)*243;
           c.fillStyle=accent+'90';c.fillRect(x,y,(22+u.c*65)*b,1+u.d*1.4);
         }
-        c.translate(310*(pass<.5?pass:pass-1),-18*b);
-        c.globalAlpha*=smooth(Math.abs(pass-.5)*6);
+        // Keep the silhouette in frame even if playback is paused mid-journey.
+        c.translate(55*sin(2*PI*pass),-18*b);
+        c.scale(1-.28*b,1-.28*b);
       }
-      if(gesture==='spin')c.rotate(2*PI*smooth(age/1.85));
-      if(gesture==='lift')c.translate(21*sin(age*5)*b,-65*b);
+      if(gesture==='spin'&&!rotor)c.rotate(2*PI*smooth(age/1.85));
+      if(gesture==='lift')c.translate(18*sin(age*5)*b,-(posed?14:44)*b);
       if(gesture==='wind'){
         c.translate(0,126);c.transform(1,0,-.39*hit,1,0,0);c.translate(0,-126);
         for(let i=0;i<6;i++){
@@ -116,21 +136,42 @@ function createKinetic({effect:e,layers,gesture}){
       }
     }
     // The whole silhouette carries the large movement.
-    c.translate(wake?hit*22:e==='echo'?b*18:0,steam?-32*b:fire?-b*16:hit*9);
+    c.translate(wake?hit*22:e==='echo'?b*18:0,steam?-18*b:fire?-b*9:hit*9);
     c.rotate((wake?.15:steam?.05:.11)*hit+(wake?.08:fire?.05:.018)*s);
     if(e==='thread'||split)c.transform(1,0,hit*.21+.04*s,1,0,0);
-    c.scale(k*(1+b*(fire?.17:.07)),k*(1+b*(steam?.18:.08)));
+    // Keep room for moving pieces instead of magnifying them a second time.
+    const zoom=1+b*(posed?-.045:fire?.10:.035);
+    c.scale(k*zoom,k*zoom);
+    const fold=posed?0:gesture==='open'?smooth(age/.19)*smooth(1-(age-.19)/.68):gesture==='close'?b:0;
+    if(hingeFree&&fold)c.scale(1-.41*fold,1+.1*fold);
     c.translate(-all.x,-all.y);
-    const fold=gesture==='open'?smooth(age/.19)*smooth(1-(age-.19)/.68):gesture==='close'?b:0;
-    if(hingeFree&&fold)c.scale(1-.69*fold,1+.1*fold);
-    for(const [i,{p,x,y,w,h,color:v,paint,motion:m,pivot,start,joined}] of paths.entries()){
+    for(const [i,{p,x,y,w,h,color:v,paint,motion:m,pivot,start,joined,press}] of paths.entries()){
       const j=sin(f*1.5+i*1.7);
       const edge=paint==='line'||paint==='light',glass=paint==='glass',metal=paint==='metal';
+      // A blade, its handle and its highlights can all turn on the same pin.
+      const pin=Array.isArray(pivot)?pivot:pivot==='start'?start:[x,y+h*(pivot==='top'?-.5:pivot==='bottom'?.5:0)];
       c.save();
-      if(gesture==='assemble'&&b>0){
+      if(press&&press!=='hold'&&b>0){
+        const [px,py]=pin;
+        c.translate(px,py);
+        if(press==='wheel')c.rotate(2*PI*smooth(age/1.6));
+        if(press==='hingeLeft'||press==='hingeRight')c.rotate((press==='hingeLeft'?-1:1)*b*.65);
+        if(press==='expand')c.scale(1+.23*b,1+.23*b);
+        if(press==='left'||press==='right'){
+          const dir=press==='left'?-1:1;
+          // A hanging strip or lever remains attached to its pin.
+          if(m==='swing'&&pivot!=='center')c.rotate(dir*(pivot==='bottom'?1:-1)*.56*b);
+          else c.translate(dir*14*b,0);
+        }
+        if(press==='up'||press==='down')c.translate(0,(press==='up'?-1:1)*11*b);
+        c.translate(-px,-py);
+      }
+      if(gesture==='assemble'&&b>0&&!posed){
+        // Only synthesize an exploded view when there is no authored motion.
         const spread=smooth(age/.42)*smooth(1-(age-.4-i*.045)/1.13);
-        c.translate(x+(x-all.x+16*sin(i*2.4))*spread,y+(y-all.y+16*cos(i*2.4))*spread);
-        c.rotate(spread*(i%2?1:-1)*.8);c.scale(1-.24*spread,1-.24*spread);c.translate(-x,-y);
+        const dx=all.x-x,dy=all.y-y,angle=dx||dy?Math.atan2(dy,dx):i*2.4;
+        c.translate(x-11*spread*cos(angle),y-11*spread*sin(angle));
+        c.rotate(spread*(i%2?1:-1)*.42);c.scale(1-.19*spread,1-.19*spread);c.translate(-x,-y);
       }
       if(flap&&fold&&y+h/2<=hinge+flap.h+2){
         c.translate(flap.x,hinge);
@@ -148,13 +189,15 @@ function createKinetic({effect:e,layers,gesture}){
       if(split&&edge)c.translate(sin(i*8)*b*3,hit*cos(i)*2);
       if(fire&&edge)c.translate((x-all.x)*b*.17,(y-all.y)*b*.17);
       if(m==='turn'||m==='swing'){
-        const at=pivot||(m==='turn'?'center':'top');
-        const [px,py]=at==='start'?start:[x,y+h*(at==='top'?-.5:at==='bottom'?.5:0)];
+        const [px,py]=pin;
         c.translate(px,py);
-        c.rotate(joined?sin(f*1.5)*(.033+b*.028):m==='turn'?t*.64+2*PI*smooth(age/1.48):j*(.15+b*.34));
+        const axis=m==='turn'&&(pivot==='center'||Array.isArray(pivot)||gesture==='spin');
+        if(Array.isArray(pivot))c.rotate(axis?t*.64:sin(f*1.5)*.11);
+        else if(joined)c.rotate(sin(f*1.5)*(.033+b*.028));
+        else c.rotate(axis?t*.64+(press?0:2*PI*smooth(age/1.48)):j*(.1+b*.34));
         c.translate(-px,-py);
       }
-      const [ax,ay]=m==='wave'&&pivot==='start'?start:[x,y];
+      const [ax,ay]=m==='wave'&&(pivot==='start'||Array.isArray(pivot))?pin:[x,y];
       c.translate(ax,ay);
       const z=joined?.1:1,d=1+.077*j*(1+b)*z;
       if(m==='rise')c.translate(1.6*j*z,-(1+sin(f+i))*(3+b*5)*z);
@@ -201,7 +244,10 @@ function createKinetic({effect:e,layers,gesture}){
           stroke(p,'#ffffff24',1.3);c.restore();
         }
       }
-      if(m==='trace'||paint==='light'){
+      if(press==='trace'&&b>.01){
+        c.globalAlpha*=b;c.setLineDash([6,27]);c.lineDashOffset=-age*60;
+        c.shadowColor=white;c.shadowBlur=b*10;stroke(p,white,1.3+b*1.1);
+      }else if(m==='trace'||paint==='light'){
         c.setLineDash([1.6,3,11,27]);c.lineDashOffset=-f*24;
         stroke(p,white,(paint==='light'?.44:.74)+b*.62);
       }

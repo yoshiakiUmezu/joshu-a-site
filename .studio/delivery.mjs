@@ -3,7 +3,7 @@ import { access, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from
 import { join } from 'node:path';
 import { COVER_IDS, MAX_HTML_BYTES } from './engine.mjs';
 import { chromiumOptions } from './chromium.mjs';
-import { journeyHash } from './presets/journey/render.mjs';
+import { journeySources } from './presets/journey/render.mjs';
 
 const idPattern = /^[a-f0-9]{48}$/;
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -53,7 +53,7 @@ async function withRenderedPage(browser, html, viewport, inspect, scale = 1, jou
       // The local renderer alone can opt in. Enforce the shipped runtime hash independently of the HTML.
       const url = 'https://studio.invalid/';
       await page.route(url, route => route.fulfill({ contentType:'text/html; charset=utf-8', body:html,
-        headers:{'Content-Security-Policy':`default-src 'none'; script-src '${journeyHash}'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`} }));
+        headers:{'Content-Security-Policy':`default-src 'none'; script-src ${journeySources}; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`} }));
       await page.goto(url);
     } else await page.setContent(html, { waitUntil: 'load' });
     return await inspect(page);
@@ -82,6 +82,76 @@ async function freezeScenes(page) {
     scrollTo({top:0,behavior:'instant'});
     await tick();
   });
+}
+
+// Use the unscaled mobile context after both first views. Keep the sticky
+// canvas and its background intact, hiding the copy without changing layout.
+async function captureSubjects(page, previews) {
+  const { plan, photo } = await page.evaluate(() => ({
+    plan: JSON.parse(document.body.dataset.plan), photo: !document.body.classList.contains('abstract'),
+  }));
+  // Chapters without a dedicated frame use the desktop anchors in stage.js.
+  const { format, layout } = plan;
+  const right = layout === 'right';
+  const centers = format === 'folio' ? { hero:[right ? .28 : .72,.52], story:[.30,.50], aside:[.70,.50] }
+    : format === 'poster' ? { hero:[right ? .31 : .69,.50], story:[.50,.35], aside:[.33,.53] }
+    : { hero:[right ? .29 : layout === 'center' ? .82 : .71,.46], story:[.81,.52], aside:[.70,.48] };
+  if (photo && layout === 'center' && format !== 'folio') centers.hero = [.5,.5];
+  await page.addStyleTag({ content: 'header,.gauge,.ocean>section{visibility:hidden!important}' });
+  for (const id of ['hero', 'story', 'aside']) {
+    // A school of fish or a trail of leaves can span the whole stage.
+    const scattered = id !== 'hero' && ['fish','leaf','petal','spark','note','facet','grain'].includes(plan[id].subject);
+    await page.setViewportSize(scattered ? { width: 512, height: 512 } : { width: 1440, height: 844 });
+    const clip = await page.evaluate(async ({ id, center: [cx, cy] }) => {
+      const section = document.querySelector('#' + id + '.water');
+      const canvas = document.querySelector('.stage canvas');
+      if (!section?.offsetHeight || !canvas || !document.body.classList.contains('js')) return;
+      section.scrollIntoView({ behavior: 'instant', block: id === 'hero' ? 'start' : 'center' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (!canvas.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return;
+
+      const frame = section.querySelector('.art-space,.front-plate')?.getBoundingClientRect();
+      const size = frame ? Math.ceil(frame.width * 1.06) : 512;
+      const x = Math.round((frame ? frame.left + frame.width / 2 : innerWidth * cx) - size / 2);
+      const y = Math.round((frame ? frame.top + frame.height / 2 : innerHeight * cy) - size / 2);
+      if (x < 0 || y < 0 || x + size > innerWidth || y + size > innerHeight) return;
+      const pixels = canvas.getContext('2d').getImageData(x, y, size, size).data;
+      if (!pixels.some((v, i) => i % 4 === 3 && v > 50)) return;
+      return { x, y, width: size, height: size };
+    }, { id, center: scattered ? [.5,.5] : centers[id] });
+    if (!clip) return;
+    const snap = async () => 'data:image/jpeg;base64,' + (await page.screenshot({
+      type:'jpeg',quality:75,clip,animations:'disabled',
+    })).toString('base64');
+    const rest = await snap();
+    if (!plan[id].artwork || !plan[id].enabled) {
+      previews.push(rest);
+      continue;
+    }
+    // Hold the real keyboard control at the same point in both candidates. An
+    // ordinary timed screenshot could catch a different phase on a slower PC.
+    await page.evaluate(async id => {
+      const button = document.querySelector('#'+id+' button');
+      document.querySelector('.pause').click();
+      for (let n=0;n<3;n++) button.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+      if (!button.closest('.scrub')) throw new Error('Motion control missing');
+      for (let i=0;i<4;i++) await new Promise(requestAnimationFrame);
+    },id);
+    const action = await snap();
+    previews.push(await page.evaluate(async ({id,rest,action}) => {
+      document.querySelector('#'+id+' button').dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowRight'}));
+      document.querySelector('.pause').click();
+      const pair = document.createElement('canvas');
+      pair.width=768;pair.height=384;
+      const ctx = pair.getContext('2d');
+      for (const [i,src] of [rest,action].entries()) {
+        const image = new Image();
+        image.src=src;await image.decode();
+        ctx.drawImage(image,i*384,0,384,384);
+      }
+      return pair.toDataURL('image/jpeg',.8);
+    },{id,rest,action}));
+  }
 }
 
 async function screenshot(browser, html, viewport, journey) {
@@ -144,6 +214,7 @@ export async function inspectDraft(html, previews, captureEnding = false, measur
   try {
     browser = await launchBrowser();
     const issues = [];
+    const proofs = journey && previews && !captureEnding && !measure ? [] : null;
     let motion;
     let visibleChars;
     const disclosuresTested = [];
@@ -212,9 +283,18 @@ export async function inspectDraft(html, previews, captureEnding = false, measur
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
         }
         if (previews && width !== 768) {
+          if (proofs) {
+            const ready = await page.evaluate(async () => {
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              return document.body.classList.contains('js') &&
+                document.querySelector('.stage canvas')?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+            });
+            if (!ready) return notes;
+          }
           const shot = await page.screenshot({ type: 'jpeg', quality: 65, animations: 'disabled',
-            fullPage: width === 1440 && await page.evaluate(() => document.documentElement.scrollHeight <= 6000) });
-          previews.push('data:image/jpeg;base64,' + shot.toString('base64'));
+            fullPage: !proofs && width === 1440 && await page.evaluate(() => document.documentElement.scrollHeight <= 6000) });
+          (proofs ?? previews).push('data:image/jpeg;base64,' + shot.toString('base64'));
+          if (proofs && width === 390) await captureSubjects(page, proofs);
           if (captureEnding && width === 390) {
             await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
             const ending = await page.screenshot({ type: 'jpeg', quality: 52, animations: 'disabled' });
@@ -225,6 +305,7 @@ export async function inspectDraft(html, previews, captureEnding = false, measur
       }, previews && width === 1440 ? 0.5 : 1, journey);
       issues.push(...findings.map(note => width + 'px幅：' + note));
     }
+    if (proofs?.length === 5) previews.push(...proofs);
     return motion ? { checked: true, issues, motion, visibleChars, disclosuresTested } : { checked: true, issues };
   } catch {
     return { checked: false, issues: [] };

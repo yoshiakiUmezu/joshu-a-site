@@ -5,8 +5,57 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { chromium } from 'playwright';
+import { chromiumOptions } from './chromium.mjs';
+import { inspectDraft } from './delivery.mjs';
+import { editPreset } from './presets/model.mjs';
+import { renderJourney } from './presets/journey/render.mjs';
 import { startStudio } from './server.mjs';
 import { fixturePlan } from './test-plan.mjs';
+
+test('journey review captures two first views and three separate scenes in reading order', async t => {
+  const browser = await chromium.launch(await chromiumOptions());
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true, serviceWorkers: 'block' });
+  for (const format of ['immersive', 'folio', 'poster']) {
+    const draft = editPreset({ id: 'sail-' + format });
+    // A solid colour per scene detects stale canvas frames. A yellow overlay
+    // marks the copy layer and should only appear in the two first views.
+    for (const [key, color] of [['hero','#ff0000'], ['story','#00ff00'], ['aside','#0000ff']]) {
+      draft.style.journey[key].artwork.layers = [
+        { d:'M5 5 L95 5 L95 95 L5 95 Z', color, paint:'solid', motion:'still' },
+      ];
+    }
+    const html = renderJourney(draft).replace('</style>',
+      '@media(prefers-reduced-motion:reduce){.water:after{content:"";position:absolute;inset:0;background:yellow;z-index:99}}</style>');
+    const previews = [];
+    assert.deepEqual(await inspectDraft(html, previews, false, false, true), { checked:true, issues:[] });
+    assert.equal(previews.length, 5, format);
+    for (const url of previews) {
+      assert.match(url, /^data:image\/jpeg;base64,\/9j\//);
+      assert.ok(Buffer.from(url.split(',')[1], 'base64').length < 100_000);
+    }
+    const images = await page.evaluate(urls => Promise.all(urls.map(async url => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.drawImage(image, 0, 0, 16, 16);
+      const rgb = ctx.getImageData(image.width===768?4:8, 8, 1, 1).data.slice(0, 3);
+      return { width:image.width, height:image.height, color:[...rgb].map(v => Number(v > 120)).join('') };
+    })), previews);
+    assert.deepEqual(images.slice(0, 2).map(i => [i.width, i.height]), [[720,422], [390,844]]);
+    assert.ok(images.slice(2).every(i => i.width === 768 && i.height === 384));
+    assert.deepEqual(images.map(i => i.color), ['110','110','100','010','001'], format);
+  }
+});
+
+test('journey review discards partial previews if the last scene is missing', async () => {
+  const { html } = editPreset({ id:'sail-folio' });
+  const previews = [];
+  const result = await inspectDraft(html.replace('</style>', '#aside{display:none!important}</style>'), previews, false, false, true);
+  assert.equal(result.checked, true);
+  assert.deepEqual(previews, []);
+});
 
 test('only a confirmed and released version delivers its frozen HTML after restart', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'studio-delivery-'));

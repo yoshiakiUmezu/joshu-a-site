@@ -3,9 +3,14 @@ const head=$('header'),plan=JSON.parse(document.body.dataset.plan);
 const stage=mountStage(plan);
 for(const id of ['hero','story','aside']){
   const button=$('#'+id+' button');
-  if(button)button.onclick=()=>stage.trigger(id);
+  if(button){
+    button.onclick=()=>stage.trigger(id);
+    button.onanimationend=e=>{if(e.animationName==='echo-tap')button.classList.remove('tapped')};
+  }
 }
 const menu=$('.menu'),pictures=$('.drawings'),pages=$$('.captions article');
+const seal=$('.seal'),coverArt=pictures.children[seal.dataset.plate]?.querySelector('.etching');
+if(coverArt){const copy=coverArt.cloneNode(true);copy.removeAttribute('id');seal.prepend(copy)}
 function toggle(open) {
   menu.setAttribute('aria-expanded',String(open));
   menu.setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');
@@ -21,9 +26,18 @@ matchMedia('(max-width:800px)').addEventListener('change',()=>toggle(false));
 let current=0,swipe;
 const plates=$('.plates'),tabs=$$('.index-tabs button');
 tabs.forEach((tab,i)=>{
-  const art=pictures.children[i].querySelector('.etching');
+  const art=pictures.children[i].querySelector('.photograph,svg');
   if(art){
     const icon=art.cloneNode(true);
+    icon.removeAttribute('id');
+    // Built-in illustrations can contain their own clipping paths and patterns.
+    for(const shape of icon.querySelectorAll('[id]')){
+      const ref='url(#'+shape.id+')';
+      shape.id='tab-'+shape.id;
+      for(const attribute of ['fill','clip-path'])for(const el of icon.querySelectorAll('['+attribute+']')){
+        if(el.getAttribute(attribute)===ref)el.setAttribute(attribute,'url(#'+shape.id+')');
+      }
+    }
     icon.setAttribute('aria-hidden','true');
     tab.append(icon);
   }
@@ -41,6 +55,11 @@ function select(step){
   $('.pager i').style.setProperty('--at',current*100+'%');
 }
 select(0);
+for(const link of $$('.routes a'))link.onclick=()=>{
+  select(Number(link.dataset.page)-current);
+  $('.captions').tabIndex=-1;
+  $('.captions').focus({preventScroll:true});
+};
 $('.next').onclick=()=>select(1);$('.prev').onclick=()=>select(-1);
 plates.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;

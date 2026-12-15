@@ -1,0 +1,15 @@
+/* Inline fallbacks are part of the chapter, never another sticky canvas. */
+.painted :is(.art-space,.art-description)>svg{display:none}
+body:not(.painted) :is(.water button,.pause,.gauge),body:not(.js) :is(.menu,.pager,.index-tabs){visibility:hidden}
+body:not(.js) .captions article[hidden]{display:block;margin-top:2rem}
+.water :is(.art-space,.art-description)>svg{width:100%;height:100%;border-radius:12%;pointer-events:none}
+.water .still-disc{clip-path:circle(49%)}
+.water .art-description{left:71%;top:48%;width:min(36vw,44svh);aspect-ratio:1;translate:-50% -50%}
+.align-right #hero .art-description,.folio #story .art-description,.poster #aside .art-description{left:29%}
+.immersive #story .art-description{left:81%;width:min(23vw,36svh)}
+.poster #story .art-description{left:50%;top:32%}
+@media(max-aspect-ratio:6/5),(max-width:800px){
+ body .water .art-description{left:50%!important;top:30%!important;width:min(63vw,31svh)!important}
+ body.immersive #story .art-description{top:76%!important;width:min(60vw,25svh)!important}
+}
+@media print{.painted :is(.art-space,.art-description)>svg{display:block}}

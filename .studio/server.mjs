@@ -10,7 +10,8 @@ import { createDeliveryStore, inspectDraft } from './delivery.mjs';
 import { reviewPage } from './review.mjs';
 import { art, editPreset, generatePreset, samples, motifs } from './presets/model.mjs';
 import { sceneNames } from './presets/scenes.mjs';
-import { journeyHash } from './presets/journey/render.mjs';
+import { journeySources } from './presets/journey/render.mjs';
+import { inspectPreset } from './presets/journey/proof.mjs';
 import { journeyOptions, journeyScenes, journeyColors } from './presets/journey/plan.mjs';
 import { scriptHash } from './presets/render.mjs';
 
@@ -59,9 +60,10 @@ async function loadDesignInstructions() {
       };
       const presetNotes = await notes('studio-preset-policy.txt');
       const journeyNotes = await notes('studio-journey-policy.txt');
+      const screenNotes = await notes('studio-screen-policy.txt');
       return (brief, context) => {
         const editorial = editorialNotes(presetNotes, brief.genre);
-        if (context.preset) return { presetNotes: editorial, journeyNotes };
+        if (context.preset) return { presetNotes: editorial, journeyNotes, screenNotes };
         const plan = module.designInstructions(brief, context);
         if (!editorial || !plan?.notes?.trim()) return plan;
         return { ...plan, notes: plan.notes + '\n' + editorial };
@@ -89,8 +91,7 @@ async function readJson(req, maxBytes) {
   return data;
 }
 
-async function readInput(req) {
-  const data = await readJson(req, MAX_HTML_BYTES + 128 * 1024);
+function readBrief(data) {
   const brief = {};
   for (const [key, max] of Object.entries({ purpose: 120, name: 120, mood: 160, request: 1200,
     audience: 160, action: 160, highlight: 360, direction: 16, color: 100,
@@ -107,6 +108,12 @@ async function readInput(req) {
     throw fail(400, 'ジャンル・色・写真の選択を確認してください。');
   }
   if (brief.designId && !designs.some(design => design.id === brief.designId)) throw fail(400, '作例を選び直してください。');
+  return brief;
+}
+
+async function readInput(req) {
+  const data = await readJson(req, MAX_HTML_BYTES + 128 * 1024);
+  const brief = readBrief(data);
   const instruction = data.revision ?? '';
   const previousHtml = data.previousHtml ?? '';
   if (typeof instruction !== 'string' || instruction.length > 800 || typeof previousHtml !== 'string'
@@ -148,7 +155,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'self' '${scriptHash}' '${journeyHash}'; font-src data:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`);
+    res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'self' '${scriptHash}' ${journeySources}; font-src data:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`);
     try {
       if (('http://' + req.headers.host) !== origin) throw fail(403, 'このホストからは利用できません。');
       if (req.url.startsWith('/review/')) {
@@ -194,7 +201,15 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       if (req.method === 'GET' && req.url === '/api/offers') return json(200, { offers: await store.list() });
       if (req.method === 'POST' && req.headers.origin !== origin) throw fail(403, '制作画面から送信してください。');
       if (req.method === 'POST' && req.url === '/api/presets') {
-        const data = await readJson(req, 224 * 1024);
+        const data = await readJson(req, MAX_HTML_BYTES);
+        if (data.project) {
+          // Restore structured editing data only. Imported HTML and scripts are never used.
+          const {version,brief,content,style} = data.project;
+          if (version!==1 || !brief || !content || !style) throw fail(400,'制作室の編集用データを選んでください。');
+          const {name,purpose,genre,photoPreference} = brief;
+          const restored = readBrief({brief:{name,purpose,genre,photoPreference}});
+          return json(200,savePreset(editPreset({content,style},{brief:restored,content})));
+        }
         return json(200, savePreset(editPreset(data, drafts.get(data.draftId))));
       }
       if (req.method === 'POST' && req.url === '/api/examples') {
@@ -239,11 +254,13 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
           instructions:plan.presetNotes, journeyNotes:plan.journeyNotes });
         if (!previous && result.style.journey.enabled) {
           const {artwork} = result.style.journey.hero;
-          const next = artwork ? [...covers,{gesture:artwork.gesture,effect:artwork.effect}].slice(-2) : [];
+          const next = [...covers,{gesture:artwork?.gesture,effect:artwork?.effect,
+            subject:artwork?.alt?.slice(0,65),headline:result.content.headline.slice(0,40)}].slice(-5);
           editions.set(identity, { edition:edition+1, covers:next });
         }
-        const layout = await inspectDraft(result.html, undefined, false, false, result.style.journey.enabled);
-        return json(200, { ...savePreset(result), layout, ledger:ledger.summary() });
+        const inspected = await inspectPreset(result, { apiKey, fetchImpl, limits, ledger,
+          instructions:previous ? undefined : plan.screenNotes });
+        return json(200, { ...savePreset(inspected), ledger:ledger.summary() });
       }
       const plan = { ...designInstructions(input.brief, { instruction: input.instruction }) };
       const notes = plan?.notes;
@@ -453,9 +470,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const openWindow = process.argv.includes('--open');
   const sessionPassword = openWindow || examplesOnly || process.argv.includes('--session-password');
   const password = sessionPassword ? randomBytes(18).toString('base64url') : process.env.STUDIO_PASSWORD;
+  // Operator-only absolute ceiling. Extending a test does not reset its usage history.
+  const allowance = examplesOnly ? null : await readFile(new URL('../../studio-call-limit.txt',import.meta.url),'utf8')
+    .catch(error=>error.code==='ENOENT' ? null : '');
+  const maxCalls = allowance===null ? defaults.maxCalls : Number(allowance.trim());
+  if (!Number.isInteger(maxCalls) || maxCalls<1 || maxCalls>1000) {
+    console.error('studio-call-limit.txt の累計上限を1〜1000の整数で指定してください。');
+    process.exit(1);
+  }
   // All operator sessions use one port and one private, persistent allowance.
   startStudio({ port: examplesOnly ? 4313 : 4312, ledgerPath: join(state, examplesOnly ? 'joshu-a-studio-examples' : 'joshu-a-studio', 'usage.json'),
-    password, examplesOnly, apiKey: examplesOnly ? undefined : process.env.OPENAI_API_KEY })
+    password, examplesOnly, limits:{...defaults,maxCalls}, apiKey: examplesOnly ? undefined : process.env.OPENAI_API_KEY })
     .then(async ({ origin, close }) => {
       if (examplesOnly) console.log('作例モード（API利用なし）');
       if (openWindow) {

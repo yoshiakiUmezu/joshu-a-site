@@ -7,15 +7,24 @@ import { chapterOrder } from './plan.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url));
 const source = file => read(file).toString().replaceAll('\r\n','\n');
-const script = "(()=>{\n'use strict';\n" +
-  ['motion.js','medusa.js','specimens.js','objects.js','kinetic.js','stage.js','ui.js'].map(source).join('\n') + '\n})();';
-export const journeyHash = 'sha256-' + createHash('sha256').update(script).digest('base64');
-const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src '${journeyHash}'; base-uri 'none'; form-action 'none'`;
-const css = ['page.css','specimens.css','themes.css'].map(source).join('\n')
+// Keep space for a local cover without shipping unused underwater drawings.
+function bundle(extra) {
+  const files = ['motion.js',...extra,'objects.js','kinetic.js','stage.js','ui.js'];
+  const script = "(()=>{\n'use strict';\n" + files.map(source).join('\n').replace(/^[ \t]+/gm,'').replace(/^\/\/.*\n/gm,'') + '\n})();';
+  const hash = "'sha256-" + createHash('sha256').update(script).digest('base64') + "'";
+  return {script,hash};
+}
+const standard = bundle([]), marine = bundle(['medusa.js','specimens.js']);
+export const journeySources = standard.hash+' '+marine.hash;
+const css = ['page.css','specimens.css','themes.css','still.css'].map(source).join('\n')
   .replace('@SPACE@',read('space.woff2').toString('base64'));
 const editions = { immersive:'', folio:source('folio.css'), poster:source('poster.css') };
 const spreads = { folio:source('paper.css'), poster:source('show.css') };
 const galleryCSS = source('gallery.css');
+const endingCSS = source('ending.css');
+const wordmarkCSS = source('wordmark.css');
+const spotlightCSS = source('spotlight.css');
+const endings = Object.fromEntries(Object.keys(editions).map(format=>[format,source(`ending-${format}.css`)]));
 const license = source('FONT-LICENSE.txt').replace(/-{2,}/g,'—');
 const icons = source('icons.svg');
 const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -58,9 +67,21 @@ function picture({scene:id,art}, index, journey) {
     ${petals.join('')}<use href="#mark-${index}" transform="translate(100,100) scale(.4)"/></svg>`;
 }
 
+function luminance(hex) {
+  const [r,g,b] = hex.match(/[0-9a-f]{2}/gi).map(pair => {
+    const v = parseInt(pair,16) / 255;
+    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  });
+  return .2126*r + .7152*g + .0722*b;
+}
+
 export function renderJourney({ brief, content:c, style }) {
   const { journey:j, mainColor, subColor, motion } = style;
-  const { layout, palette, meter, glyph, format='immersive' } = j;
+  const { layout, meter, glyph, format='immersive' } = j;
+  // Edits can invert the contrast of the original art direction. Preserve the
+  // chosen swatches in the project and illustration, adapt the type on export.
+  const light = luminance(mainColor) > .18;
+  const palette = light ? 'paper' : j.palette==='paper' ? 'indigo' : j.palette;
   const cover = style.image ? 'custom' : j.cover;
   const plan = { format, layout, palette, meter, glyph, mainColor, subColor, collectionMotion:motion.collection,
     emblem:cover==='graphic' && !['fish','jelly','glyph','coffee','planet','flower','vinyl','book','bread'].includes(j.hero.subject) };
@@ -73,42 +94,67 @@ export function renderJourney({ brief, content:c, style }) {
       enabled:motion[key==='aside'?'story':key] };
   }
   const items = c.items, title = esc(brief.name);
+  const underwater = [j.hero,j.story,j.aside].some(ch=>ch.subject==='jelly') ||
+    items.some(item=>['octopus','nautilus','angler'].includes(item.scene));
+  const {script,hash} = underwater ? marine : standard;
+  const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src ${hash}; base-uri 'none'; form-action 'none'`;
   const parts = brief.name.split(/\s+/);
   const tag = parts.length>1 && /[^\x00-\x7f]/.test(parts[0]) ? parts.shift() : brief.purpose;
+  const longMark = parts.join(' ').replace(/[ -~]{2}/g,'x').length>6;
   const logo = cover==='whale' ? '<svg aria-hidden="true"><use href="#crest"/></svg>' :
     `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-width="2"/><path transform="translate(20,20) scale(.8)" fill="currentColor" fill-rule="evenodd" d="${glyph}"/></svg>`;
   const brand = `<a class="brand" href="#hero" aria-label="${title} トップへ">${logo}<span><small>${esc(tag||c.kicker)}</small>${esc(parts.join(' '))}</span></a>`;
   const folio = format==='folio', poster = format==='poster';
-  const drawn = cover==='graphic' && ['hero','story','aside'].every(key=>j[key].artwork);
+  const illustratedCover = j.hero.artwork || ['coffee','flower','vinyl','planet','book','bread'].includes(j.hero.subject);
+  const drawn = Boolean(cover==='graphic' && illustratedCover && j.story.artwork && j.aside.artwork);
+  const onPaper = light || (drawn && folio);
+  const accent = onPaper && luminance(subColor) > .15 ? `color-mix(in srgb,${subColor} 37%,#201510)`
+    : !onPaper && luminance(subColor) < .4 ? `color-mix(in srgb,${subColor} 36%,white)` : subColor;
   const spread = drawn && (folio || poster);
+  const spotlight = drawn && format==='immersive' && layout!=='center' && j.hero.subject==='glyph';
   const order = chapterOrder(drawn && format);
   const number = id => num(order.indexOf(id)+1);
+  // Show the same drawing before the first frame, without a script, or after
+  // a lost canvas. Reuse the index image when it contains this illustration.
+  const spaces = {hero:'plate1',story:'plate2',aside:'plate3'};
+  const plates = {flower:'petals',book:'pages',vinyl:'sound',bread:'loaf',planet:'orbit',coffee:'cup'};
   const space = id => {
     const {subject,artwork} = j[id];
     const alt = subject==='glyph' && artwork?.alt;
-    if (!spread&&!alt) return '';
-    return `<div class="${spread?'art-space':'art-description'}" ${alt?`role="img" aria-label="${esc(alt)}"`:'aria-hidden="true"'}></div>`;
+    const drawing = subject==='glyph' && artwork;
+    const key = drawing ? spaces[id] : plates[subject];
+    const index = key && items.findIndex(item=>item.scene===key);
+    let still = '';
+    if (id!=='hero' || cover==='graphic') {
+      if (index>=0) still=`<svg ${drawing?'':'class="still-disc" '}viewBox="0 0 100 100"><use href="#plate-${index}" width="100" height="100"/></svg>`;
+      else if (drawing) still=`<svg viewBox="-5 -5 110 110" fill-rule="evenodd">${drawing.layers.map(l=>
+        `<path d="${l.d}" ${['line','light'].includes(l.paint)?`stroke="${l.color}" fill="none"`:`fill="${l.color}"`}/>`).join('')}</svg>`;
+      else if (key) still=scene(key,100+Object.keys(spaces).indexOf(id));
+    }
+    if (!spread&&!alt&&!still) return '';
+    const slot = spread?'art-space':spotlight&&id==='hero'?'art-description front-plate':'art-description';
+    return `<div class="${slot}" ${alt?`role="img" aria-label="${esc(alt)}"`:'aria-hidden="true"'}>${still}</div>`;
   };
   const links = { story:'見どころ', collection:esc(c.collection) };
   const gallery = j.gallery && j.gallery!=='auto' ? j.gallery : {folio:'leaf',poster:'fan',immersive:'orbit'}[format];
-  const browsable = j.hero.artwork && items.length>1;
+  const browsable = [j.hero,j.story,j.aside].some(scene=>scene.artwork) && items.length>1;
   const ribbon = value => `<div class="ribbon" aria-hidden="true">${`<span>${esc(value)}<i>✳</i></span>`.repeat(6)}</div>`;
   const headingLabel = folio ? 'Index' : poster ? 'Line up' : 'Field notes';
   const chapter = (id, title, paragraph, action) => `<section id="${id}" class="water">
     <div class="scene-text reveal">${label(number(id),j[id].caption)}
-      <h2>${text(title)}</h2><p>${text(paragraph)}</p>
-      ${motion.story ? `<button class="${action}">${touch}${esc(j[id].action)}</button>` : ''}
+      <h2>${title.split('\n').map(line=>`<b>${esc(line)}</b>`).join('')}</h2><p>${text(paragraph)}</p>
+      ${motion.story ? `<button class="${action}"><span class="tap-mark">${touch}</span>${esc(j[id].action)}</button>` : ''}
     </div>${space(id)}</section>`;
   const collection = `  <section id="collection" aria-labelledby="index-title">
     ${poster ? ribbon(c.collection) : ''}
     <div class="atlas reveal">
       <div class="atlas-head">${label(number('collection'),headingLabel)}<h2 id="index-title">${esc(c.collection)}</h2><p>${text(c.intro)}</p></div>
       <div class="plates" ${browsable?`data-turn="${gallery}"`:'aria-hidden="true"'}><div class="scope"></div><div class="drawings" aria-hidden="true">
-        ${items.map((item,i)=>`<div class="scene"${i?' hidden':''}>${picture(item,i,j)}</div>`).join('')}
+        ${items.map((item,i)=>`<div class="scene"${i?' hidden':''}>${picture(item,i,j).replace(/^<svg /,`<svg id="plate-${i}" `)}</div>`).join('')}
       </div>${browsable ? `<div class="index-tabs" role="group" aria-label="図版を選ぶ">${items.map((item,i)=>
         `<button aria-label="${num(i+1)}　${esc(item.title)}">${num(i+1)}</button>`).join('')}</div>` : ''}</div>
       <div class="captions" aria-live="polite" aria-atomic="true">
-        ${items.map((item,i)=>`<article${i?' hidden':''}><small>${esc(item.label)}</small><h3>${esc(item.title)}</h3>
+        ${items.map((item,i)=>`<article${i?' hidden':''}><small>${esc(item.label)}</small><h3>${text(item.title)}</h3>
           <em>${esc(item.subtitle)}</em><p>${text(item.body)}</p><small>${text(item.meta)}</small></article>`).join('')}
       </div>
       <div class="pager" ${items.length===1?'hidden':''}>
@@ -129,10 +175,13 @@ export function renderJourney({ brief, content:c, style }) {
 <style>${css}
 ${editions[format]}
 ${spread ? spreads[format] : ''}
+${spotlight ? spotlightCSS : ''}
 ${browsable ? galleryCSS : ''}
+${endingCSS}
+${endings[format]}${longMark ? wordmarkCSS : ''}
 ${items.some(item=>Object.hasOwn(sceneNames,item.scene)) ? sceneCSS : ''}
 ${frozen ? `:is(${frozen}),:is(${frozen}) *{animation:none!important;transition:none!important;opacity:1}` : ''}
-:root{--main:${mainColor};--cyan:${subColor};--photo:${style.image ? `url("${style.image}")` : `var(--art-${cover},none)`};`;
+:root{--main:${mainColor};--cyan:${accent};--photo:${style.image ? `url("${style.image}")` : `var(--art-${cover},none)`};`;
   const tail = `}</style></head>
 <body class="${format} tone-${palette} align-${layout} ${cover==='graphic'?'abstract':style.image?'custom':''} ${motion.collection?'move':''}${drawn?' drawn':''}" data-plan="${esc(JSON.stringify(plan))}">
 ${icons}
@@ -162,19 +211,29 @@ ${icons}
     chapter(id,c.storyTitle,c.story,'summon'):chapter(id,c.asideTitle,c.aside,'shine')).join('\n  ')}
 
 </div>
-<section id="contact">
-  <svg class="surf" preserveAspectRatio="none" viewBox="0 0 1200 90" aria-hidden="true"><path d="M0 42C350 145 794 -44 1200 30V90H0Z"/></svg>
+<section id="contact" aria-labelledby="guide-title">
+  ${format==='immersive' ? '<svg class="surf" preserveAspectRatio="none" viewBox="0 0 1200 90" aria-hidden="true"><path d="M0 42C350 145 794 -44 1200 30V90H0Z"/></svg>' : ''}
   <div class="paper">
-    <div class="title reveal">${label('04','Information')}<h2>${esc(c.contactTitle)}</h2></div>
-    <div class="guide-text reveal"><p>${text(c.contact)}</p></div>
+    <div class="title reveal">${label('04','Information')}<h2 id="guide-title">${text(c.contactTitle)}</h2></div>
+    <div class="guide-text reveal"><p>${text(c.contact)}</p>
+      <div class="routes">${items.map((item,i)=>`<a href="#collection" data-page="${i}"><small class="latin">${num(i+1)}</small>${esc(item.label.replace(/^\d+[.．｜|、\s]+/, '')||item.title)}${arrow}</a>`).join('')}</div>
+      ${style.email ? `<div class="inquiry">お問い合わせ<a href="mailto:${esc(style.email)}">${esc(style.email)}</a></div>` : ''}
+    </div>
     <div id="faq" class="reveal"><h3>よくあるご質問</h3>
-      <div>${j.faq.map(({q,a})=>`<details><summary>${esc(q)}</summary><p>${text(a)}</p></details>`).join('')}</div>
+      <div>${j.faq.map(({q,a},i)=>`<details><summary><span aria-hidden="true">${num(i+1)}</span>${esc(q)}</summary><p>${text(a)}</p></details>`).join('')}</div>
     </div>
   </div>
 </section>
 </main>
-<footer id="footer">${brand}<small class="latin">${text(c.footer)}</small>
-<a class="rise" href="#hero">トップへ<i class="round">${arrow}</i></a></footer>
+<footer id="footer">
+  ${poster ? ribbon(c.kicker) : ''}
+  <a class="rise" href="#hero" aria-label="表紙へ戻る">
+    <span class="seal" aria-hidden="true"${drawn && j.hero.subject==='glyph' ? ` data-plate="${items.findIndex(item=>item.scene==='plate1')}"` : ''}>${logo}</span>
+    <span class="signature${brief.name.length>18?' long':''}">${title}${poster||brief.name===c.kicker?'':`<small class="latin">${esc(c.kicker)}</small>`}</span>
+    <span class="up">表紙へ<i class="round">${arrow}</i></span>
+  </a>
+  <small class="latin">${text(c.footer)}</small>
+</footer>
 <script>${script}</script></body></html>
 <!--
 ${license}

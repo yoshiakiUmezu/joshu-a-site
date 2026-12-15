@@ -22,6 +22,11 @@ const effect = byId("section-effect");
 const motif = byId("hero-motif");
 const editStatus = byId("edit-status");
 const sampleStatus = byId("sample-status");
+const samples = byId("samples");
+const allSamples = byId("all-samples");
+const previewTitle = byId("preview-title");
+const generateStatus = byId("generate-status");
+const revisionStatus = byId("revision-status");
 const undo = [];
 let pending = false;
 let hasPresets = false;
@@ -91,10 +96,15 @@ genre.addEventListener("change", () => {
 function showDesign() {
   const id = selectedDesign();
   const journey = !design.value || design.value === "preset-d";
-  byId("live-mode").textContent = hasPresets && !id && design.value !== "legacy"
-    ? (journey ? "ジャンルと名前に合わせて章ごとの動きを設計します。新規生成はAPIを1回、自動校正が必要な場合は合計2回使用します。"
-      : "新規生成はAPIを1回使用します。") + "AI修正は1回、手動編集は無料です。"
-    : "従来の自由設計は新規生成に最大5回、AI修正に1回、APIを使用します。";
+  const editable = hasPresets && !id && design.value !== "legacy";
+  byId("intro").textContent = editable
+    ? "文章・色・動きは、あとから無料で編集。"
+    : "完成後は、追加の指示でAIに修正を頼めます。";
+  byId("generate-cost").textContent = "API " + (!editable ? "最大5回" : journey ? "最大4回" : "1回");
+  const cost = !editable ? "自由設計は検索料金がかかる場合があります。"
+    : journey ? "通常2回（初稿・画面調整）。校正と描き直し後の比較は必要時に各1回。残り枠があればPC・スマホの初稿画像をOpenAIに送信します。" : "";
+  byId("live-mode").textContent = remaining ? cost + "AI修正は1回です。"
+    : "APIの上限に達しました。作例と手動編集は引き続き無料で使えます。";
   byId("design-preview").hidden = !id;
   if (!id) return;
   byId("design-page").href = "/studio/designs/" + id + ".html";
@@ -107,6 +117,9 @@ design.addEventListener("change", showDesign);
 
 function showBrief(brief) {
   for (const field of briefForm.querySelectorAll("[name]")) field.value = brief[field.name] ?? "";
+  const specific = [...genre.options].find(option =>
+    option.parentElement.dataset.genre === brief.genre && option.textContent === brief.purpose);
+  if (specific) genre.value = specific.value;
   if (currentSite?.style) design.value = currentSite.style.journey?.enabled
     ? "preset-d" : ["preset-a", "preset-b", "preset-c"][currentSite.style.variants.hero];
   if (hasPresets && !design.value && !currentSite?.content) design.value = "legacy";
@@ -128,9 +141,11 @@ function readBrief(isRevision) {
   const brief = Object.fromEntries(new FormData(briefForm));
   brief.designId = selectedDesign();
   const prior = isRevision && currentSite?.brief;
-  const sameGenre = prior && genre.value === (prior.genre || "other");
+  const selected = genre.selectedOptions[0];
+  brief.genre = selected?.parentElement.dataset.genre || genre.value;
+  const sameGenre = prior && brief.genre === (prior.genre || "other");
   if (genre.value !== "other") {
-    brief.purpose = sameGenre && prior.purpose ? prior.purpose : genre.selectedOptions[0].textContent;
+    brief.purpose = !selected.parentElement.dataset.genre && sameGenre && prior.purpose ? prior.purpose : selected.textContent;
   }
   // Keep earlier examples' extra guidance only when revising the same subject.
   if (sameGenre && brief.purpose === prior.purpose) {
@@ -146,7 +161,10 @@ function updateControls() {
   byId("generate").disabled = busy || pending || !remaining || !liveEnabled;
   byId("brief-fields").disabled = busy;
   byId("preset-fields").disabled = busy;
-  for (const button of document.querySelectorAll("[data-sample]")) button.disabled = busy || pending;
+  for (const button of samples.children) button.disabled = busy || pending;
+  allSamples.disabled = busy;
+  byId("try-example").disabled = busy;
+  document.querySelector(".revision-panel").hidden = !liveEnabled || !currentSite;
   byId("apply-content").disabled = !pending;
   byId("undo-edit").disabled = !undo.length && !pending;
   byId("revise").disabled = busy || pending || !remaining || !liveEnabled || !currentSite;
@@ -156,7 +174,11 @@ function updateControls() {
   byId("edit-draft").disabled = busy;
   exampleList.disabled = busy;
   byId("load-example").disabled = busy || pending || !exampleList.value;
+  byId("download").hidden = !currentSite;
   byId("download").disabled = busy || pending || !currentSite;
+  byId("open-project").disabled = busy || pending;
+  byId("save-project").hidden = !currentSite?.content;
+  byId("save-project").disabled = busy || pending;
   artwork.disabled = busy || !currentSite || Boolean(currentSite.content);
   byId("create-offer").disabled = busy || pending || !currentSite?.draftId || Boolean(currentSite.offerId);
   byId("create-offer").textContent = currentSite?.offerId ? "この版は作成済み" : "この版の確認画面を作成";
@@ -165,7 +187,21 @@ function updateControls() {
   byId("release-offer").disabled = busy;
 }
 
+let lastLedger;
+// Standard gpt-6-luna token rates, USD per million (2026-12-15).
+// https://developers.openai.com/api/docs/pricing
+function estimateDraft(ledger, calls) {
+  if (!lastLedger || !ledger || !calls || ledger.calls-lastLedger.calls !== calls ||
+      ledger.unknownCacheWriteCalls !== lastLedger.unknownCacheWriteCalls ||
+      ledger.reservedTokens || lastLedger.reservedTokens) return "";
+  const delta = key => ledger[key]-lastLedger[key];
+  const read = delta("cachedInputTokens"), short = delta("write30mTokens"), long = delta("write12hTokens");
+  const regular = delta("inputTokens")-read-short-long;
+  const usd = (regular*.10 + read*.01 + short*.125 + long*.25 + delta("outputTokens")*.50)/1e6;
+  return Number.isFinite(usd) && usd>0 ? "・概算 US$" + usd.toFixed(5) : "";
+}
 function showLedger(ledger) {
+  lastLedger = ledger;
   const reserved = ledger.reservedTokens;
   remaining = ledger.calls < limits.maxCalls && ledger.totalTokens + reserved < limits.maxTotalTokens;
   byId("calls").textContent = number.format(ledger.calls) + " / " + number.format(limits.maxCalls);
@@ -178,6 +214,7 @@ function showLedger(ledger) {
   ];
   if (reserved) details.push("使用量確定前の予約枠 " + number.format(reserved) + " トークン");
   if (!remaining) details.push("生成・修正の上限に達しました。");
+  showDesign();
   byId("limits").textContent = details.join("　/　");
   updateControls();
 }
@@ -229,20 +266,30 @@ function showRevisionTarget() {
   byId("revision-target").textContent = rename
     ? "「" + savedName + "」を「" + nextName + "」に改名し、上の入力内容と追加指示を反映します。"
     : "「" + savedName + "」に、上の入力内容と追加指示を反映します。";
+  byId("revision-target").textContent += " APIを1回使用します。";
   byId("revise").textContent = rename ? "改名して修正を反映" : "修正を反映";
 }
 byId("name").addEventListener("input", showRevisionTarget);
 revisionScope.addEventListener("change", () => {
   showRevisionTarget();
-  frame.src = frame.src.split("#")[0] + "#" + (revisionScope.value || "hero");
+  revision.placeholder = revisionScope.value.endsWith("-art")
+    ? "例）形は残して、藍色と金色の絵に描き直して" : "例）動きをゆったりさせて、説明を短く";
+  frame.src = frame.src.split("#")[0] + "#" + (revisionScope.value.replace("-art","") || "hero");
 });
+
+function previewPage(html, scripted, anchor = "") {
+  // Give the opaque sandbox its own document URL so #links scroll inside it.
+  frame.setAttribute("sandbox", scripted ? "allow-scripts" : "");
+  frame.src = "data:text/html;charset=utf-8," + encodeURIComponent(html) + anchor;
+  canvas.hidden = false;
+  byId("empty").hidden = true;
+  fitPreview();
+}
 
 async function displayArtwork(choice, site = currentSite, anchor = "") {
   const html = await composeArtwork(site.modelHtml, choice);
   if (new Blob([html]).size > limits.maxHtmlBytes) throw new Error("表紙を含むHTMLが保存サイズの上限を超えます。");
-  // Give the opaque sandbox its own document URL so #links scroll inside it.
-  frame.setAttribute("sandbox", site.content ? "allow-scripts" : "");
-  frame.src = "data:text/html;charset=utf-8," + encodeURIComponent(html) + anchor;
+  previewPage(html, site.content, anchor);
   currentSite = { ...site, html, choice, offerId: null };
   showMessage(offerFeedback, "");
   offerList.value = "";
@@ -261,18 +308,25 @@ async function displayDraft(data, brief, choice, editing = false, anchor = editi
     await displayArtwork("auto", site);
     showMessage(artStatus, "選んだ表紙を読み込めなかったため、AIの構成で表示しました。", true);
   }
-  canvas.hidden = false;
-  byId("empty").hidden = true;
+  byId("try-example").hidden = true;
+  previewTitle.textContent = data.sample ? "作例　" + brief.name : "プレビュー";
   editor.hidden = !content;
   const revise = style?.journey?.enabled ? "AIで文章や動きを修正" : "AIで文章を修正";
   byId("scope-picker").hidden = !liveEnabled || !style?.journey?.enabled;
   if (!editing || !style?.journey?.enabled) revisionScope.value = "";
+  for (const option of revisionScope.querySelectorAll('[value$="-art"]')) {
+    const id = option.value.replace("-art","");
+    const scene = style?.journey?.[id];
+    option.hidden = !scene?.artwork || scene.subject !== "glyph" ||
+      (id === "hero" && Boolean(style.image || style.journey.cover !== "graphic"));
+    if (option.hidden && option.selected) revisionScope.value = "";
+  }
   revision.placeholder = style?.journey?.enabled ? "例）動きをゆったりさせて、説明を短く" : "例）見出しを大きくして、背景を深い緑に";
-  byId("edit-draft").textContent = content ? revise : "この初稿を編集";
+  byId("edit-draft").textContent = content ? "AIで修正" : "この初稿を編集";
   byId("revision-title").textContent = content ? revise : "デザインの修正";
   artwork.closest("label").hidden = Boolean(content);
   document.querySelector(".workspace").classList.toggle("editing", Boolean(content));
-  byId("brief-title").textContent = content ? "デザインを編集" : liveEnabled ? "どんなサイトを作りますか？" : "作例を試す";
+  byId("brief-title").textContent = content ? "デザインを編集" : liveEnabled ? "ジャンルと名前だけで作れます" : "作例を試す";
   if (content && liveEnabled) {
     const cost = document.createElement("small");
     cost.textContent = "手動編集は無料";
@@ -285,11 +339,10 @@ async function displayDraft(data, brief, choice, editing = false, anchor = editi
     revision.value = "";
     showMessage(editStatus, "");
     showMessage(sampleStatus, "");
-    for (const button of document.querySelectorAll("[data-sample]")) button.setAttribute("aria-pressed", String(button.dataset.sample === data.sample));
+    selectSample(data.sample);
   }
   if (content) showEditor(anchor);
-  fitPreview();
-  byId("generate").textContent = "新しいサイトを生成";
+  byId("generate-label").textContent = "新しいサイトを生成";
   showBrief(editing ? { ...brief, mood: mood.value } : brief);
   showRevisionTarget();
 }
@@ -317,17 +370,47 @@ byId("edit-draft").addEventListener("click", () => {
 byId("see-editor").addEventListener("click", () => byId("brief-title").scrollIntoView());
 byId("see-preview").addEventListener("click", () => document.querySelector(".preview-panel").scrollIntoView());
 
-async function openSample(id) {
+function expandSamples(open) {
+  samples.classList.toggle("expanded", open);
+  allSamples.setAttribute("aria-expanded", String(open));
+  allSamples.textContent = open ? "閉じる" : "全" + samples.childElementCount + "件";
+  const selected = samples.querySelector('[aria-pressed="true"]');
+  if (!open && selected) samples.scrollLeft = selected.offsetLeft - (samples.clientWidth - selected.offsetWidth) / 2;
+}
+allSamples.addEventListener("click", () => expandSamples(!samples.classList.contains("expanded")));
+
+function selectSample(id) {
+  for (const button of samples.children) button.setAttribute("aria-pressed", String(button.dataset.sample === id));
+  expandSamples(false);
+}
+
+function seeResult() {
+  previewTitle.focus({ preventScroll: true });
+  const mobile = matchMedia("(max-width: 57rem)").matches;
+  document.querySelector(".preview-panel").scrollIntoView({ block: mobile ? "start" : "nearest" });
+}
+
+async function openSample(id, welcome = false) {
   if (busy || pending) return;
   busy = true;
   updateControls();
-  showMessage(sampleStatus, "作例を開いています…");
+  if (!welcome) showMessage(sampleStatus, "作例を開いています…");
   try {
     const sample = await studioRequest("/api/presets", { id });
+    if (welcome && liveEnabled) {
+      // A working example can be explored without replacing the visitor's blank brief.
+      selectSample(id);
+      previewTitle.textContent = "作例　" + sample.brief.name;
+      previewPage(sample.html, true);
+      byId("try-example").hidden = false;
+      byId("try-example").onclick = () => openSample(id);
+      return;
+    }
     await displayDraft({ ...sample, sample: id }, sample.brief, "auto");
-    for (const el of [exampleStatus, byId("generate-status"), byId("revision-status")]) showMessage(el, "");
-  } catch (error) {
-    showMessage(sampleStatus, error.message || "作例を開けませんでした。", true);
+    for (const el of [exampleStatus, generateStatus, revisionStatus]) showMessage(el, "");
+    if (!welcome) frame.addEventListener("load", seeResult, { once: true });
+  } catch {
+    showMessage(sampleStatus, "作例を開けませんでした。接続を確認し、作例を選び直してください。", true);
   } finally {
     busy = false;
     updateControls();
@@ -358,14 +441,15 @@ function sectionHash() {
 function textFields(container, target, specs, prefix = "") {
   for (const [key, title, max] of specs) {
     const label = document.createElement("label");
-    const multiline = max > 120 || (edits.style.journey?.enabled && ["storyTitle", "asideTitle"].includes(key));
+    const multiline = max > 120 || (edits.style.journey?.enabled && ["headline", "storyTitle", "asideTitle", "title"].includes(key));
     const field = document.createElement(multiline ? "textarea" : "input");
     field.id = "edit-" + prefix + key;
     label.htmlFor = field.id;
     label.textContent = title;
     field.maxLength = max;
-    field.value = target[key];
-    field.required = true;
+    field.value = target[key] ?? "";
+    field.required = key !== "email";
+    if (key === "email") field.type = "email";
     field.addEventListener("input", () => { target[key] = field.value; });
     container.append(label, field);
   }
@@ -563,6 +647,7 @@ function showSection() {
   container.replaceChildren();
   textFields(container, content, fields[key]);
   if (key === "contact" && journey) {
+    textFields(container, style, [["email", "公開用メールアドレス（任意・HTMLに掲載、AIには渡しません）", 120]]);
     style.journey.faq.forEach((entry, index) => {
       const details = document.createElement("details");
       const summary = document.createElement("summary");
@@ -573,7 +658,7 @@ function showSection() {
     });
   }
   if (key !== "collection") return;
-  if (journey && style.journey.hero.artwork) {
+  if (journey && ["hero","story","aside"].some(part => style.journey[part].artwork)) {
     const gallery = choiceField(container, style.journey, "journey-", "gallery", "図版の切り替え方");
     gallery.value = style.journey.gallery || "auto";
   }
@@ -697,7 +782,9 @@ function showEditor(anchor = "") {
   }
   const story = section.querySelector('[value="story"]');
   const collection = section.querySelector('[value="collection"]');
-  const lineUpFirst = journey?.format === "poster" && journey.hero.artwork && !edits.style.image && journey.cover === "graphic";
+  const lineUpFirst = journey?.format === "poster" && !edits.style.image && journey.cover === "graphic" &&
+    journey.story.artwork && journey.aside.artwork &&
+    (journey.hero.artwork || ["coffee","flower","vinyl","planet","book","bread"].includes(journey.hero.subject));
   const storyFirst = journey?.enabled && !lineUpFirst;
   if (storyFirst) section.insertBefore(story, collection);
   else section.insertBefore(collection, story);
@@ -824,7 +911,7 @@ async function generate(isRevision) {
   const presetRevision = isRevision && currentSite.content;
   const journeyRevision = Boolean(presetRevision && currentSite.style.journey?.enabled);
   if (!presetRevision && !briefForm.reportValidity()) return;
-  const status = byId(isRevision ? "revision-status" : "generate-status");
+  const status = isRevision ? revisionStatus : generateStatus;
   const brief = presetRevision ? { ...currentSite.brief, mood: mood.value } : readBrief(isRevision);
   const body = { brief };
   if (isRevision) {
@@ -842,12 +929,26 @@ async function generate(isRevision) {
   }
   busy = true;
   updateControls();
-  const waitMessage = isRevision ? "修正を反映しています…" : "初稿を制作しています…";
+  const previousTitle = previewTitle.textContent;
+  previewTitle.textContent = isRevision ? "AIで修正中" : "サイトを制作中";
+  const waitMessage = isRevision ? "修正を反映しています" : "初稿を制作しています";
   byId("stage").setAttribute("aria-busy", "true");
+  canvas.inert = true;
+  byId("wait-name").textContent = brief.name;
   byId("wait-label").textContent = waitMessage;
+  byId("wait-tip").textContent = body.preset
+    ? "完成後は文章・色・動きも無料で編集できます。"
+    : "完成したら、PCとスマホの表示を見比べられます。";
+  byId("elapsed").textContent = "0秒";
+  const started = performance.now();
+  const timer = setInterval(() => {
+    byId("elapsed").textContent = Math.floor((performance.now() - started) / 1000) + "秒";
+  }, 1000);
   byId("production-wait").hidden = false;
+  showMessage(isRevision ? generateStatus : revisionStatus, "");
   status.classList.add("working");
   showMessage(status, waitMessage);
+  seeResult();
   try {
     const response = await fetch("/api/generate", {
       method: "POST",
@@ -855,13 +956,14 @@ async function generate(isRevision) {
       body: JSON.stringify(body),
     });
     const data = await response.json();
+    const estimate = estimateDraft(data.ledger, data.callCount);
     if (data.ledger) showLedger(data.ledger);
     if (!response.ok) throw new Error(data.error || "生成に失敗しました。");
     if (typeof data.html !== "string" || !data.html) throw new Error("HTMLを受信できませんでした。");
     const choice = isRevision && brief.photoPreference !== "no" ? currentSite.choice : "auto";
     if (journeyRevision) {
       const previous = snapshot();
-      const part = body.scope || "hero";
+      const part = body.scope?.replace("-art","") || "hero";
       section.value = part === "aside" ? "story" : part;
       await displayDraft(data, data.brief || brief, choice, true, "#" + part);
       rememberEdit(previous);
@@ -871,8 +973,7 @@ async function generate(isRevision) {
       await displayDraft(data, data.brief || brief, choice);
     }
     showMessage(exampleStatus, "");
-    if (!isRevision) showMessage(byId("revision-status"), "");
-    const result = isRevision ? "修正しました。" : "生成しました。";
+    const result = isRevision ? "修正しました。" : "サイトができました。";
     const layout = data.layout;
     const inspection = !layout?.checked ? "ブラウザ確認は未実施です。" : layout.issues.length
       ? layout.issues.join("。") + "。" : "PC・タブレット・スマホ幅の画像・リンク・横幅を確認しました。";
@@ -881,23 +982,34 @@ async function generate(isRevision) {
     const proofread = data.copyWarnings?.length ? "絵と説明をご確認ください。" + data.copyWarnings.join("。") + "。"
       : data.correctionUsage ? "本文を自動校正しました。" : "";
     const tokens = data.usage.totalTokens + (data.preparationTokens || 0) + (data.reviewTokens || 0) + (data.correctionUsage?.totalTokens || 0);
-    showMessage(status, result + proofread + prepared + " 今回の使用量 " + number.format(tokens) + " トークン（記録済み）。" + inspection + (data.review || ""));
+    const calls = Number.isInteger(data.callCount) ? "API " + data.callCount + "回・" : "";
+    showMessage(status, result + "　今回 " + calls + number.format(tokens) + " トークン" + estimate + "\n"
+      + proofread + (data.review || "") + prepared + inspection);
   } catch (error) {
-    showMessage(status, error instanceof SyntaxError || error instanceof TypeError
-      ? "サーバーから結果を取得できませんでした。利用記録を確認してください。"
-      : error.message, true);
+    previewTitle.textContent = previousTitle;
+    const reason = error instanceof SyntaxError || error instanceof TypeError
+      ? "結果を受け取れませんでした。" : error.message;
+    const kept = currentSite ? "現在の版はそのままです。" : "入力内容は残っています。";
+    let usage;
     try {
       await refreshLedger();
+      usage = "API累計 " + byId("calls").textContent + " 回。"
+        + (remaining ? "再送すると別の利用になります。" : "上限に達しました。");
     } catch {
       remaining = false;
-      showMessage(byId("limits"), "最新の利用状況を取得できませんでした。接続を確認して再読み込みしてください。", true);
+      usage = "利用状況を取得できません。接続を確認してください。";
+      showMessage(byId("limits"), usage, true);
     }
+    showMessage(status, reason + " " + kept + "\n" + usage, true);
   } finally {
+    clearInterval(timer);
     byId("production-wait").hidden = true;
     byId("stage").setAttribute("aria-busy", "false");
+    canvas.inert = false;
     status.classList.remove("working");
     busy = false;
     updateControls();
+    seeResult();
   }
 }
 
@@ -910,14 +1022,48 @@ revisionForm.addEventListener("submit", (event) => {
   generate(true);
 });
 
-byId("download").addEventListener("click", () => {
-  if (!currentSite) return;
-  const url = URL.createObjectURL(new Blob([currentSite.html], { type: "text/html;charset=utf-8" }));
+function downloadFile(data, type, extension) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = (currentSite.brief.name.replace(/[^\p{L}\p{N}_-]+/gu, "-").slice(0, 60) || "site") + ".html";
+  link.download = (currentSite.brief.name.replace(/[^\p{L}\p{N}_-]+/gu, "-").slice(0, 60) || "site") + extension;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+byId("download").addEventListener("click", () => {
+  if (currentSite) downloadFile(currentSite.html, "text/html;charset=utf-8", ".html");
+});
+
+const projectFile = byId("project-file");
+const projectStatus = byId("project-status");
+byId("save-project").addEventListener("click", () => {
+  const { content, style, brief } = currentSite;
+  const { name, purpose, genre, photoPreference } = brief;
+  const project = { version: 1, brief: { name, purpose, genre, photoPreference }, content, style };
+  downloadFile(JSON.stringify(project), "application/json", ".studio.json");
+  showMessage(projectStatus, "次回はこの .studio.json を開いてください。");
+});
+byId("open-project").addEventListener("click", () => projectFile.click());
+projectFile.addEventListener("change", async () => {
+  const file = projectFile.files[0];
+  projectFile.value = "";
+  if (!file || busy || pending) return;
+  busy = true;
+  updateControls();
+  try {
+    if (file.size > limits.maxHtmlBytes) throw new Error();
+    const project = JSON.parse(await file.text());
+    if (project?.version !== 1) throw new Error();
+    const data = await studioRequest("/api/presets", { project });
+    await displayDraft(data, data.brief, "auto");
+    for (const el of [exampleStatus, generateStatus, revisionStatus]) showMessage(el, "");
+    showMessage(projectStatus, "「" + data.brief.name + "」を開きました。APIは使っていません。");
+  } catch {
+    showMessage(projectStatus, "開けませんでした。制作室で保存した .studio.json を選んでください。", true);
+  } finally {
+    busy = false;
+    updateControls();
+  }
 });
 
 function showSelectedOffer() {
@@ -1015,9 +1161,10 @@ byId("load-example").addEventListener("click", async () => {
   try {
     const data = await studioRequest("/api/examples", { id: exampleList.value });
     await displayDraft(data, data.brief, data.choice);
-    showMessage(byId("generate-status"), "");
-    showMessage(byId("revision-status"), "");
+    showMessage(generateStatus, "");
+    showMessage(revisionStatus, "");
     showMessage(exampleStatus, "「" + data.brief.name + "」を開きました。");
+    seeResult();
   } catch (error) {
     showMessage(exampleStatus, error instanceof SyntaxError || error instanceof TypeError
       ? "作例を読み込めませんでした。接続を確認してください。" : error.message, true);
@@ -1040,12 +1187,9 @@ async function refreshLedger() {
   journeyOptions = status.journeyOptions || {};
   journeyColors = status.journeyColors || {};
   byId("presets").hidden = !hasPresets;
+  byId("project-tools").hidden = !hasPresets;
   byId("new-site").hidden = !liveEnabled;
-  document.querySelector(".revision-panel").hidden = !liveEnabled;
-  if (!liveEnabled) {
-    byId("intro").textContent = hasPresets ? "作例を選んで、動きや文章を自分好みに。APIは使用しません。" : "作例のプレビューと納品を試せます。";
-    document.querySelector(".meter").hidden = true;
-  }
+  document.querySelector(".meter").hidden = !liveEnabled;
   if (design.options.length === 1) {
     if (hasPresets) {
       design.options[0].text = "おまかせ（おすすめ）";
@@ -1055,7 +1199,9 @@ async function refreshLedger() {
       design.add(new Option("自動スライド　写真で紹介", "preset-b"));
       design.add(new Option("従来の自由設計", "legacy"));
       for (const [id, name] of Object.entries(status.motifs || {})) motif.add(new Option(name, id));
-      for (const { id, name, brief } of status.presets) {
+      const featured = ["reef", "atelier", "moon-books", "branch"];
+      const rank = id => featured.includes(id) ? featured.indexOf(id) : featured.length;
+      for (const { id, name, brief } of [...status.presets].sort((a, b) => rank(a.id) - rank(b.id))) {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.sample = id;
@@ -1063,13 +1209,14 @@ async function refreshLedger() {
         genreLabel.textContent = ({ rain: "喫茶店", music: "音楽", flower: "華道", build: "建築",
           stars: "天体観測", ocean: "雑貨", film: "映画祭", food: "飲食店", salon: "美容室",
           reef: "水族館・お手本", tea: "茶寮", "ocean-luna": "水族館・Luna",
+          atelier: "美容室・没入型", "moon-books": "書店・雑誌風", branch: "華道・ポスター風",
           "sail-immersive":"ヨット・没入型", "sail-folio":"ヨット・雑誌風", "sail-poster":"ヨット・ポスター風",
           "roast-folio":"珈琲・雑誌風", "roast-poster":"珈琲・ポスター風", "roast-immersive":"珈琲・没入型",
           ikebana:"華道・Luna", vinyl:"レコード・Luna", planet:"プラネタリウム・Luna",
           books:"古書店・Luna", bread:"パン屋・Luna", inn:"温泉旅館", rhythm:"ダンス", umbrella:"雨傘", balloon:"気球" })[id] || brief?.purpose || "作例";
         button.append(genreLabel, name);
         button.addEventListener("click", () => openSample(id));
-        byId("samples").append(button);
+        samples.append(button);
       }
     }
     for (const item of status.designs) design.add(new Option(item.genre + "｜" + item.style, item.id));
@@ -1079,12 +1226,11 @@ async function refreshLedger() {
   if (selection) exampleList.value = selection;
   byId("examples").hidden = !status.examples.length;
   briefForm.hidden = !liveEnabled;
-  if (!currentSite) byId("brief-title").textContent = liveEnabled ? "どんなサイトを作りますか？" : "作例を試す";
-  showDesign();
+  if (!currentSite && !liveEnabled) byId("brief-title").textContent = "作例を試す";
   showLedger(status.ledger);
-  if (!liveEnabled && hasPresets && !currentSite) {
-    const sample = status.presets.find(item => item.id === "reef") || status.presets[0];
-    await openSample(sample.id);
+  if (hasPresets && !currentSite && !busy) {
+    expandSamples(false);
+    await openSample(samples.firstElementChild.dataset.sample, true);
   }
 }
 refreshLedger().catch(() => {

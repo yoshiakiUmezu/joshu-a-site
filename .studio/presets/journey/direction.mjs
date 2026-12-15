@@ -1,11 +1,22 @@
-import { artworkSchema, journeyOptions, journeySchema, journeyScenes, marineBrief } from './plan.mjs';
+import { artworkSchema, journeyOptions, journeySchema, journeyScenes, marineBrief, salonBrief, topic } from './plan.mjs';
 
 // Fit the choices to the available illustrations. Unknown topics use Luna's own contour.
 export function directionFor(brief, edition = 0) {
-  const subject = brief.purpose + ' ' + brief.name;
+  const subject = topic(brief);
   const formats = ['immersive','folio','poster'];
+  const mood = [brief.mood,brief.request].join(' ');
+  const requested = /没入型|没入感/.test(mood) ? 0 : /雑誌風|雑誌のよう|見開き/.test(mood) ? 1
+    : /ポスター風|ポスターのよう|縦書き/.test(mood) ? 2 : undefined;
+  const compact = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{1,3}$/u.test(brief.name.trim());
+  // Vary the opening independently of the chapter order. One cycle later
+  // the same format returns with the alternative composition.
+  let seed = 2166136261;
+  for (const char of brief.purpose+' '+brief.name) seed = Math.imul(seed ^ char.codePointAt(0),16777619) >>> 0;
+  const side = ((seed>>>6)+edition)%2 ? 'right' : 'left';
   function design(start, focus, secondary, accents, illustrations) {
-    return { format:formats[(start+edition)%3], edition, focus, secondary, accents, illustrations,
+    // Short Japanese wordmarks can anchor a vertical poster. Photo-led venues open full bleed.
+    if (compact && focus && focus!=='fish') start=2;
+    return { format:formats[requested ?? (start+edition)%3], side, edition, focus, secondary, accents, illustrations,
       custom: Boolean(brief.mood || brief.request || brief.mainColor || brief.subColor) };
   }
   if (marineBrief(brief)) return design(0, 'fish','jelly',['spark'],['octopus','nautilus','angler']);
@@ -15,17 +26,14 @@ export function directionFor(brief, edition = 0) {
   if (/レコード|アナログ盤|ジャズ|音盤|vinyl/i.test(subject)) return design(2,'vinyl','note',['spark','glyph'],['sound','light']);
   if (/お茶|茶寮|日本茶|茶園|茶房|紅茶/.test(subject)) return design(1,'leaf','petal',['grain','glyph'],['window','rain','petals']);
   if (/音楽|ライブ|楽団|楽器|ピアノ|コンサート/.test(subject)) return design(2,'note','spark',['glyph','facet'],['sound','light']);
-  if (/美容室|ヘア|サロン/.test(subject)) return design(1,'leaf','glyph',['spark','petal'],['photo']);
+  if (salonBrief(brief)) return design(0,'leaf','glyph',['spark','petal'],['photo']);
   if (/建築|設計|住宅/.test(subject)) return design(1,'facet','glyph',['spark','leaf'],['build','window','light']);
   if (/映画|上映/.test(subject)) return design(2,'spark','glyph',['facet'],['film','light']);
   if (/パン屋|ベーカリー|製パン/.test(subject)) return design(2,'bread','grain',['spark','glyph'],['window','light']);
   if (/陶芸/.test(subject)) return design(1,'glyph','grain',['spark','facet'],['window','light']);
-  if (/古書|書店|図書館|絵本|出版/.test(subject)) return design(1,'book','spark',['glyph','facet'],['clock','window']);
+  if (/古書|書店|図書館|絵本|出版/.test(subject)) return design(1,'book','spark',['glyph','facet'],['pages','window']);
   if (/温泉|旅館/.test(subject)) return design(0,'glyph','leaf',['spark','petal'],['window','rain','petals']);
   if (/ガラス工芸/.test(subject)) return design(2,'facet','spark',['glyph'],['light','window']);
-  // Include ordering so similar names and briefs within a single genre needn't share a layout.
-  let seed = 2166136261;
-  for (const char of subject) seed = Math.imul(seed ^ char.codePointAt(0),16777619) >>> 0;
   return design(seed%3);
 }
 
@@ -33,16 +41,13 @@ export function directionFor(brief, edition = 0) {
 // The editor still receives the same flat copy, separate from animation settings.
 export function chapterSchema(direction, materials) {
   const fields = { cover:{type:'string',enum:Object.keys(materials)}, ...journeySchema.properties };
-  const {focus, secondary, accents, edition, format} = direction;
+  const {focus, secondary, accents, edition, format, leadPhoto} = direction;
   const choice = values => ({type:'string',enum:values});
-  const canUsePhoto = Object.keys(materials).length>1;
-  const leadPhoto = canUsePhoto && (focus==='fish' || direction.illustrations?.includes('photo') ||
-    (focus==='coffee' && format!=='poster'));
   // A custom drawing replaces the single emblem when no specialist scene is available.
   if (direction.drawn) {
     fields.cover = choice(['graphic']);
-    fields.faq = { ...fields.faq, maxItems:2 };
   }
+  if (direction.panels?.length) fields.faq = { ...fields.faq, maxItems:2 };
   if (leadPhoto) fields.cover = choice(Object.keys(materials).filter(key=>key!=='graphic'));
   if (!direction.custom && edition!=null) {
     if (focus==='coffee' && !leadPhoto) fields.cover = choice(['graphic']);
@@ -51,12 +56,12 @@ export function chapterSchema(direction, materials) {
     if (direction.drawn && format==='immersive') fields.palette = choice(['deep','forest','indigo','ember']);
     if (edition%3===1) fields.layout = choice(['right','center']);
     if (edition%3===2) fields.layout = choice(['center','left']);
-    if (direction.drawn) fields.layout = choice([{immersive:'left',folio:'right',poster:'center'}[format]]);
+    if (direction.drawn) fields.layout = choice([direction.side]);
   }
   for (const key of ['hero','story','aside']) {
     const spec = fields[key];
     const properties = { ...spec.properties };
-    if (direction.drawn) {
+    if (direction.panels?.includes(key)) {
       const layers = artworkSchema.properties.layers;
       const props = { ...artworkSchema.properties };
       // Reserve a different opening and response on repeated one-click drafts.
@@ -73,10 +78,9 @@ export function chapterSchema(direction, materials) {
     } else if (focus) {
       // Vary the scale and the order. On a photographic cover let the primary illustration
       // appear in the next scene rather than drawing a second copy over the photograph.
-      const groups = focus==='fish' ? [accents,[focus],[secondary]]
+      const groups = focus==='fish' ? [leadPhoto?accents:[focus],[focus],[secondary]]
         : leadPhoto ? [[secondary],[focus],accents]
         : [[focus], [secondary], accents];
-      if (edition%3===2 && focus!=='fish') [groups[1],groups[2]] = [groups[2],groups[1]];
       properties.subject = choice(groups[['hero','story','aside'].indexOf(key)]);
       if (focus==='fish' && key==='story') properties.path = choice(['wave','spiral','drift']);
       if (focus==='fish' && key==='hero') properties.touch = choice(['bubbles','ripple']);
@@ -91,7 +95,7 @@ export function chapterSchema(direction, materials) {
     if (action) properties.action = choice(action);
     if (key!=='hero') {
       properties.title = { type:'string',description:'この場面の見出し。各行8字以内で2行' };
-      properties.paragraph = { type:'string',description:direction.drawn?'絵に描いた具体物と来訪者の体験を45〜75字で':'今選んだsubjectとその変化。本文45〜75字' };
+      properties.paragraph = { type:'string',description:'主役を名指しし、訪れる人が得る体験を具体的に45〜75字で。絵の解説は避ける。' };
     }
     fields[key] = { ...spec, properties, required:Object.keys(properties) };
   }
@@ -102,6 +106,13 @@ export function sceneChoices(all, direction, materials) {
   if (direction.drawn) return Object.fromEntries(['plate1','plate2','plate3'].map(id=>[id,journeyScenes[id]]));
   if (direction.focus==='fish') return Object.fromEntries(direction.illustrations.map(k=>[k,all[k]]));
   if (direction.illustrations?.includes('photo') && Object.keys(materials).length>1) return {photo:all.photo};
+  if (direction.panels?.length) {
+    const ids = direction.panels.map(key=>key==='story'?'plate2':'plate3');
+    const detail = {coffee:'cup',flower:'petals',planet:'orbit',book:'pages',vinyl:'sound',spark:'film',facet:'build',bread:'loaf'}[direction.focus];
+    if (detail) ids.unshift(detail);
+    if (direction.leadPhoto) ids.unshift('photo');
+    return Object.fromEntries(ids.map(id=>[id,journeyScenes[id]]));
+  }
   const entries = Object.entries(all).filter(([key]) =>
     key==='glyph' || (key==='photo' ? Object.keys(materials).length>1 :
       !direction.illustrations || direction.illustrations.includes(key)));

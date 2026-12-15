@@ -1,0 +1,22 @@
+.poster #contact .paper{align-content:start;row-gap:2em}
+.poster #faq{display:block}
+.poster #faq h3{margin:0;padding-bottom:1em}
+.poster #faq details{border-color:currentColor}
+.poster #faq summary span{width:auto;margin-right:1em;padding:.3em .55em;background:var(--contrast);color:var(--pop);transition:rotate .3s}
+.poster #faq details[open] span{rotate:-8deg}
+.poster #faq details p{padding-left:0}
+.poster #footer{padding-top:calc(4vw + var(--bar));border:0}
+.poster #footer .ribbon{top:0;background:var(--contrast);color:var(--pop);border-bottom:1px solid}
+.poster .rise{justify-content:start;text-align:left}
+.poster .signature{font-size:clamp(30px,5.6vw,120px);letter-spacing:0}
+.poster .seal{rotate:-9deg}
+.poster .up{margin-left:auto;padding:.6em 1.15em;background:var(--pop);color:var(--contrast);rotate:4deg;transition:rotate .45s}
+.poster .up .round{width:24px;height:26px;background:none;border:0;color:inherit}
+.poster:not(.paused) .rise:is(:hover,:focus-visible) .up{rotate:-3deg}
+.poster #footer>small.latin{margin-left:0;text-align:left}
+@media(max-width:800px){
+ .poster #footer{padding-top:calc(36px + var(--bar))}
+ .poster .rise{display:grid;grid-template-columns:auto 1fr}
+ .poster .up{grid-column:1/-1;margin:1em auto 0 0}
+}
+@media(min-width:801px){.poster .paper{grid-template-rows:auto 1fr}}
