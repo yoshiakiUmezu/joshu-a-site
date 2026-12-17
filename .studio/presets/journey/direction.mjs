@@ -1,7 +1,7 @@
 import { artworkSchema, journeyOptions, journeySchema, journeyScenes, marineBrief, salonBrief, topic } from './plan.mjs';
 
 // Fit the choices to the available illustrations. Unknown topics use Luna's own contour.
-export function directionFor(brief, edition = 0) {
+export function directionFor(brief, edition = 0, last = {}) {
   const subject = topic(brief);
   const formats = Object.keys(journeyOptions.format);
   const mood = [brief.mood,brief.request].join(' ');
@@ -14,13 +14,30 @@ export function directionFor(brief, edition = 0) {
   let seed = 2166136261;
   for (const char of brief.purpose+' '+brief.name) seed = Math.imul(seed ^ char.codePointAt(0),16777619) >>> 0;
   const side = ((seed>>>6)+edition+Math.floor(edition/formats.length))%2 ? 'right' : 'left';
+  const actions = ['dial','fold','reel'];
+  const requestedAction = /目盛り|ダイヤル|針を回す/.test(mood) ? 'dial' : /屏風|紙をひらく/.test(mood) ? 'fold' : /言葉を流す|活字リール/.test(mood) ? 'reel' : undefined;
+  const action = /時間|宿泊|旅館|観光|ホテル|キャンプ|天文|水族館|宇宙|星空|プラネタリウム|焙煎|温泉|時計/.test(subject) ? 'dial'
+    : /手順|教室|工房|工芸|体験|製作|製造|陶芸|印刷|書店|美術|博物館/.test(subject) ? 'fold'
+    : /音楽|髪|美容|画廊|ライブ|マルシェ|カフェ|レコード|雑貨|映画|ショップ/.test(subject) ? 'reel' : actions[(seed>>>9)%3];
+  // An unrelated first brief mustn't restart the previous pair. For repeats,
+  // continue from this site's own last edition, even across interleaved projects.
+  function next(options,first,prior) {
+    // Shift the actions once per full layout cycle to cover all 6 × 3 pairs.
+    const cycles = options===actions ? Math.floor(edition/formats.length) : 0;
+    if (edition && options.includes(prior)) {
+      const advance = cycles && edition%formats.length===0 ? 2 : 1;
+      return options[(options.indexOf(prior)+advance)%options.length];
+    }
+    return options[(options.indexOf(first)+cycles+(edition || Number(first===prior)))%options.length];
+  }
   function design(start, focus, secondary, accents, illustrations) {
     // Open on a choice, a scene, or a sequence of steps when it suits the visit.
     if (/上映|映画祭|展覧会|音楽祭|コンサート|ライブ|フェス|見本市|講座|マルシェ/.test(subject)) start=formats.indexOf('program');
-    else if (salonBrief(brief)||/旅館|温泉|ホテル|観光|建築|宿泊|リゾート|劇場/.test(subject)) start=formats.indexOf('cinema');
-    else if (/パン屋|ベーカリー|製パン|菓子|ジェラート|工房|工芸|雑貨|印刷/.test(subject)) start=formats.indexOf('stack');
+    else if (salonBrief(brief)||/旅館|温泉|ホテル|観光|建築|宿泊|リゾート|劇場|キャンプ/.test(subject)) start=formats.indexOf('cinema');
+    else if (/パン屋|ベーカリー|製パン|菓子|ジェラート|工房|工芸|陶芸|雑貨|印刷/.test(subject)) start=formats.indexOf('stack');
     else if (compact && focus && focus!=='fish') start=formats.indexOf('poster');
-    return { format:requested ?? formats[(start+edition)%formats.length], side, edition, focus, secondary, accents, illustrations,
+    return { format:requested ?? next(formats,formats[start],last.format),
+      instrument:requestedAction ?? next(actions,action,last.instrument), side, edition, focus, secondary, accents, illustrations,
       custom: Boolean(brief.mood || brief.request || brief.mainColor || brief.subColor) };
   }
   if (marineBrief(brief)) return design(0, 'fish','jelly',['spark'],['octopus','nautilus','angler']);

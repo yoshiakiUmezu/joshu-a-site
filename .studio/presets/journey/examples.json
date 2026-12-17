@@ -2799,5 +2799,934 @@
         }
       ]
     }
+  },
+  {
+    "id": "pottery-fold",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "陶芸教室",
+      "name": "手と土",
+      "mainColor": "#432313",
+      "subColor": "#f9ab91"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "stack",
+      "layout": "right",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M50 7 C63 7 72 13 73 25 L78 72 Q78 84 66 88 Q50 94 34 88 Q22 84 22 72 L27 25 C28 13 37 7 50 7 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "鉢を立ち上げる",
+        "caption": "Turning Clay",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {
+              "d": "M16 76 L84 76 L90 84 Q50 91 10 84 Z",
+              "color": "#304452",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M10 83 Q50 92 90 83 L88 87 Q50 97 12 87 Z",
+              "color": "#78838a",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M44 71 L56 71 L58 79 L42 79 Z",
+              "color": "#a96542",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M40 68 Q50 71 60 68 L57 76 Q50 78 43 76 Z",
+              "color": "#356d70",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M29 34 Q33 53 39 69 Q50 74 61 69 Q67 53 71 34 Q50 40 29 34 Z",
+              "color": "#277d7d",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M29 34 Q50 40 71 34 Q66 44 50 45 Q34 44 29 34 Z",
+              "color": "#174c50",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M27 33 Q50 40 73 33 L70 29 Q50 35 30 29 Z",
+              "color": "#74b3a5",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M30 29 Q50 35 70 29",
+              "color": "#d5c29a",
+              "paint": "line",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M34 49 Q50 53 66 49 M37 58 Q50 61 63 58",
+              "color": "#a8d4c2",
+              "paint": "line",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M36 43 Q39 51 40 57 M62 46 Q60 53 59 57",
+              "color": "#d1eee0",
+              "paint": "light",
+              "motion": "breathe",
+              "pivot": "center",
+              "press": "expand"
+            }
+          ],
+          "gesture": "lift",
+          "alt": "ろくろの中央に載った、口が広く胴がすぼまる青緑の鉢"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "full",
+        "action": "粘土帯を重ねる",
+        "caption": "Coil by Coil",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {
+              "d": "M27 51 Q50 57 73 51 L69 73 Q50 82 31 73 Z",
+              "color": "#a85f48",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M30 51 Q50 56 70 51 L67 58 Q50 63 33 58 Z",
+              "color": "#633d36",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M22 49 Q50 58 78 49 L75 54 Q50 64 25 54 Z",
+              "color": "#e0a47a",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M26 60 Q50 69 74 60 L72 65 Q50 75 28 65 Z",
+              "color": "#d88b68",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M30 70 Q50 78 70 70 L68 75 Q50 84 32 75 Z",
+              "color": "#c77b5d",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M27 57 Q50 66 73 57 M30 67 Q50 76 70 67",
+              "color": "#f1bd91",
+              "paint": "line",
+              "motion": "trace",
+              "pivot": "center",
+              "press": "trace"
+            },
+            {
+              "d": "M17 53 Q20 47 25 50 L29 56 Q25 60 19 58 Z",
+              "color": "#efc394",
+              "paint": "solid",
+              "motion": "swing",
+              "pivot": [
+                25,
+                55
+              ],
+              "press": "right"
+            }
+          ],
+          "gesture": "assemble",
+          "alt": "口広の粘土器に、土ひもを段々に重ねて指でなじませる"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "高台を削る",
+        "caption": "A Quiet Foot",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {
+              "d": "M25 27 Q30 48 37 70 Q50 76 63 70 Q70 48 75 27 Q50 34 25 27 Z",
+              "color": "#b96b50",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M25 27 Q50 34 75 27 Q68 38 50 39 Q32 38 25 27 Z",
+              "color": "#78483b",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M23 27 Q50 35 77 27 L74 22 Q50 29 26 22 Z",
+              "color": "#e3ae7f",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M39 68 Q50 72 61 68 L59 78 Q50 81 41 78 Z",
+              "color": "#d08a67",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                72
+              ],
+              "press": "wheel"
+            },
+            {
+              "d": "M8 83 L50 63 L54 68 L12 89 Z",
+              "color": "#9b6844",
+              "paint": "solid",
+              "motion": "swing",
+              "pivot": [
+                48,
+                66
+              ],
+              "press": "right"
+            },
+            {
+              "d": "M47 65 Q50 56 60 55 Q64 57 59 66 L53 71 Z",
+              "color": "#d5c49a",
+              "paint": "solid",
+              "motion": "swing",
+              "pivot": [
+                48,
+                66
+              ],
+              "press": "right"
+            },
+            {
+              "d": "M41 69 Q50 72 59 69",
+              "color": "#f0c298",
+              "paint": "line",
+              "motion": "trace",
+              "pivot": [
+                50,
+                70
+              ],
+              "press": "trace"
+            }
+          ],
+          "gesture": "shine",
+          "alt": "裏返した鉢の底を木べらで削り、高台の形を整える"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてでも器を作れますか？",
+          "a": "まずは、ろくろで形を広げるか、粘土を重ねる手びねりにするかを考えてみてください。どちらの方法を体験できるかは、申し込み前に教室へご確認ください。"
+        },
+        {
+          "q": "服装や持ち物は何を準備すればよいですか？",
+          "a": "土がついても差し支えない服装を選び、爪は短めに整えておくと手元を動かしやすくなります。道具や持ち物の指定がある場合は、教室の案内に合わせてください。"
+        }
+      ],
+      "instrument": "fold",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "手と土",
+      "headline": "土を立てる\n手で見つける",
+      "lead": "ろくろの上で土が器へ変わる瞬間から、手びねりや高台削りの手応えまで。作り方の違いをたどります。",
+      "collection": "作り方を選ぶ",
+      "intro": "ろくろ、手びねり、削り。手の動きで変わる器づくりを見比べます。",
+      "storyTitle": "帯を重ねて\n器をつくる",
+      "story": "土をひも状にのばし、器の縁へ一段ずつ重ねます。指で継ぎ目をなじませると、積み上げた跡が器の表情になります。",
+      "asideTitle": "底を整えて\n器を仕上げる",
+      "aside": "器を裏返し、底に残す部分を見極めて削ると、高台の形が現れます。削りくずの手応えから、土の乾き具合にも気づけます。",
+      "contactTitle": "体験を考える",
+      "contact": "ろくろの回転に惹かれるか、粘土を重ねる手仕事に惹かれるか。気になる作り方を一つ決め、教室の案内で体験できる内容や準備を確かめてみてください。",
+      "footer": "土に触れる時間が、いつもの器を眺める目も変えてくれます。",
+      "items": [
+        {
+          "label": "ろくろ",
+          "title": "回転に合わせて土を引き上げる",
+          "subtitle": "形の変化を手の中心で追う",
+          "body": "ろくろの回転と指の圧がそろうと、土の塊が少しずつ器の胴へ変わります。口を広げるか、胴をふくらませるかで、同じ土から違う表情が生まれます。",
+          "meta": "形を整える動きに注目",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "手びねり",
+          "title": "粘土を重ねて器を育てる",
+          "subtitle": "積み目をなじませる指先",
+          "body": "ひも状にした粘土を底のまわりへ重ね、指で継ぎ目をつなぎます。段を残せば手仕事らしさが際立ち、丁寧になじませれば輪郭がなめらかになります。",
+          "meta": "積む順と継ぎ目を見る",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "高台削り",
+          "title": "器の裏に足をつくる",
+          "subtitle": "残す土を見極める仕上げ",
+          "body": "器の底を削ると、置いたときに支える高台が現れます。削る量によって底の厚みや持ち上げたときの印象が変わるため、器を裏返すと作り手の工夫に出会えます。",
+          "meta": "底から使い心地を考える",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "器のどこに惹かれる？",
+        "steps": [
+          {
+            "label": "口縁",
+            "title": "手の跡が残る",
+            "body": "縁を指でゆっくり押し広げると、厚みのわずかな違いが口当たりや姿の印象を左右します。"
+          },
+          {
+            "label": "胴",
+            "title": "土が立つ形",
+            "body": "ろくろの上で土を中心に寄せ、上へ引き上げる動きを思い浮かべると、器の高さとふくらみの関係が見えてきます。"
+          },
+          {
+            "label": "高台",
+            "title": "底に現れる工夫",
+            "body": "器を裏返して底の形を見ると、置いたときの安定感や、器を持ち上げる指のかかり方にも目が向きます。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "camp-dial",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "森のキャンプ場",
+      "name": "ひとつ火",
+      "mainColor": "#134333",
+      "subColor": "#f9b891"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "cinema",
+      "layout": "left",
+      "palette": "forest",
+      "meter": "progress",
+      "glyph": "M50 8 C43 20 30 29 35 43 C24 38 17 49 21 60 C26 73 39 78 50 76 C65 77 79 67 78 54 C77 43 68 37 65 27 C58 33 57 40 58 45 C49 39 55 25 50 8 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "scatter",
+        "pace": "flow",
+        "density": "full",
+        "action": "火を灯す",
+        "caption": "First Flame",
+        "artwork": {
+          "effect": "burst",
+          "layers": [
+            {
+              "d": "M5 47 L12 30 L18 44 L26 22 L34 46 L43 28 L50 46 L60 25 L68 45 L78 23 L86 46 L94 30 L98 50 Z",
+              "color": "#24483c",
+              "paint": "solid",
+              "motion": "breathe",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M8 25 Q18 15 28 22 Q36 13 44 22 M61 20 Q72 12 82 19 Q90 13 96 21",
+              "color": "#66845d",
+              "paint": "line",
+              "motion": "wave",
+              "pivot": "center",
+              "press": "trace"
+            },
+            {
+              "d": "M23 76 Q29 68 36 73 L39 81 Q31 84 24 81 Z M63 74 Q71 67 78 73 L81 81 Q71 84 64 81 Z",
+              "color": "#68776d",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M27 75 L39 59 Q43 57 46 61 L34 79 Z",
+              "color": "#765039",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M71 76 L59 59 Q56 57 52 61 L64 80 Z",
+              "color": "#98613b",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M36 67 L40 63 M62 68 L58 64",
+              "color": "#d09a5d",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "trace"
+            },
+            {
+              "d": "M50 69 C39 66 38 57 43 49 C46 44 48 40 47 34 C57 41 57 48 55 52 C63 48 63 41 62 38 C72 49 69 61 63 66 C60 69 55 70 50 69 Z",
+              "color": "#e87936",
+              "paint": "solid",
+              "motion": "wave",
+              "pivot": [
+                50,
+                68
+              ],
+              "press": "up"
+            },
+            {
+              "d": "M51 66 C45 63 47 57 50 53 C51 51 52 48 51 46 C58 51 60 57 57 62 C56 65 54 66 51 66 Z",
+              "color": "#ffd16b",
+              "paint": "solid",
+              "motion": "breathe",
+              "pivot": [
+                51,
+                65
+              ],
+              "press": "expand"
+            },
+            {
+              "d": "M39 45 C37 43 38 40 40 38 M65 36 C63 34 64 31 66 29 M47 27 C45 25 46 22 48 20",
+              "color": "#ffd77d",
+              "paint": "light",
+              "motion": "rise",
+              "pivot": "start",
+              "press": "trace"
+            },
+            {
+              "d": "M35 42 C33 40 34 38 36 37 M69 31 C67 29 68 27 70 26",
+              "color": "#f6a34e",
+              "paint": "light",
+              "motion": "rise",
+              "pivot": "start",
+              "press": "trace"
+            }
+          ],
+          "gesture": "shine",
+          "alt": "交差した薪の上で橙と金の炎が揺れる焚き火"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "ケトルを持ち上げる",
+        "caption": "Kettle Song",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {
+              "d": "M51 19 C43 14 47 8 53 7 M61 23 C68 18 64 13 60 11",
+              "color": "#c8dbc0",
+              "paint": "line",
+              "motion": "rise",
+              "pivot": "start",
+              "press": "trace"
+            },
+            {
+              "d": "M49 29 Q54 24 59 29 L58 32 L50 32 Z",
+              "color": "#c59a60",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M35 43 Q25 39 15 43 L7 49 Q19 46 34 51 Z",
+              "color": "#283b36",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M34 42 Q34 34 43 33 L63 33 Q73 37 74 49 L72 68 Q68 76 53 77 Q38 76 33 68 Z",
+              "color": "#253b36",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M39 42 Q53 37 68 42",
+              "color": "#d3aa6b",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "trace"
+            },
+            {
+              "d": "M64 39 C83 34 87 46 82 61 C80 68 76 70 72 68",
+              "color": "#a87848",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M36 78 Q53 74 72 78",
+              "color": "#e79a45",
+              "paint": "light",
+              "motion": "breathe",
+              "pivot": "center",
+              "press": "expand"
+            }
+          ],
+          "gesture": "lift",
+          "alt": "黒いケトルから湯気が立ち、細い注ぎ口が左へ伸びる"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "quick",
+        "density": "full",
+        "action": "道標を回す",
+        "caption": "Fork in Woods",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {
+              "d": "M45 22 Q50 20 55 22 L57 84 Q50 88 43 84 Z",
+              "color": "#536c4b",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M45 25 L48 24 L49 83 L45 84 Z",
+              "color": "#8a9a66",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M49 31 L77 31 L77 25 L91 38 L77 51 L77 45 L49 45 Z",
+              "color": "#c99a59",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                38
+              ],
+              "press": "right"
+            },
+            {
+              "d": "M49 48 L23 48 L23 42 L9 55 L23 68 L23 62 L49 62 Z",
+              "color": "#b77c43",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M49 65 L72 65 L72 59 L87 72 L72 85 L72 79 L49 79 Z",
+              "color": "#d9b477",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M49 31 L77 31 L77 25 L91 38 L77 51 L77 45 L49 45 Z M49 48 L23 48 L23 42 L9 55 L23 68 L23 62 L49 62 Z M49 65 L72 65 L72 59 L87 72 L72 85 L72 79 L49 79 Z",
+              "color": "#704d32",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M55 35 L72 35 M28 53 L44 53 M55 69 L68 69",
+              "color": "#f0d49c",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            }
+          ],
+          "gesture": "spin",
+          "alt": "太い苔色の幹に三枚の矢印板が異なる方向を向いて重なる道標"
+        }
+      },
+      "faq": [
+        {
+          "q": "キャンプが初めてでも楽しめますか？",
+          "a": "まずは焚き火を眺めたり、ケトルで湯を沸かしたり、ひとつの動作から始めてみてください。森で過ごす時間に合わせて、無理のない順番を選べます。"
+        },
+        {
+          "q": "何を持っていくか迷ったら？",
+          "a": "過ごす時間と季節を基準に、必要な衣類や雨具、飲み物などを考えると選びやすくなります。火の扱い方や利用条件は、出発前にキャンプ場の案内でご確認ください。"
+        }
+      ],
+      "instrument": "dial",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "Forest Camping",
+      "headline": "火を囲む夜\n森が目覚める",
+      "lead": "薪の炎を囲む夜から、湯気の立つ朝へ。森の時間に合わせて、ひとつずつ過ごし方を見つけます。",
+      "collection": "過ごし方",
+      "intro": "焚き火、朝の湯沸かし、森の小道。気分に合わせて一日の場面を選べます。",
+      "storyTitle": "湯気の向こう\n朝が動き出す",
+      "story": "冷えた森の朝、ケトルの湯が沸く音を聞きながら、火のそばで一杯の支度を。湯気が流れる先まで、静かな時間が続きます。",
+      "asideTitle": "分かれ道で\n足を止める",
+      "aside": "森の小道が二手に分かれたら、道標の向きをたどって次の景色を選びます。急がず歩けば、鳥の声や葉ずれが道の手がかりに。",
+      "contactTitle": "行き方を決める",
+      "contact": "焚き火を囲む夜にするか、朝の森を歩くか。過ごしたい時間を一つ決めて、季節に合う服装と必要な持ち物を整えてみてください。",
+      "footer": "森の火を囲む時間は、周囲の環境と安全への配慮とともに。利用前に現地の案内をご確認ください。",
+      "items": [
+        {
+          "label": "夜を囲む",
+          "title": "薪の炎を眺める夜",
+          "subtitle": "火のそばで、話す時間も黙る時間も",
+          "body": "夕暮れに焚き火のそばへ腰を下ろし、揺れる炎を眺める。薪が燃える音を聞きながら過ごせば、話の途切れた間まで心地よい夜の一部になります。",
+          "meta": "夜の過ごし方",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "朝を淹れる",
+          "title": "湯気を待つ森の朝",
+          "subtitle": "一杯の支度から、ゆっくり始める",
+          "body": "朝の冷気のなかでケトルを火にかけ、湯が沸く音を待つ。湯気の立つ一杯を手にすれば、歩き出す前の短い休息が、森の朝を覚えておく時間になります。",
+          "meta": "朝の支度",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "道を選ぶ",
+          "title": "木立の先へ歩く",
+          "subtitle": "分かれ道で、次の景色を選ぶ",
+          "body": "森の小道が分かれる場所で道標を見て、歩く先を決める。足元の土や葉の感触を確かめながら進むと、同じ森でも曲がる先ごとに違う気配に出会えます。",
+          "meta": "森の散策",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "火の時間を選ぶなら？",
+        "steps": [
+          {
+            "label": "熾火",
+            "title": "じっくり温める",
+            "body": "火が落ち着いた頃を思い浮かべ、ゆっくり過ごす支度を。炎の勢いより、長く火のそばにいたい夜に向きます。"
+          },
+          {
+            "label": "炎",
+            "title": "手をかざして休む",
+            "body": "薪が燃える時間を中心に予定を組み、火のそばで一息。夕暮れから夜へ移る森の気配を、腰を落ち着けて味わえます。"
+          },
+          {
+            "label": "朝火",
+            "title": "湯を沸かして出発",
+            "body": "朝の一杯を先に決め、湯を沸かす時間を歩き出す目安に。冷たい空気のなか、森の小道へ気持ちよく踏み出せます。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "records-reel",
+    "motif": "beat",
+    "brief": {
+      "genre": "other",
+      "purpose": "レコード店",
+      "name": "針音",
+      "mainColor": "#4c1c29",
+      "subColor": "#ffc371"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "center",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M 50 8 C 73 8 92 27 92 50 C 92 73 73 92 50 92 C 27 92 8 73 8 50 C 8 27 27 8 50 8 Z",
+      "hero": {
+        "subject": "vinyl",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "full",
+        "action": "針を落とす",
+        "caption": "First Groove"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "針を進める",
+        "caption": "Needle Trace",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {
+              "d": "M15 50 C15 30 30 15 50 15 C70 15 85 30 85 50 C85 70 70 85 50 85 C30 85 15 70 15 50 Z",
+              "color": "#20283a",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M17 50 C17 32 32 17 50 17 C68 17 83 32 83 50 C83 68 68 83 50 83 C32 83 17 68 17 50 Z",
+              "color": "#8792a1",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M20 50 C20 33 33 20 50 20 C67 20 80 33 80 50 C80 67 67 80 50 80 C33 80 20 67 20 50 Z",
+              "color": "#111827",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M27 50 C27 37 37 27 50 27 C63 27 73 37 73 50 C73 63 63 73 50 73 C37 73 27 63 27 50 Z M32 50 C32 40 40 32 50 32 C60 32 68 40 68 50 C68 60 60 68 50 68 C40 68 32 60 32 50 Z M37 50 C37 43 43 37 50 37 C57 37 63 43 63 50 C63 57 57 63 50 63 C43 63 37 57 37 50 Z",
+              "color": "#778498",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M41 50 C41 45 45 41 50 41 C55 41 59 45 59 50 C59 55 55 59 50 59 C45 59 41 55 41 50 Z",
+              "color": "#ed9e53",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M78 20 C74 27 70 34 67 41 C65 46 62 49 58 51 L55 48 C60 45 62 42 64 37 C67 30 70 24 73 18 Z",
+              "color": "#d6d4cc",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                78,
+                20
+              ],
+              "press": "right"
+            },
+            {
+              "d": "M55 48 L59 51 L52 56 Z",
+              "color": "#f3bd60",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                78,
+                20
+              ],
+              "press": "right"
+            }
+          ],
+          "gesture": "travel",
+          "alt": "黒い溝のあるレコードに、銀色のアームと針が触れる。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "盤を引き出す",
+        "caption": "Sleeve Choice",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {
+              "d": "M 17 12 L 76 12 L 76 88 L 17 88 Z",
+              "color": "#283955",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "start",
+              "press": "hold"
+            },
+            {
+              "d": "M 17 12 L 24 16 L 24 91 L 17 88 Z",
+              "color": "#d7814d",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "start",
+              "press": "hold"
+            },
+            {
+              "d": "M 38 24 C 56 24 71 39 71 57 C 71 75 56 90 38 90 C 20 90 8 75 8 57 C 8 39 20 24 38 24 Z",
+              "color": "#242d3c",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M 38 31 C 52 31 64 43 64 57 C 64 71 52 83 38 83 C 24 83 15 71 15 57 C 15 43 24 31 38 31 Z",
+              "color": "#c88c5e",
+              "paint": "line",
+              "motion": "breathe",
+              "pivot": "center",
+              "press": "expand"
+            },
+            {
+              "d": "M 33 52 C 33 49 35 47 38 47 C 41 47 43 49 43 52 C 43 55 41 57 38 57 C 35 57 33 55 33 52 Z",
+              "color": "#e7c477",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "center",
+              "press": "up"
+            }
+          ],
+          "gesture": "lift",
+          "alt": "紺色のレコードジャケットから金色の盤を引き出す"
+        }
+      },
+      "faq": [
+        {
+          "q": "レコードを初めて選ぶなら、何を手がかりにすればいいですか？",
+          "a": "まずは好きな音楽のジャンルや、聴きたい場面を手がかりにしてみてください。軽やかな時間にしたいのか、腰を据えて聴きたいのかを決めると、候補を比べやすくなります。"
+        },
+        {
+          "q": "プレーヤーを持っていなくても楽しめますか？",
+          "a": "レコードはプレーヤーで再生する音楽メディアです。聴くために必要な機材がそろっているか確認してから選ぶと安心です。ジャケットや盤そのものに惹かれる一枚を探す楽しみもあります。"
+        }
+      ],
+      "instrument": "reel",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "RECORD SHOP",
+      "headline": "針が触れる\n音が巡る",
+      "lead": "針が溝に触れ、静けさの中から音が立つ。針音で、いま聴きたい一枚を探しませんか。",
+      "collection": "盤を選ぶ",
+      "intro": "気分と聴く場面を手がかりに、盤との出会いを楽しんでください。",
+      "storyTitle": "溝をたどる\n音の手触り",
+      "story": "針が溝を追うあいだ、レコードの表面から細かな音が立ち上がります。気になる一枚は、まず針が盤に触れる瞬間から聴いてみてください。",
+      "asideTitle": "棚から選ぶ\n一枚を迎える",
+      "aside": "ジャケットを手に取ると、棚の中の一枚が今日の気分に近づきます。まずは惹かれた表紙を選び、盤を取り出すところから始めてください。",
+      "contactTitle": "選び方の手がかり",
+      "contact": "気になるジャンルと、聴きたい場面をひとつ決めてみてください。候補を比べるときは「どんな気分で針を落としたいか」を問いにすると選びやすくなります。",
+      "footer": "針音。レコードとの出会いを、あなたの聴きたい気分から。",
+      "items": [
+        {
+          "label": "針を落とす",
+          "title": "一音目に耳を澄ます",
+          "subtitle": "静けさから音が立つ瞬間",
+          "body": "プレーヤーの前で針を盤に近づけると、溝をたどる音が始まります。好きな曲を聴くときも、最初の一音を待つひとときが、再生ボタンとは違う楽しみになります。",
+          "meta": "聴き始めの場面から選ぶ",
+          "scene": "sound",
+          "art": "graphic"
+        },
+        {
+          "label": "盤を見比べる",
+          "title": "溝の向こうの一枚",
+          "subtitle": "ジャケットと盤を手がかりに",
+          "body": "棚の前では、まず目に留まったジャケットを手に取ってみてください。表題や曲目を眺め、聴きたい気分と重なるかを考えると、知らない一枚にも手を伸ばしやすくなります。",
+          "meta": "気分と曲目を照らし合わせる",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "手入れを知る",
+          "title": "長く聴くために",
+          "subtitle": "再生前の小さな習慣",
+          "body": "盤を扱うときは、溝に触れないよう縁を持つのが基本です。聴き終えたらジャケットに戻し、ほこりや傷を避けて保管する。丁寧な扱いが、次に針を落とす楽しみにつながります。",
+          "meta": "盤の持ち方と保管を意識",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "今の気分に近いのは？",
+        "steps": [
+          {
+            "label": "静かな",
+            "title": "細部まで耳を澄ます",
+            "body": "静かな時間に聴く一枚を選ぶなら、音の隙間や余韻に注目。落ち着いて聴ける場面を思い浮かべて、気になる盤を探してみてください。"
+          },
+          {
+            "label": "軽やか",
+            "title": "足取りに合う音を",
+            "body": "家事や支度の時間に聴くなら、気分が弾む音を手がかりに。思わず動きたくなる一枚を選ぶと、いつもの時間に音楽が加わります。"
+          },
+          {
+            "label": "じっくり",
+            "title": "一面を通して味わう",
+            "body": "まとまった時間があるなら、盤の一面を通して聴く楽しみを。途中で切り替えずに耳を預けると、曲と曲のつながりにも気づけます。"
+          }
+        ]
+      }
+    }
   }
 ]

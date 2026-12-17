@@ -9,6 +9,7 @@ export function chapterOrder(format) {
 
 export const journeyOptions = {
   format:{ immersive:'没入型', folio:'雑誌風', poster:'ポスター風', cinema:'シネマ', program:'プログラム', stack:'重ね紙' },
+  instrument:{dial:'目盛りを回す',fold:'屏風をひらく',reel:'言葉を流す',none:'この章を表示しない'},
   gallery:{auto:'ページに合わせる',orbit:'軌道を回す',leaf:'ページをめくる',fan:'束から引き出す'},
   layout:{ left:'左に見出し', right:'右に見出し', center:'中央に見出し' },
   palette:{ deep:'深い青', indigo:'夜の紫', forest:'森の緑', ember:'熾火の赤', paper:'明るい紙' },
@@ -163,9 +164,10 @@ function validate(value, spec) {
 export function validateJourney(value) {
   if (typeof value?.enabled !== 'boolean') fail();
   const plan = validate(value,fields);
-  if (value.gallery!==undefined) {
-    if (typeof value.gallery!=='string'||!Object.hasOwn(journeyOptions.gallery,value.gallery)) fail();
-    plan.gallery=value.gallery;
+  for (const key of ['gallery','instrument']) {
+    if (value[key]===undefined) continue;
+    if (typeof value[key]!=='string'||!Object.hasOwn(journeyOptions[key],value[key])) fail();
+    plan[key]=value[key];
   }
   const format = value.format ?? 'immersive';
   if (typeof format !== 'string' || !Object.hasOwn(journeyOptions.format, format)) fail();

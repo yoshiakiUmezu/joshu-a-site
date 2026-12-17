@@ -4,6 +4,7 @@
  [data-effect=wipe]{--entry:unmask-type}
  [data-effect=rhythm]{--entry:step-type}
  body.js:not(.paused) [data-effect] :is(.brand,nav a,h1 i,.scene-text.in h2 b,.in .atlas-head h2,.in article:not([hidden]) h3,.title.in h2,.in .routes a,details[open] p),
+ body.js:not(.paused) #experience.entered[data-effect] :is(h2,.selected h3),
  body.js:not(.paused) #footer.in[data-effect] .signature{
    animation:var(--entry) .94s var(--ease) calc(.06s + var(--n,0)*45ms) backwards!important
  }

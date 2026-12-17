@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { transformSync } from 'esbuild';
 import { MAX_HTML_BYTES } from '../../engine.mjs';
 import { artwork } from '../render.mjs';
 import { scene, sceneNames, sceneCSS } from '../scenes.mjs';
@@ -8,15 +9,19 @@ import { chapterOrder } from './plan.mjs';
 const read = file => readFileSync(new URL(file, import.meta.url));
 const source = file => read(file).toString().replaceAll('\r\n','\n');
 // Keep room for the cover. Only trust hashes of these local script combinations.
-function bundle(extra) {
+function bundle(extra, interactive) {
   const files = ['motion.js',...extra,'objects.js','stage.js','ui.js'];
-  const script = "(()=>{\n'use strict';\n" + files.map(source).join('\n').replace(/^[ \t]+/gm,'').replace(/^\/\/.*\n/gm,'') + '\n})();';
+  if (interactive) files.push('experience.js');
+  // Minify the fixed local scripts once at startup, before hashing. No project
+  // data, uploaded files or model text pass through the build tool.
+  const script = transformSync("(()=>{\n'use strict';\n"+files.map(source).join('\n')+'\n})();',
+    {target:'es2022',minify:true,charset:'utf8'}).code;
   const hash = "'sha256-" + createHash('sha256').update(script).digest('base64') + "'";
   return {script,hash};
 }
 const sea = ['medusa.js','specimens.js'];
-const scripts = [[],sea].map(files=>[bundle(files),bundle([...files,'kinetic.js'])]);
-export const journeySources = scripts.flat().map(item=>item.hash).join(' ');
+const scripts = [false,true].map(on=>[[],sea].map(files=>[bundle(files,on),bundle([...files,'kinetic.js'],on)]));
+export const journeySources = scripts.flat(2).map(item=>item.hash).join(' ');
 const css = ['page.css','specimens.css','themes.css','still.css'].map(source).join('\n')
   .replace('@SPACE@',read('space.woff2').toString('base64'));
 const editions = { immersive:'', folio:source('folio.css'), poster:source('poster.css') };
@@ -28,6 +33,8 @@ const wordmarkCSS = source('wordmark.css');
 const spotlightCSS = source('spotlight.css');
 const endings = Object.fromEntries(Object.keys(editions).map(format=>[format,source(`ending-${format}.css`)]));
 const layouts = { cinema:source('cinema.css'), program:source('program.css'), stack:source('stack.css') };
+const experienceCSS = source('experience.css');
+const instruments = { dial:source('experience-dial.css'), fold:source('experience-fold.css'), reel:source('experience-reel.css') };
 const license = source('FONT-LICENSE.txt').replace(/-{2,}/g,'—');
 const icons = source('icons.svg');
 const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -78,6 +85,31 @@ function luminance(hex) {
   return .2126*r + .7152*g + .0722*b;
 }
 
+function experienceChapter({ title, steps }, instrument, effect) {
+  const [labelText,hint] = {
+    dial:['On the dial','針を動かす、または言葉を選ぶ'],
+    fold:['Folding screen','気になる一枚をひらく'],
+    reel:['Type reel','横にスワイプ、または言葉を選ぶ'],
+  }[instrument];
+  const dial = instrument==='dial';
+  // Use graphemes so a combining mark never flips separately from its letter.
+  const glyphs = instrument==='reel' && new Intl.Segmenter('ja');
+  const band = word => `<div class="ex-type" aria-hidden="true" style="--chars:${word.length}"><span>${
+    [...glyphs.segment(word)].map(({segment},i)=>`<i style="--j:${i}">${esc(segment)}</i>`).join('')
+  }</span></div>`;
+  return `<section id="experience" class="ex-${instrument}" aria-labelledby="ex-title" data-no="04" data-current="0"${effect}>
+  <div class="ex-head">${label('04',labelText)}<h2 id="ex-title">${esc(title)}</h2><p class="ex-hint">${hint}</p></div>
+  <div class="ex-track">
+    ${dial?'<div class="ex-wheel" aria-hidden="true"><div class="ex-arc"></div><i></i><b>01</b><span>01</span><span>02</span><span>03</span></div>':''}
+    ${steps.map((step,i)=>`<div class="ex-part${i?'':' selected'}" style="--i:${i}">
+      ${glyphs?band(step.label):''}
+      <button class="ex-key" type="button" aria-pressed="${!i}" aria-controls="ex-${i}"><small class="latin">${num(i+1)}</small><span>${esc(step.label)}</span></button>
+      <div class="ex-copy" id="ex-${i}"${i?' hidden':''}><h3>${esc(step.title)}</h3><p>${esc(step.body)}</p></div>
+    </div>`).join('')}
+  </div>
+</section>`;
+}
+
 export function renderJourney({ brief, content:c, style }) {
   const { journey:j, mainColor, subColor, motion } = style;
   const { layout, meter, glyph, format='immersive' } = j;
@@ -101,7 +133,8 @@ export function renderJourney({ brief, content:c, style }) {
   const underwater = chapters.some(ch=>ch.subject==='jelly') ||
     items.some(item=>['octopus','nautilus','angler'].includes(item.scene));
   const customDrawing = chapters.some(ch=>ch.subject==='glyph' && ch.artwork);
-  const {script,hash} = scripts[Number(underwater)][Number(customDrawing)];
+  const experience = Boolean(c.experience && j.instrument!=='none');
+  const {script,hash} = scripts[Number(experience)][Number(underwater)][Number(customDrawing)];
   const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src ${hash}; base-uri 'none'; form-action 'none'`;
   const parts = brief.name.split(/\s+/);
   const tag = parts.length>1 && /[^\x00-\x7f]/.test(parts[0]) ? parts.shift() : brief.purpose;
@@ -122,6 +155,7 @@ export function renderJourney({ brief, content:c, style }) {
     style.effects?.[key] && style.effects[key]!=='auto' ? ` data-effect="${style.effects[key]}"` : '';
   const spotlight = drawn && format==='immersive' && layout!=='center' && j.hero.subject==='glyph';
   const order = chapterOrder(format);
+  const endNumber = experience ? '05' : '04';
   const number = id => num(order.indexOf(id)+1);
   // Show the same drawing before the first frame, without a script, or after
   // a lost canvas. Reuse the index image when it contains this illustration.
@@ -197,6 +231,7 @@ ${endingCSS}
 ${layouts[format] ?? endings[format]}${longMark ? wordmarkCSS : ''}
 ${items.some(item=>Object.hasOwn(sceneNames,item.scene)) ? sceneCSS : ''}
 ${Object.values(style.effects ?? {}).some(value=>value!=='auto') ? typeCSS : ''}
+${experience ? experienceCSS + instruments[j.instrument] : ''}
 :root{--main:${mainColor};--sub:${subColor};--cyan:${accent};--photo:${style.image ? `url("${style.image}")` : `var(--art-${cover},none)`};`;
   const tail = `}</style></head>
 <body class="${format} tone-${palette} align-${layout} ${cover==='graphic'?'abstract':style.image?'custom':''} ${motion.collection?'move':''}${drawn?' drawn':''}" data-plan="${esc(JSON.stringify(plan))}">
@@ -205,6 +240,7 @@ ${icons}
 <header id="header"${effect('header')}>${brand}
   <nav id="links" aria-label="メインメニュー">
     ${order.filter(id=>id!=='aside').map(id=>`<a href="#${id}">${links[id]}</a>`).join('')}
+    ${experience ? '<a href="#experience">体験する</a>' : ''}
     <a href="#faq">よくあるご質問</a><a href="#contact" class="guide">${esc(c.contactTitle)} ${arrow}</a>
   </nav>
   <button class="pause" aria-label="動きを止める" aria-pressed="false"><span></span></button>
@@ -228,10 +264,11 @@ ${icons}
     chapter(id,c.storyTitle,c.story,'summon'):chapter(id,c.asideTitle,c.aside,'shine')).join('\n  ')}
 
 </div>
-<section id="contact" aria-labelledby="guide-title" data-no="04"${effect('contact')}>
+${experience ? experienceChapter(c.experience,j.instrument,effect('experience')) : ''}
+<section id="contact" aria-labelledby="guide-title" data-no="${endNumber}"${effect('contact')}>
   ${format==='immersive' ? '<svg class="surf" preserveAspectRatio="none" viewBox="0 0 1200 90" aria-hidden="true"><path d="M0 42C350 145 794 -44 1200 30V90H0Z"/></svg>' : ''}
   <div class="paper">
-    <div class="title reveal">${label('04','Information')}<h2 id="guide-title">${text(c.contactTitle)}</h2></div>
+    <div class="title reveal">${label(endNumber,'Information')}<h2 id="guide-title">${text(c.contactTitle)}</h2></div>
     <div class="guide-text reveal"><p>${text(c.contact)}</p>
       <div class="routes">${items.map((item,i)=>`<a href="#collection" data-page="${i}"><small class="latin">${num(i+1)}</small>${esc(item.label.replace(/^\d+[.．｜|、\s]+/, '')||item.title)}${arrow}</a>`).join('')}</div>
       ${style.email ? `<div class="inquiry">お問い合わせ<a href="mailto:${esc(style.email)}">${esc(style.email)}</a></div>` : ''}

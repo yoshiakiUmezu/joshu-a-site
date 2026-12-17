@@ -133,6 +133,14 @@
               <div id="formats" role="group" aria-label="動く物語の見せ方"></div>
             </div>
             <button type="button" class="quiet" id="shuffle-layout">別の組み合わせを試す</button>
+            <div id="experience-picks" hidden>
+              <div class="edit-row"><strong>選んで体験</strong><button type="button" class="quiet" data-instrument="none">この章を隠す</button></div>
+              <div id="instruments" role="group" aria-label="体験のしかた">
+                <button type="button" class="secondary" data-instrument="dial">針を回す</button>
+                <button type="button" class="secondary" data-instrument="fold">紙をひらく</button>
+                <button type="button" class="secondary" data-instrument="reel">言葉を流す</button>
+              </div>
+            </div>
             <div class="color-fields">
               <div>
                 <label for="edit-mainColor">メインの色</label>
@@ -156,6 +164,7 @@
               <option value="hero" selected>02　表紙</option>
               <option value="collection">03　ラインナップ</option>
               <option value="story">04　詳しい紹介</option>
+              <option value="experience" hidden>05　選んで体験</option>
               <option value="contact">05　お問い合わせ</option>
               <option value="footer">06　フッター</option>
             </select>
@@ -262,6 +271,7 @@
               <option value="story">本文</option>
               <option value="aside">補足</option>
               <option value="collection">ラインナップ</option>
+              <option value="experience">選んで体験</option>
               <option value="contact">案内とよくある質問</option>
               <option value="footer">フッター</option>
               <option value="hero-art" hidden>表紙の絵</option>

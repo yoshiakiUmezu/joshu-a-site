@@ -1,0 +1,36 @@
+.ex-dial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);column-gap:5vw;padding:clamp(68px,8vw,175px) 7vw;border-block:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.ex-dial:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse closest-side at 28% 56%,color-mix(in srgb,var(--ex-pop) 13%,transparent),transparent);transform:translateX(calc((var(--pos) - 1)*9%));transition:transform 1s var(--ease)}
+.ex-dial .ex-head{grid-area:1/2;align-self:end}
+.ex-dial .ex-hint{opacity:.86}
+.ex-wheel{position:absolute;left:5vw;top:50%;width:min(44vw,78%);aspect-ratio:1;border-radius:50%;translate:0 -50%;color:var(--ex-pop);container-type:inline-size;--turn:calc((var(--pos) - 1)*60deg + (var(--visit) - 1)*90deg)}
+/* The numbered arc needs both axes. Leave the lower half free to scroll. */
+.ex-arc{position:absolute;inset:0 0 50%;z-index:2;border-radius:50% 50% 0 0 / 100% 100% 0 0;cursor:grab;touch-action:pinch-zoom}
+.ex-arc:active{cursor:grabbing}
+.ex-wheel:before,.ex-wheel:after,.ex-wheel i:before,.ex-wheel i:after{content:"";position:absolute;inset:0;border-radius:50%}
+.ex-wheel:before{background:repeating-conic-gradient(currentColor 0 .33deg,transparent .5deg 3deg);mask:radial-gradient(closest-side,transparent 88%,#000 88%);rotate:calc(var(--turn)*-.5);transition:rotate .9s var(--ease)}
+.ex-wheel:after{margin:9%;background:repeating-radial-gradient(circle closest-side,currentColor 0 1px,transparent 1px 11%);opacity:.18}
+.ex-wheel i{position:absolute;inset:0;rotate:var(--turn);transition:rotate .95s cubic-bezier(.23,.9,.25,1.16)}
+.ex-wheel i:before{background:conic-gradient(from -75deg,transparent,currentColor 72deg,transparent 75deg 360deg);mask:radial-gradient(closest-side,transparent 49%,#000 50%,#000 86%,transparent 87%);opacity:.27}
+.ex-wheel i:after{inset:0 auto 47% 49%;width:2%;background:currentColor;clip-path:polygon(50% 0,85% 80%,100% 100%,0 100%,15% 80%)}
+.ex-wheel b,.ex-wheel span{position:absolute;display:grid;place-items:center;font:400 3.4cqw/1 var(--sans);letter-spacing:.08em}
+.ex-wheel span{left:50%;top:50%;translate:-50% -50%;padding:.5em;border-radius:50%;background:var(--ex-bg);white-space:nowrap;font-size:max(11px,2.8cqw);transform:rotate(var(--a)) translateY(-37cqw) rotate(calc(-1*var(--a)));--a:-60deg}
+.ex-dial[data-current="0"] .ex-wheel span:first-of-type,.ex-dial[data-current="1"] .ex-wheel span:nth-of-type(2),.ex-dial[data-current="2"] .ex-wheel span:last-child{color:var(--ex-bg);background:var(--ex-pop)}
+.ex-wheel span+span{--a:0deg}.ex-wheel span+span+span{--a:60deg}
+.ex-wheel b{inset:32%;background:var(--ex-bg);border:1px solid;border-radius:50%;z-index:1;font-size:10cqw;letter-spacing:-.02em;box-shadow:0 0 0 1.2cqw var(--ex-bg);place-content:center;gap:1.5cqw}
+.ex-wheel em{font:400 clamp(12px,calc(28cqw / var(--chars)),4.35cqw)/1.35 var(--book);letter-spacing:.04em;max-width:28cqw;text-wrap:balance;text-align:center;animation:dial-read .72s var(--ease)}
+.ex-dial{--ex-entry:dial-read}
+.ex-dial .ex-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-area:2/2;margin-top:2.5vw}
+.ex-dial .ex-part{display:contents}
+.ex-dial .ex-key{grid-row:1;display:grid;gap:.7em;align-content:start;text-align:left;padding:1.25em .5em 1.25em 0;border-top:1px solid color-mix(in srgb,currentColor 40%,transparent);font-size:clamp(14px,1.26vw,24px);transition:color .4s}
+.ex-dial .selected .ex-key,.ex-dial .ex-key:hover{color:var(--ex-pop);box-shadow:inset 0 2px 0}
+.ex-dial .ex-copy{grid-area:2/1/3/-1;min-height:clamp(205px,17vw,320px);padding-top:2em;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}
+.ex-dial.entered .ex-copy{animation:dial-read .8s var(--ease)}
+@keyframes dial-read{from{translate:0 18px;opacity:0;clip-path:inset(0 78% 0 0)}to{clip-path:inset(0)}}
+@media(max-width:800px){
+ .ex-dial{display:block;padding:clamp(32px,5svh,60px) 7vw 28px}
+ .ex-dial:before{background-position:center}
+ .ex-dial .ex-track{margin-top:1.25rem}
+ .ex-wheel{position:relative;top:auto;left:auto;grid-column:1/-1;grid-row:1;margin:auto;width:min(84vw,clamp(220px,35svh,360px));translate:none}
+ .ex-dial .ex-key{grid-row:2;margin-top:1em;padding-block:.9em}
+ .ex-dial .ex-copy{grid-row:3;min-height:11rem;padding-top:1.1em}
+}

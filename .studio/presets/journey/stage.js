@@ -16,7 +16,7 @@ function mountStage(plan){
     return {cfg,i,count,artwork,units:seeds(count,73+i*8),speed:{slow:.66,flow:1,quick:1.53}[cfg.pace],
       density:{sparse:.34,full:.68,dense:1}[cfg.density],lit:-10};
   });
-  const navLinks=head.querySelectorAll('nav a'),faq=$('#faq');
+  const navLinks=head.querySelectorAll('nav a'),faq=$('#faq'),experience=$('#experience');
   let lastLandmark='',lastDepth=-1,lastLink='';
   const fishLine=new Path2D('M.56 -.01 Q.27 -.185 .02 -.11 L-.14 -.18 L-.13 -.094 Q-.27 -.05 -.34 -.039 L-.39 0 Q-.18 .055 -.07 .10 Q.27 .17 .56 -.01Z');
   const fishShine=new Path2D('M.56 -.01 Q.27 -.185 .02 -.11 L-.33 -.025 Q.18 -.057 .32 .023Z');
@@ -474,6 +474,12 @@ function mountStage(plan){
     if(!w||!h)return;
     const small=w<=800&&h>w;
     const r=areas.map(el=>el.getBoundingClientRect());
+    const edge=experience?.getBoundingClientRect()??r[4];
+    if(experience){
+      const value=s.paused||experience.hasAttribute('data-still')?'1':clamp((h-edge.top)/(.68*h)).toFixed(3);
+      if(experience.style.getPropertyValue('--visit')!==value)experience.style.setProperty('--visit',value);
+      if(edge.top<h*.87)experience.classList.add('entered');
+    }
     const bodyBounds=!frames.length&&groups[1].artwork&&!folio&&!poster&&storyText.getBoundingClientRect();
     if(frames.length&&!folio&&!poster)r.forEach(({top,height},i)=>{
       const enabled=i<3?groups[i].cfg.enabled:i===3?plan.collectionMotion:plan.contactMotion;
@@ -486,11 +492,12 @@ function mountStage(plan){
     const abyss=continuous ? clamp(-centers[2]/(r[3].top-62-centers[2])) : 0;
     const depart=smooth((1.22*h-r[4].top)/(.54*h));
     const m=plan.meter==='depth'?[0,120,500,1000]:[0,33,67,100];
-    const depth=Math.round(!continuous ? m[3]*clamp(-r[0].top/max(1,r[4].top-r[0].top-h)) :
+    const depth=Math.round(!continuous ? m[3]*clamp(-r[0].top/max(1,edge.top-r[0].top-h)) :
       m[0]+arrival*(m[1]-m[0])+phase*(m[2]-m[1])+abyss*(m[3]-m[2]));
     const landmark=r[4].top<95?'pale':r[0].top<-60?'sunk':'top';
     const activeSection=r.findIndex(box=>box.top<=h*.42&&box.bottom>h*.42);
     const link=activeSection===4 ? (faq.getBoundingClientRect().top<h*.42?'#faq':'#contact') :
+      experience&&edge.top<=h*.42&&edge.bottom>h*.42?'#experience':
       activeSection===3?'#collection':activeSection>0?'#story':'';
     if(link!==lastLink){
       for(const a of navLinks)if(a.hash===link)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
@@ -504,9 +511,9 @@ function mountStage(plan){
       scaleMark.style.setProperty('--level',depth/m[3]*100+'%');
       gauge.classList.toggle('deep',depth>m[3]*.032);lastDepth=depth;
     }
-    gauge.classList.toggle('off',r[4].top<.84*h);
+    gauge.classList.toggle('off',edge.top<.84*h);
     gauge.classList.toggle('final',small&&abyss>.7);
-    if(r[4].top<0)return;
+    if(edge.top<0)return;
     const top=1-smooth(1.37*arrival);
 
     const focus=smooth(arrival),below=smooth(phase);

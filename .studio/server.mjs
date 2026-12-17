@@ -137,6 +137,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
   const drafts = new Map();
   // Rotate the composition, never the user's edits, when another draft of the same site is requested.
   const editions = new Map();
+  let lastOpening;
   function savePreset(result) {
     const draftId = randomUUID();
     drafts.set(draftId, { ...result, name:result.brief.name });
@@ -250,11 +251,12 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
         const plan = designInstructions(previous?.brief ?? input.brief, { preset:input.preset, instruction:input.instruction });
         const identity = JSON.stringify([input.brief.genre,input.brief.purpose,input.brief.name]);
         const { edition=0, covers=[] } = editions.get(identity) ?? {};
-        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger, edition, covers,
+        const result = await generatePreset(input, previous, { apiKey, fetchImpl, limits, ledger, edition, covers, lastOpening,
           instructions:plan.presetNotes, journeyNotes:plan.journeyNotes });
         if (!previous && result.style.journey.enabled) {
-          const {artwork} = result.style.journey.hero;
-          const next = [...covers,{gesture:artwork?.gesture,effect:artwork?.effect,
+          const {format,instrument,hero:{artwork}} = result.style.journey;
+          lastOpening = {format,instrument};
+          const next = [...covers,{format,instrument,gesture:artwork?.gesture,effect:artwork?.effect,
             subject:artwork?.alt?.slice(0,65),headline:result.content.headline.slice(0,40)}].slice(-5);
           editions.set(identity, { edition:edition+1, covers:next });
         }

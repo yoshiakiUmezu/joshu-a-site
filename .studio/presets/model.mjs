@@ -27,6 +27,7 @@ const sections = ['header', 'hero', 'collection', 'story', 'contact', 'footer'];
 const fields = { kicker:90, headline:160, lead:500, collection:100, intro:500,
   storyTitle:120, story:1000, asideTitle:120, aside:1000, contactTitle:120, contact:600, footer:240 };
 const itemFields = { label:60, title:120, subtitle:240, body:800, meta:240 };
+const stepFields = { label:8, title:18, body:80 };
 const object = properties => ({ type:'object', properties, required:Object.keys(properties), additionalProperties:false });
 const strings = limits => Object.fromEntries(Object.entries(limits).map(([key, max]) =>
   [key, { type:'string', description: max + '字以内' }]));
@@ -70,6 +71,25 @@ export function parsePresetReply(text) {
   });
 }
 
+// A short, interactive chapter with its own copy, independent of the illustrated index.
+function experienceSchema(ordered) {
+  const line = (max,description) => ({type:'string',pattern:'^[^\\r\\n]{1,'+max+'}$',description});
+  const step = object({
+    label:line(stepFields.label,'単独で大きく表示する言葉。問いの答えになる2〜4字の名詞を3つ、同じ切り口で揃える。名詞の前で切れた「〜な」「〜の」や番号は不可。'),
+    title:line(stepFields.title,'選ぶとわかる具体的な変化や発見。'),
+    body:line(stepFields.body,'この選択でだけ得られる小さな体験。何をどうすればどうなるか。35〜55字。'),
+  });
+  return object({
+    title:line(20,ordered ? '針を動かして何の程度を変えるか、具体的な尺度がわかる問い。続く3つの答えはその尺度の小・中・大の順。'
+      : '来訪者が自分で試したくなる、題材固有の問いかけ。'),
+    steps:ordered ? object({
+      low:{...step,description:'始点。いちばん早い、弱い、浅い、近いなど。'},
+      middle:{...step,description:'同じ尺度で、始点と終点のちょうど中間。'},
+      high:{...step,description:'終点。いちばん遅い、強い、深い、遠いなど。'},
+    }) : {type:'array',minItems:3,maxItems:3,items:step},
+  });
+}
+
 function schemaFor(materials, scenes, design) {
   const copyFields = strings(fields);
   const itemCopy = strings(itemFields);
@@ -96,6 +116,7 @@ function schemaFor(materials, scenes, design) {
   const choices = design ? { journey:chapterSchema(design,materials) } : {
     variant:{type:'string',enum:['a','b']}, motif:{type:'string',enum:Object.keys(motifs)},
   };
+  if (design?.instrument) copyFields.experience = experienceSchema(design.ordered);
   const photosOnly = Object.keys(scenes).length===1 && scenes.photo;
   // Outline the three distinct subjects before drawing any of them. Only the final art is saved.
   const shots = design?.panels?.length>1 ? object({
@@ -116,12 +137,13 @@ const editable = {
   hero:[['kicker','headline','lead'],['hero','cover','layout']],
   story:[['storyTitle','story'],['story']], aside:[['asideTitle','aside'],['aside']],
   collection:[['collection','intro','items'],[]], contact:[['contactTitle','contact'],['faq']],
+  experience:[['experience'],[]],
   footer:[['footer'],[]],
 };
 const select = (source,keys) => Object.fromEntries(keys.map(k=>[k,source[k]]));
 function sectionSchema(schema, [copyKeys,planKeys]) {
   const {content,journey} = schema.properties;
-  const text = { ...strings(fields), items:content.properties.items };
+  const text = { ...strings(fields), ...content.properties };
   const plan = { ...journey.properties, ...journeySchema.properties };
   return object({ content:object(select(text,copyKeys)), ...planKeys.length ? {journey:object(select(plan,planKeys))} : {} });
 }
@@ -234,6 +256,12 @@ function compose(brief, source, settings) {
   const { mainColor, subColor } = settings ?? {};
   if (![mainColor, subColor].every(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color))) throw invalid();
   const journey = settings.journey == null ? legacyJourney(motif) : validateJourney(settings.journey);
+  if (source.experience!==undefined) {
+    const { steps } = source.experience ?? {};
+    if (!Array.isArray(steps) || steps.length!==3) throw invalid();
+    content.experience = { ...copy(source.experience,{title:20}), steps:steps.map(step=>copy(step,stepFields)) };
+    journey.instrument ??= 'fold';
+  }
   const cover = settings.journey?.cover ?? content.items[0].art;
   if (typeof cover !== 'string' || !Object.hasOwn(art,cover)) throw invalid();
   journey.cover = brief.photoPreference === 'no' ? 'graphic' : cover;
@@ -255,11 +283,15 @@ function compose(brief, source, settings) {
         bytes.toString('latin1',8,15)!=='WEBPVP8' || bytes.length > 108*1024) throw invalid();
     style.image = image;
   }
-  for (const key of sections) {
-    const variants = ['hero','collection'].includes(key) ? [0,1,2] : [0,1];
-    if (!variants.includes(settings.variants?.[key]) || typeof settings.motion?.[key] !== 'boolean') throw invalid();
-    style.variants[key] = settings.variants[key];
-    style.motion[key] = settings.motion[key];
+  for (const key of content.experience ? [...sections,'experience'] : sections) {
+    if (key!=='experience') {
+      const variants = ['hero','collection'].includes(key) ? [0,1,2] : [0,1];
+      if (!variants.includes(settings.variants?.[key])) throw invalid();
+      style.variants[key] = settings.variants[key];
+    }
+    const on = settings.motion?.[key] ?? (key==='experience' ? true : undefined);
+    if (typeof on!=='boolean') throw invalid();
+    style.motion[key] = on;
     const effect = settings.effects?.[key] ?? 'auto';
     if (!['auto','float','wipe','rhythm'].includes(effect)) throw invalid();
     style.effects[key] = effect;
@@ -301,7 +333,7 @@ function drawingRequest({brief,style,content}, id, revision, notes, limits) {
   };
 }
 
-export async function generatePreset(input, previous, { apiKey, fetchImpl, ledger, limits, instructions, journeyNotes, edition = 0, covers = [] }) {
+export async function generatePreset(input, previous, { apiKey, fetchImpl, ledger, limits, instructions, journeyNotes, edition = 0, covers = [], lastOpening }) {
   if (input.instruction && (!previous?.content || previous.html !== input.previousHtml)) {
     throw Object.assign(new Error('修正対象の版を開き直してください。'), { status:400 });
   }
@@ -312,7 +344,12 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
   const program = previous ? undefined : timedProgram(brief.request);
   let materials = materialChoices(brief, previous);
   const journey = previous ? previous.style.journey.enabled : ['auto','d'].includes(input.preset);
-  const design = journey ? (previous ? {format:previous.style.journey.format} : directionFor(brief,edition)) : null;
+  const design = !journey ? null : previous
+    ? {format:previous.style.journey.format, instrument:previous.style.journey.instrument}
+    : directionFor(brief,edition,covers.at(-1) ?? lastOpening);
+  if (input.scope==='experience') design.instrument ??= directionFor(brief).instrument;
+  // A fresh dial needs an ordered scale. Keep the user's chosen order on revision.
+  if (design) design.ordered = design.instrument==='dial' && !previous?.content.experience;
   if (design && !previous) {
     // A photograph or a specialist animation can lead without leaving the next two
     // chapters as empty fields of particles. Only request the missing drawings.
@@ -361,17 +398,24 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
       design?.panels?.length && '改行とインデント用の空白を入れないコンパクトなJSONで返す。FAQは2件。操作名は絵のgestureに対応させる。',
       design?.panels?.length && !design.drawn && '描き下ろしは'+design.panels.join('と')+'のみ。表紙の主役とは違う具体物を描き、図版集の挿絵は今回のscenesに存在するものからのみ選ぶ。写真には対応する素材を指定する。',
       journey && (journeyNotes || 'coverは表紙。hero、story、asideは各章の動き。glyphは0〜100の絶対座標による閉じた輪郭でM L Q C Zのみ使用。'),
+      responseSchema.properties.content?.properties.experience && 'experienceは案内の直前で、読者が3つの言葉を選んで試す独立した体験。interactionに沿って、本文・一覧・FAQとは別の切り口にする。具体的な発見を先に言い切り、その場でできる小さな行動を添える。「選ぶ」「想像して」「楽しめます」で水増ししない。未提供のサービスや日程は創作しない。画面操作の説明は不要。',
+      responseSchema.properties.content?.properties.experience && '火や機械などを扱う題材では、安全な場所から眺めた時の光や音、形の変化を描く。実際の作業や操作の手順、効果を推測で勧めない。',
       previous && journey && '演出の修正依頼でなければpreviousPlanをそのまま維持する。変更を求められた箇所だけ調整する。',
       previous && '今回の修正はrevisionの指定を優先し、指定外の文章・項目数・順番・素材ID・scene・数値をpreviousから変えない。',
       part && 'scopeで指定された場所のみを修正。出力欄にない情報はサーバーが維持する。',
     ].filter(Boolean).join('\n'),
     input:JSON.stringify({ brief, variant:input.preset, art:materials, scenes,
+      interaction:design?.instrument && {
+        dial:'読者が目盛りの針を動かす。時間なら早い→遅い、強さなら弱→強、距離なら近い→遠い、のように一つの軸を三段階にして順に並べる。体の感覚でわかる違いを添える。',
+        fold:'読者が三面の屏風をひらく。作り方の異なる手つきや、ふだん見えない工程の工夫を一面ずつ明かす。',
+        reel:'読者が活字の帯を左右に送る。気分や好みを表す、その題材ならではの名詞を一つずつ掲げ、今の自分に合う見方や楽しみ方を提案する。',
+      }[design.instrument],
       ...journey ? { choices:journeyOptions, format:design.format, previousPlan } :
         { motifs, suggestion:previous?.style.motif ?? direction(brief) },
       ...journey && !previous && !brief.request && covers.length ? {
         avoidHeadlines:covers.map(c=>c.headline),previousSubjects:covers.map(c=>c.subject).filter(Boolean),
       } : {},
-      ...journey && !previous ? { readingOrder:['hero',...chapterOrder(design.format),'contact'],
+      ...journey && !previous ? { readingOrder:['hero',...chapterOrder(design.format),'experience','contact'],
         canvas:{folio:'生成りの誌面、印刷の濃淡と輪郭で魅せる静物画',poster:'縦組みと動く円盤、遠くからも読める鮮烈なシルエット',
           immersive:'奥行きのある空間、光と遠近の変化が印象に残る情景',
           cinema:'横長のスクリーンと幕間。視線を引く一瞬を二行の字幕に。手前から奥へ、場所や時間の変化で次の章をつなぐ。',
@@ -388,6 +432,10 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
     usage = response.usage;
     const output = parsePresetReply(response.text);
     if (leaksNotes(request,response.text)) throw invalid();
+    if (design?.ordered && output.content?.experience) {
+      const {low,middle,high} = output.content.experience.steps ?? {};
+      output.content.experience.steps = [low,middle,high];
+    }
     if (redraw) {
       if (!output.alt) throw invalid();
       const style = structuredClone(previous.style);
@@ -429,6 +477,7 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
       }
       style.journey = { ...plan, glyph:closeContours(mark), format:design.format, cover, enabled:true };
       if (previous?.style.journey.gallery) style.journey.gallery = previous.style.journey.gallery;
+      if (content.experience) style.journey.instrument = design.instrument;
       for (const key of ['hero','story','aside']) {
         const saved = previous?.style.journey[key].artwork;
         if (saved) {

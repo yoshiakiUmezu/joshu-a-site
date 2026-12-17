@@ -313,6 +313,7 @@ async function displayDraft(data, brief, choice, editing = false, anchor = editi
   editor.hidden = !content;
   const revise = style?.journey?.enabled ? "AIで文章や動きを修正" : "AIで文章を修正";
   byId("scope-picker").hidden = !liveEnabled || !style?.journey?.enabled;
+  revisionScope.querySelector('[value="experience"]').text = content?.experience ? "選んで体験" : "「選んで体験」を追加";
   if (!editing || !style?.journey?.enabled) revisionScope.value = "";
   for (const option of revisionScope.querySelectorAll('[value$="-art"]')) {
     const id = option.value.replace("-art","");
@@ -429,6 +430,7 @@ const itemFields = [["label", "ラベル", 60], ["title", "タイトル", 120], 
 let edits;
 
 function sectionHash() {
+  if (section.value === "experience" && edits.style.journey.instrument === "none") return "#contact";
   const motion = byId("journey-scenes").querySelector("details[open]");
   if (motion) return "#" + motion.dataset.part;
   if (section.value === "collection") {
@@ -441,7 +443,7 @@ function sectionHash() {
 function textFields(container, target, specs, prefix = "") {
   for (const [key, title, max] of specs) {
     const label = document.createElement("label");
-    const multiline = max > 120 || (edits.style.journey?.enabled && ["headline", "storyTitle", "asideTitle", "title"].includes(key));
+    const multiline = max > 120 || key === "body" || (edits.style.journey?.enabled && ["headline", "storyTitle", "asideTitle", "title"].includes(key));
     const field = document.createElement(multiline ? "textarea" : "input");
     field.id = "edit-" + prefix + key;
     label.htmlFor = field.id;
@@ -474,6 +476,22 @@ function editButton(title, className, click) {
   button.className = className;
   button.addEventListener("click", click);
   return button;
+}
+
+function orderControls(items, index, focusItem) {
+  const controls = document.createElement("div");
+  controls.className = "item-tools";
+  function move(to) {
+    const [item] = items.splice(index, 1);
+    items.splice(to, 0, item);
+    focusItem(to);
+  }
+  const up = editButton("↑ 上へ", "secondary", () => move(index - 1));
+  const down = editButton("↓ 下へ", "secondary", () => move(index + 1));
+  up.disabled = index === 0;
+  down.disabled = index === items.length - 1;
+  controls.append(up, down);
+  return controls;
 }
 
 // Only the resized WebP enters local draft storage. Re-encoding also drops image metadata.
@@ -645,6 +663,29 @@ function showSection() {
   const container = byId("content-fields");
   container.dataset.section = key;
   container.replaceChildren();
+  const editItem = index => {
+    showSection();
+    const details = container.querySelector('details[data-index="' + index + '"]');
+    details.open = true;
+    details.querySelector("summary").focus();
+    markPending();
+  };
+  if (key === "experience") {
+    const experience = content.experience;
+    textFields(container, experience, [["title", "問いかけ", 20]], "experience-");
+    experience.steps.forEach((step, index) => {
+      const details = document.createElement("details");
+      details.dataset.index = index;
+      const summary = document.createElement("summary");
+      const showLabel = () => { summary.textContent = (index + 1) + "　" + step.label; };
+      showLabel();
+      details.append(summary, orderControls(experience.steps, index, editItem));
+      textFields(details, step, [["label", "選ぶ言葉", 8], ["title", "見出し", 18], ["body", "選んだときの説明", 80]], "step-" + index + "-");
+      details.addEventListener("input", showLabel);
+      container.append(details);
+    });
+    return;
+  }
   textFields(container, content, fields[key]);
   if (key === "contact" && journey) {
     textFields(container, style, [["email", "公開用メールアドレス（任意・HTMLに掲載、AIには渡しません）", 120]]);
@@ -671,13 +712,6 @@ function showSection() {
     }
   }
   const items = content.items;
-  const editItem = index => {
-    showSection();
-    const details = container.querySelector('details[data-index="' + index + '"]');
-    details.open = true;
-    details.querySelector("summary").focus();
-    markPending();
-  };
   items.forEach((item, index) => {
     const details = document.createElement("details");
     details.dataset.index = index;
@@ -686,23 +720,13 @@ function showSection() {
     const showTitle = () => { summary.textContent = (index + 1) + "　" + item.title; };
     showTitle();
     details.append(summary);
-    const move = delta => {
-      items.splice(index, 1);
-      items.splice(index + delta, 0, item);
-      editItem(index + delta);
-    };
-    const controls = document.createElement("div");
-    controls.className = "item-tools";
-    const up = editButton("↑ 上へ", "secondary", () => move(-1));
-    const down = editButton("↓ 下へ", "secondary", () => move(1));
+    const controls = orderControls(items, index, editItem);
     const remove = editButton("削除", "quiet", () => {
       items.splice(index, 1);
       editItem(Math.min(index, items.length - 1));
     });
-    up.disabled = index === 0;
-    down.disabled = index === items.length - 1;
     remove.disabled = items.length === 1;
-    controls.append(up, down, remove);
+    controls.append(remove);
     details.append(controls);
     const prefix = "item-" + index + "-";
     const scene = (journey || style.variants.collection === 2) &&
@@ -769,7 +793,7 @@ function showEditor(anchor = "") {
         cinema:"幕が開く", program:"目次から選ぶ", stack:"色紙を重ねる" };
       for (const [id, name] of Object.entries(journeyOptions.format)) {
         const button = editButton(name, "secondary", () => {
-          if (id !== edits.style.journey.format) saveEdits(style => { style.journey.format = id; }, false, true);
+          if (id !== edits.style.journey.format) saveEdits(style => { style.journey.format = id; }, false, "hero");
         });
         button.dataset.format = id;
         const small = document.createElement("small");
@@ -798,7 +822,18 @@ function showEditor(anchor = "") {
   else section.insertBefore(collection, story);
   story.text = (storyFirst ? "03" : "04") + "　詳しい紹介";
   collection.text = (storyFirst ? "04" : "03") + "　ラインナップ";
-  section.querySelector('[value="contact"]').text = journey?.enabled ? "05　お問い合わせ・よくある質問" : "05　お問い合わせ";
+  const hasExperience = journey?.enabled && edits.content.experience;
+  byId("experience-picks").hidden = !hasExperience;
+  byId("experience-picks").querySelector("strong").textContent = journey?.instrument === "none" ? "選んで体験（非表示中）" : "選んで体験";
+  for (const button of document.querySelectorAll("[data-instrument]")) {
+    const selected = button.dataset.instrument === journey?.instrument;
+    button.setAttribute("aria-pressed", String(selected));
+    if (button.dataset.instrument === "none") button.hidden = selected;
+  }
+  section.querySelector('[value="experience"]').hidden = !hasExperience;
+  if (!hasExperience && section.value === "experience") section.value = "contact";
+  section.querySelector('[value="contact"]').text = (hasExperience ? "06" : "05") + (journey?.enabled ? "　お問い合わせ・よくある質問" : "　お問い合わせ");
+  section.querySelector('[value="footer"]').text = (hasExperience ? "07" : "06") + "　フッター";
   for (const button of document.querySelectorAll("[data-layout]")) {
     const layout = Number(button.dataset.layout);
     const active = journey?.enabled ? layout === 3
@@ -838,7 +873,7 @@ function markPending() {
   updateControls();
 }
 
-async function saveEdits(change, restore = false, whole = false) {
+async function saveEdits(change, restore = false, jump = "") {
   if (busy || !currentSite?.content) return;
   if (!editor.reportValidity()) {
     showMotion();
@@ -853,8 +888,11 @@ async function saveEdits(change, restore = false, whole = false) {
   updateControls();
   try {
     const data = await studioRequest("/api/presets", { draftId: currentSite.draftId, ...next });
-    if (whole) section.value = "hero";
-    await displayDraft(data, data.brief, "auto", true);
+    if (jump) section.value = jump;
+    const anchor = section.value === "experience"
+      ? data.content.experience && data.style.journey.instrument !== "none" ? "#experience" : "#contact"
+      : sectionHash();
+    await displayDraft(data, data.brief, "auto", true, anchor);
     if (restore) undo.pop();
     else rememberEdit(previous);
     showMessage(editStatus, restore ? "1つ前の状態に戻しました。" : "プレビューに反映しました。");
@@ -894,7 +932,19 @@ for (const button of document.querySelectorAll("[data-layout], #shuffle-layout")
       if (button.id === "shuffle-layout" && Object.keys(variants).every(key => variants[key] === currentSite.style.variants[key])) {
         variants.hero = (variants.hero + 1) % variantCount("hero");
       }
-    }, false, true);
+    }, false, "hero");
+  });
+}
+for (const button of document.querySelectorAll("[data-instrument]")) {
+  button.addEventListener("click", async () => {
+    const kind = button.dataset.instrument;
+    if (!pending && kind === edits.style.journey.instrument) {
+      section.value = "experience";
+      section.dispatchEvent(new Event("change"));
+    } else {
+      await saveEdits(style => { style.journey.instrument = kind; }, false, "experience");
+    }
+    if (!pending) seeResult();
   });
 }
 for (const button of document.querySelectorAll("[data-variant], #shuffle-section")) {
@@ -1207,7 +1257,7 @@ async function refreshLedger() {
       design.add(new Option("自動スライド　写真で紹介", "preset-b"));
       design.add(new Option("従来の自由設計", "legacy"));
       for (const [id, name] of Object.entries(status.motifs || {})) motif.add(new Option(name, id));
-      const featured = ["reef", "atelier", "moon-books", "branch"];
+      const featured = ["reef", "pottery-fold", "camp-dial", "records-reel", "atelier", "moon-books", "branch"];
       const rank = id => featured.includes(id) ? featured.indexOf(id) : featured.length;
       for (const { id, name, brief } of [...status.presets].sort((a, b) => rank(a.id) - rank(b.id))) {
         const button = document.createElement("button");
@@ -1217,6 +1267,7 @@ async function refreshLedger() {
         genreLabel.textContent = ({ rain: "喫茶店", music: "音楽", flower: "華道", build: "建築",
           stars: "天体観測", ocean: "雑貨", film: "映画祭", food: "飲食店", salon: "美容室",
           reef: "水族館・お手本", tea: "茶寮", "ocean-luna": "水族館・Luna",
+          "pottery-fold": "陶芸・ひらく", "camp-dial": "キャンプ・回す", "records-reel": "レコード・送る",
           atelier: "美容室・没入型", "moon-books": "書店・雑誌風", branch: "華道・ポスター風",
           "sail-immersive":"ヨット・没入型", "sail-folio":"ヨット・雑誌風", "sail-poster":"ヨット・ポスター風",
           "roast-folio":"珈琲・雑誌風", "roast-poster":"珈琲・ポスター風", "roast-immersive":"珈琲・没入型",

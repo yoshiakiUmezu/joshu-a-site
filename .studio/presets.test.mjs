@@ -16,6 +16,18 @@ test('a specific purpose leads the cover, and a slightly oversized model drawing
   assert.equal(directionFor({purpose:'犬のトリミングサロン',name:'しっぽ'}).focus,undefined);
   const openings=Array.from({length:6},(_,i)=>directionFor({purpose:'工房',name:'森'},i));
   assert.equal(new Set(openings.map(d=>d.format)).size,6);
+  assert.equal(new Set(openings.map(d=>d.instrument)).size,3);
+  const next=directionFor({purpose:'工房',name:'森'},0,openings[0]);
+  assert.notEqual(next.instrument,openings[0].instrument);
+  assert.notEqual(next.format,openings[0].format);
+  const combinations=new Set();
+  let last;
+  for (let i=0;i<18;i++) {
+    last=directionFor({purpose:'工房',name:'森'},i,last);
+    combinations.add(last.format+'/'+last.instrument);
+  }
+  assert.equal(combinations.size,18);
+  assert.equal(directionFor({purpose:'工房',name:'森',request:'針を回す'},1).instrument,'dial');
   assert.equal(openings[0].format,'stack');
   assert.equal(directionFor({purpose:'映画祭',name:'切符座'}).format,'program');
   assert.equal(directionFor({purpose:'温泉旅館',name:'やま'}).format,'cinema');
@@ -367,6 +379,53 @@ test('D proofreads only a mismatched scene once and accounts for both calls', as
   assert.deepEqual(result.content,{...content,...fixed});
   assert.equal(result.style.journey.glyph,'M10 10 L70 40 L20 80 Z M10 10 Q40 50 30 20Z');
   assert.equal((await request('status')).ledger.totalTokens,20);
+});
+
+test('a scoped question can add a chapter to a saved D project without regenerating the page', async t => {
+  const experience={title:'どこまで潜る？',steps:['水面','中層','深海'].map(label=>({label,title:label,body:label+'の光を見る'}))};
+  const request = await setup(t, async (_, {body}) => {
+    const schema=JSON.parse(body).text.format.schema;
+    assert.deepEqual(schema.properties.content.required,['experience']);
+    assert.deepEqual(schema.properties.content.properties.experience.properties.steps.required,['low','middle','high']);
+    const [low,middle,high]=experience.steps;
+    const text=JSON.stringify({content:{experience:{title:experience.title,steps:{high,low,middle}},headline:'指定外'}});
+    return Response.json({status:'completed',usage:{input_tokens:10,output_tokens:10,total_tokens:20},
+      output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}]});
+  });
+  const {brief,content,html,draftId}=await request('presets',{id:'reef'});
+  assert.ok(!html.includes('id="experience"'));
+  const added=await request('generate',{preset:'d',brief,previousHtml:html,draftId,scope:'experience',revision:'深さを選ぶ体験を追加'});
+  assert.deepEqual(added.content,{...content,experience});
+  assert.ok(added.html.includes('id="experience"'));
+  const edit={draftId:added.draftId,content:added.content,style:added.style};
+  edit.style.journey.instrument='none';
+  const hidden=await request('presets',edit);
+  assert.doesNotMatch(hidden.html,/(?:href="#|id=")experience"/);
+  assert.deepEqual(hidden.content,added.content);
+  edit.content.experience.steps.pop();
+  await request('presets',edit,400);
+  assert.equal((await request('status')).ledger.calls,1);
+});
+
+test('the same answers work offline as a dial, folding screen and reel, even with motion off', async t => {
+  const request=await setup(t);
+  const {draftId,content,style}=await request('presets',{id:'pottery-fold'});
+  const browser=await chromium.launch(await chromiumOptions());
+  t.after(()=>browser.close());
+  const page=await browser.newPage({offline:true,reducedMotion:'reduce',viewport:{width:390,height:844}});
+  page.setDefaultTimeout(5000);
+  for(const kind of ['dial','fold','reel']){
+    style.journey.instrument=kind;
+    const {html}=await request('presets',{draftId,content,style});
+    await page.goto('data:text/html;charset=utf-8,'+encodeURIComponent(html)+'#experience');
+    const keys=page.locator('.ex-'+kind+' .ex-key');
+    await keys.nth(1).click();
+    await keys.nth(1).press('ArrowRight');
+    assert.equal(await keys.nth(2).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.ex-copy:visible h3').innerText(),content.experience.steps[2].title);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+  }
+  assert.equal((await request('status')).ledger.calls,0);
 });
 
 test('D renders locally, advances the illustrated index and respects reduced motion', async t => {
