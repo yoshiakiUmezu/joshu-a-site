@@ -2,13 +2,13 @@ import { sceneNames } from '../scenes.mjs';
 
 // Keep the model's reading order, the navigation and the section numbers in sync.
 export function chapterOrder(format) {
-  if (format==='poster') return ['collection','story','aside'];
-  if (format==='folio') return ['story','collection','aside'];
+  if (format==='poster'||format==='program') return ['collection','story','aside'];
+  if (format==='folio'||format==='cinema') return ['story','collection','aside'];
   return ['story','aside','collection'];
 }
 
 export const journeyOptions = {
-  format:{ immersive:'没入型', folio:'雑誌風', poster:'ポスター風' },
+  format:{ immersive:'没入型', folio:'雑誌風', poster:'ポスター風', cinema:'シネマ', program:'プログラム', stack:'重ね紙' },
   gallery:{auto:'ページに合わせる',orbit:'軌道を回す',leaf:'ページをめくる',fan:'束から引き出す'},
   layout:{ left:'左に見出し', right:'右に見出し', center:'中央に見出し' },
   palette:{ deep:'深い青', indigo:'夜の紫', forest:'森の緑', ember:'熾火の赤', paper:'明るい紙' },

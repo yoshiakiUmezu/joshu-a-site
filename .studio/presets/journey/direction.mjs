@@ -3,20 +3,24 @@ import { artworkSchema, journeyOptions, journeySchema, journeyScenes, marineBrie
 // Fit the choices to the available illustrations. Unknown topics use Luna's own contour.
 export function directionFor(brief, edition = 0) {
   const subject = topic(brief);
-  const formats = ['immersive','folio','poster'];
+  const formats = Object.keys(journeyOptions.format);
   const mood = [brief.mood,brief.request].join(' ');
-  const requested = /没入型|没入感/.test(mood) ? 0 : /雑誌風|雑誌のよう|見開き/.test(mood) ? 1
-    : /ポスター風|ポスターのよう|縦書き/.test(mood) ? 2 : undefined;
+  const requested = /シネマ|映画風|映画のよう/.test(mood) ? 'cinema' : /目次型|プログラム型|一覧から選/.test(mood) ? 'program'
+    : /重ね紙|紙を重ね/.test(mood) ? 'stack' : /没入型|没入感/.test(mood) ? 'immersive'
+    : /雑誌風|雑誌のよう|見開き/.test(mood) ? 'folio' : /ポスター風|ポスターのよう|縦書き/.test(mood) ? 'poster' : undefined;
   const compact = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{1,3}$/u.test(brief.name.trim());
   // Vary the opening independently of the chapter order. One cycle later
   // the same format returns with the alternative composition.
   let seed = 2166136261;
   for (const char of brief.purpose+' '+brief.name) seed = Math.imul(seed ^ char.codePointAt(0),16777619) >>> 0;
-  const side = ((seed>>>6)+edition)%2 ? 'right' : 'left';
+  const side = ((seed>>>6)+edition+Math.floor(edition/formats.length))%2 ? 'right' : 'left';
   function design(start, focus, secondary, accents, illustrations) {
-    // Short Japanese wordmarks can anchor a vertical poster. Photo-led venues open full bleed.
-    if (compact && focus && focus!=='fish') start=2;
-    return { format:formats[requested ?? (start+edition)%3], side, edition, focus, secondary, accents, illustrations,
+    // Open on a choice, a scene, or a sequence of steps when it suits the visit.
+    if (/上映|映画祭|展覧会|音楽祭|コンサート|ライブ|フェス|見本市|講座|マルシェ/.test(subject)) start=formats.indexOf('program');
+    else if (salonBrief(brief)||/旅館|温泉|ホテル|観光|建築|宿泊|リゾート|劇場/.test(subject)) start=formats.indexOf('cinema');
+    else if (/パン屋|ベーカリー|製パン|菓子|ジェラート|工房|工芸|雑貨|印刷/.test(subject)) start=formats.indexOf('stack');
+    else if (compact && focus && focus!=='fish') start=formats.indexOf('poster');
+    return { format:requested ?? formats[(start+edition)%formats.length], side, edition, focus, secondary, accents, illustrations,
       custom: Boolean(brief.mood || brief.request || brief.mainColor || brief.subColor) };
   }
   if (marineBrief(brief)) return design(0, 'fish','jelly',['spark'],['octopus','nautilus','angler']);
@@ -34,7 +38,7 @@ export function directionFor(brief, edition = 0) {
   if (/古書|書店|図書館|絵本|出版/.test(subject)) return design(1,'book','spark',['glyph','facet'],['pages','window']);
   if (/温泉|旅館/.test(subject)) return design(0,'glyph','leaf',['spark','petal'],['window','rain','petals']);
   if (/ガラス工芸/.test(subject)) return design(2,'facet','spark',['glyph'],['light','window']);
-  return design(seed%3);
+  return design(seed%formats.length);
 }
 
 // Keep the paragraph and its moving subject together in the model's output.

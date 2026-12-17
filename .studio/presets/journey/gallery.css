@@ -30,3 +30,14 @@
 @keyframes gallery-leaf{from{transform:rotateY(calc(-88deg * var(--sign)));filter:brightness(.35)}}
 @keyframes gallery-deal{from{transform:rotate(calc(-38deg * var(--sign))) scale(.35);opacity:0}65%{transform:rotate(calc(6deg * var(--sign))) scale(1.04)}}
 @keyframes gallery-orbit{from{transform:rotate(calc(96deg * var(--sign))) scale(.23);opacity:0}}
+.atlas>.named{position:static;translate:none;gap:0;padding:0;align-items:stretch;align-self:stretch}
+.atlas>.named button{display:flex;align-items:baseline;gap:.8em;flex:1;min-width:0;max-width:none;aspect-ratio:auto;box-shadow:none;border:0;border-radius:0;padding:1em .65em;line-height:1.5;background:transparent;color:inherit;text-align:left;font:400 clamp(13px,1.08vw,20px)/1.6 var(--sans);letter-spacing:.04em;transition:background-size .65s var(--ease),color .4s}
+.atlas>.named button small{font:500 11px var(--sans);letter-spacing:.12em}
+.atlas>.named button:is(:hover,[aria-pressed=true]){scale:1;translate:none;outline:0}
+.atlas>.named button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.atlas:has(>.named) article small:first-child{display:none}
+.atlas:has(>.named) .drawings{inset:0}
+@media(max-width:800px){
+ .atlas>.named{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));margin-bottom:1.5em}
+ .atlas>.named button{font-size:12px;gap:.5em;padding:.8em .5em}
+}

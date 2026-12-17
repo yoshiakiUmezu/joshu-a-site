@@ -7,24 +7,27 @@ import { chapterOrder } from './plan.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url));
 const source = file => read(file).toString().replaceAll('\r\n','\n');
-// Keep space for a local cover without shipping unused underwater drawings.
+// Keep room for the cover. Only trust hashes of these local script combinations.
 function bundle(extra) {
-  const files = ['motion.js',...extra,'objects.js','kinetic.js','stage.js','ui.js'];
+  const files = ['motion.js',...extra,'objects.js','stage.js','ui.js'];
   const script = "(()=>{\n'use strict';\n" + files.map(source).join('\n').replace(/^[ \t]+/gm,'').replace(/^\/\/.*\n/gm,'') + '\n})();';
   const hash = "'sha256-" + createHash('sha256').update(script).digest('base64') + "'";
   return {script,hash};
 }
-const standard = bundle([]), marine = bundle(['medusa.js','specimens.js']);
-export const journeySources = standard.hash+' '+marine.hash;
+const sea = ['medusa.js','specimens.js'];
+const scripts = [[],sea].map(files=>[bundle(files),bundle([...files,'kinetic.js'])]);
+export const journeySources = scripts.flat().map(item=>item.hash).join(' ');
 const css = ['page.css','specimens.css','themes.css','still.css'].map(source).join('\n')
   .replace('@SPACE@',read('space.woff2').toString('base64'));
 const editions = { immersive:'', folio:source('folio.css'), poster:source('poster.css') };
 const spreads = { folio:source('paper.css'), poster:source('show.css') };
 const galleryCSS = source('gallery.css');
+const typeCSS = source('type.css');
 const endingCSS = source('ending.css');
 const wordmarkCSS = source('wordmark.css');
 const spotlightCSS = source('spotlight.css');
 const endings = Object.fromEntries(Object.keys(editions).map(format=>[format,source(`ending-${format}.css`)]));
+const layouts = { cinema:source('cinema.css'), program:source('program.css'), stack:source('stack.css') };
 const license = source('FONT-LICENSE.txt').replace(/-{2,}/g,'—');
 const icons = source('icons.svg');
 const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -83,7 +86,7 @@ export function renderJourney({ brief, content:c, style }) {
   const light = luminance(mainColor) > .18;
   const palette = light ? 'paper' : j.palette==='paper' ? 'indigo' : j.palette;
   const cover = style.image ? 'custom' : j.cover;
-  const plan = { format, layout, palette, meter, glyph, mainColor, subColor, collectionMotion:motion.collection,
+  const plan = { format, layout, palette, meter, glyph, mainColor, subColor, collectionMotion:motion.collection, contactMotion:motion.contact,
     emblem:cover==='graphic' && !['fish','jelly','glyph','coffee','planet','flower','vinyl','book','bread'].includes(j.hero.subject) };
   for (const key of ['hero','story','aside']) {
     const {subject,path,touch,pace,density,artwork,action} = j[key];
@@ -94,9 +97,11 @@ export function renderJourney({ brief, content:c, style }) {
       enabled:motion[key==='aside'?'story':key] };
   }
   const items = c.items, title = esc(brief.name);
-  const underwater = [j.hero,j.story,j.aside].some(ch=>ch.subject==='jelly') ||
+  const chapters = [j.hero,j.story,j.aside];
+  const underwater = chapters.some(ch=>ch.subject==='jelly') ||
     items.some(item=>['octopus','nautilus','angler'].includes(item.scene));
-  const {script,hash} = underwater ? marine : standard;
+  const customDrawing = chapters.some(ch=>ch.subject==='glyph' && ch.artwork);
+  const {script,hash} = scripts[Number(underwater)][Number(customDrawing)];
   const policy = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src ${hash}; base-uri 'none'; form-action 'none'`;
   const parts = brief.name.split(/\s+/);
   const tag = parts.length>1 && /[^\x00-\x7f]/.test(parts[0]) ? parts.shift() : brief.purpose;
@@ -110,9 +115,13 @@ export function renderJourney({ brief, content:c, style }) {
   const onPaper = light || (drawn && folio);
   const accent = onPaper && luminance(subColor) > .15 ? `color-mix(in srgb,${subColor} 37%,#201510)`
     : !onPaper && luminance(subColor) < .4 ? `color-mix(in srgb,${subColor} 36%,white)` : subColor;
-  const spread = drawn && (folio || poster);
+  const framed = Object.hasOwn(layouts, format);
+  const spread = framed || drawn && (folio || poster);
+  const band = poster || format==='stack';
+  const effect = key => !motion[key] ? ' data-still' :
+    style.effects?.[key] && style.effects[key]!=='auto' ? ` data-effect="${style.effects[key]}"` : '';
   const spotlight = drawn && format==='immersive' && layout!=='center' && j.hero.subject==='glyph';
-  const order = chapterOrder(drawn && format);
+  const order = chapterOrder(format);
   const number = id => num(order.indexOf(id)+1);
   // Show the same drawing before the first frame, without a script, or after
   // a lost canvas. Reuse the index image when it contains this illustration.
@@ -136,23 +145,32 @@ export function renderJourney({ brief, content:c, style }) {
     return `<div class="${slot}" ${alt?`role="img" aria-label="${esc(alt)}"`:'aria-hidden="true"'}>${still}</div>`;
   };
   const links = { story:'見どころ', collection:esc(c.collection) };
-  const gallery = j.gallery && j.gallery!=='auto' ? j.gallery : {folio:'leaf',poster:'fan',immersive:'orbit'}[format];
-  const browsable = [j.hero,j.story,j.aside].some(scene=>scene.artwork) && items.length>1;
+  const gallery = j.gallery && j.gallery!=='auto' ? j.gallery : {folio:'leaf',poster:'fan',immersive:'orbit',cinema:'orbit',program:'leaf',stack:'fan'}[format];
+  const browsable = items.length>1;
+  const bill = format==='program' ? `<div class="bill" role="group" aria-label="${esc(c.collection)}から選ぶ">${items.map((item,i)=>
+    `<a href="#collection" data-page="${i}"><small class="latin">${num(i+1)}</small><span>${esc(item.title.replaceAll('\n',''))}</span>${arrow}</a>`).join('')}</div>` : '';
+  const cuts = format==='cinema' ? `<div class="cuts" role="group" aria-label="場面を選ぶ">${order.map(id=>{
+    const name = esc((id==='collection'?c.collection:c[id+'Title']).replaceAll('\n',''));
+    return `<a href="#${id}" title="${name}"><small class="latin">${number(id)}</small><span>${name}</span>${arrow}</a>`;
+  }).join('')}</div>` : '';
   const ribbon = value => `<div class="ribbon" aria-hidden="true">${`<span>${esc(value)}<i>✳</i></span>`.repeat(6)}</div>`;
   const headingLabel = folio ? 'Index' : poster ? 'Line up' : 'Field notes';
-  const chapter = (id, title, paragraph, action) => `<section id="${id}" class="water">
+  const named = format==='program' || format==='cinema';
+  const tabs = !browsable ? '' : `<div class="index-tabs${named?' named':''}" role="group" aria-label="${esc(c.collection)}から選ぶ">${items.map((item,i)=>
+    `<button aria-label="${num(i+1)}　${esc(named?item.label:item.title)}">${named?`<small>${num(i+1)}</small>${esc(item.label)}`:num(i+1)}</button>`).join('')}</div>`;
+  const chapter = (id, title, paragraph, action) => `<section id="${id}" class="water" data-no="${number(id)}"${effect('story')}>
     <div class="scene-text reveal">${label(number(id),j[id].caption)}
-      <h2>${title.split('\n').map(line=>`<b>${esc(line)}</b>`).join('')}</h2><p>${text(paragraph)}</p>
+      <h2${format==='cinema'&&id==='aside'&&/^[^\n]{1,9}(\n[^\n]{1,9})?$/u.test(title)&&/[ぁ-龠]/.test(title)?' class="vertical"':''}>${title.split('\n').map(line=>`<b>${esc(line)}</b>`).join('')}</h2><p>${text(paragraph)}</p>
       ${motion.story ? `<button class="${action}"><span class="tap-mark">${touch}</span>${esc(j[id].action)}</button>` : ''}
     </div>${space(id)}</section>`;
-  const collection = `  <section id="collection" aria-labelledby="index-title">
-    ${poster ? ribbon(c.collection) : ''}
+  const collection = `  <section id="collection" aria-labelledby="index-title" data-no="${number('collection')}"${effect('collection')}>
+    ${band ? ribbon(c.collection) : ''}
     <div class="atlas reveal">
       <div class="atlas-head">${label(number('collection'),headingLabel)}<h2 id="index-title">${esc(c.collection)}</h2><p>${text(c.intro)}</p></div>
+      ${named ? tabs : ''}
       <div class="plates" ${browsable?`data-turn="${gallery}"`:'aria-hidden="true"'}><div class="scope"></div><div class="drawings" aria-hidden="true">
         ${items.map((item,i)=>`<div class="scene"${i?' hidden':''}>${picture(item,i,j).replace(/^<svg /,`<svg id="plate-${i}" `)}</div>`).join('')}
-      </div>${browsable ? `<div class="index-tabs" role="group" aria-label="図版を選ぶ">${items.map((item,i)=>
-        `<button aria-label="${num(i+1)}　${esc(item.title)}">${num(i+1)}</button>`).join('')}</div>` : ''}</div>
+      </div>${named ? '' : tabs}</div>
       <div class="captions" aria-live="polite" aria-atomic="true">
         ${items.map((item,i)=>`<article${i?' hidden':''}><small>${esc(item.label)}</small><h3>${text(item.title)}</h3>
           <em>${esc(item.subtitle)}</em><p>${text(item.body)}</p><small>${text(item.meta)}</small></article>`).join('')}
@@ -164,8 +182,6 @@ export function renderJourney({ brief, content:c, style }) {
       </div>
     </div>
   </section>`;
-  const frozen = Object.entries(motion).filter(([,enabled])=>!enabled)
-    .map(([key]) => `#${key}`+(key==='story'?',#aside':'')).join(',');
   const head = `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -173,20 +189,20 @@ export function renderJourney({ brief, content:c, style }) {
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <title>${title} ｜ ${esc(c.headline.replaceAll('\n',''))}</title>
 <style>${css}
-${editions[format]}
-${spread ? spreads[format] : ''}
+${editions[format] ?? ''}
+${spread && !framed ? spreads[format] : ''}
 ${spotlight ? spotlightCSS : ''}
 ${browsable ? galleryCSS : ''}
 ${endingCSS}
-${endings[format]}${longMark ? wordmarkCSS : ''}
+${layouts[format] ?? endings[format]}${longMark ? wordmarkCSS : ''}
 ${items.some(item=>Object.hasOwn(sceneNames,item.scene)) ? sceneCSS : ''}
-${frozen ? `:is(${frozen}),:is(${frozen}) *{animation:none!important;transition:none!important;opacity:1}` : ''}
-:root{--main:${mainColor};--cyan:${accent};--photo:${style.image ? `url("${style.image}")` : `var(--art-${cover},none)`};`;
+${Object.values(style.effects ?? {}).some(value=>value!=='auto') ? typeCSS : ''}
+:root{--main:${mainColor};--sub:${subColor};--cyan:${accent};--photo:${style.image ? `url("${style.image}")` : `var(--art-${cover},none)`};`;
   const tail = `}</style></head>
 <body class="${format} tone-${palette} align-${layout} ${cover==='graphic'?'abstract':style.image?'custom':''} ${motion.collection?'move':''}${drawn?' drawn':''}" data-plan="${esc(JSON.stringify(plan))}">
 ${icons}
 <a href="#story" class="skip">本文へ</a>
-<header id="header">${brand}
+<header id="header"${effect('header')}>${brand}
   <nav id="links" aria-label="メインメニュー">
     ${order.filter(id=>id!=='aside').map(id=>`<a href="#${id}">${links[id]}</a>`).join('')}
     <a href="#faq">よくあるご質問</a><a href="#contact" class="guide">${esc(c.contactTitle)} ${arrow}</a>
@@ -198,20 +214,21 @@ ${icons}
 <div class="ocean">
   <div class="stage" aria-hidden="true"><div class="blue"></div><div class="surface-photo"></div><div class="shade"></div><canvas></canvas></div>
   <div class="gauge" aria-hidden="true"><span class="depth"><b>0</b> ${meter==='depth'?'m':'%'}</span><span class="ruler"><i></i></span></div>
-  <section id="hero" class="water">
+  <section id="hero" class="water" data-no="00"${effect('hero')}>
     ${folio ? `<div class="imprint" aria-hidden="true"><i></i>00 — ${esc(j.hero.caption)}</div>` : ''}
-    ${poster ? ribbon(c.kicker) : ''}
+    ${band ? ribbon(c.kicker) : ''}
     <div class="intro${spread && c.kicker===brief.name?' duplicate':''}"><p class="latin"><svg aria-hidden="true"><use href="#wave"/></svg> ${esc(c.kicker)}</p>
       ${heading(c.headline)}<p class="sub">${text(c.lead)}</p></div>
     <a class="dive" href="#${order[0]}"><i class="round">${arrow}</i><span class="latin">${meter==='depth'?'SCROLL TO DIVE':'EXPLORE'}</span></a>
     ${motion.hero ? `<button class="animal"><span>${esc(j.hero.action)}<em>${esc(j.hero.caption)}</em></span><span class="round">${touch}</span></button>` : ''}
     ${space('hero')}
+    ${bill}${cuts}
   </section>
   ${order.map(id=>id==='collection'?collection:id==='story'?
     chapter(id,c.storyTitle,c.story,'summon'):chapter(id,c.asideTitle,c.aside,'shine')).join('\n  ')}
 
 </div>
-<section id="contact" aria-labelledby="guide-title">
+<section id="contact" aria-labelledby="guide-title" data-no="04"${effect('contact')}>
   ${format==='immersive' ? '<svg class="surf" preserveAspectRatio="none" viewBox="0 0 1200 90" aria-hidden="true"><path d="M0 42C350 145 794 -44 1200 30V90H0Z"/></svg>' : ''}
   <div class="paper">
     <div class="title reveal">${label('04','Information')}<h2 id="guide-title">${text(c.contactTitle)}</h2></div>
@@ -225,8 +242,8 @@ ${icons}
   </div>
 </section>
 </main>
-<footer id="footer">
-  ${poster ? ribbon(c.kicker) : ''}
+<footer id="footer"${effect('footer')}>
+  ${band ? ribbon(c.kicker) : ''}
   <a class="rise" href="#hero" aria-label="表紙へ戻る">
     <span class="seal" aria-hidden="true"${drawn && j.hero.subject==='glyph' ? ` data-plate="${items.findIndex(item=>item.scene==='plate1')}"` : ''}>${logo}</span>
     <span class="signature${brief.name.length>18?' long':''}">${title}${poster||brief.name===c.kicker?'':`<small class="latin">${esc(c.kicker)}</small>`}</span>
@@ -242,5 +259,9 @@ ${license}
   if (!style.image) images.unshift({art:cover});
   const available = MAX_HTML_BYTES - Buffer.byteLength(head + tail);
   if (available < 0) throw Object.assign(new Error('HTMLが300 KiBを超えました。'), {status:413});
-  return head + artwork(images,available) + tail;
+  const photos = artwork(images,available);
+  if (!['graphic','custom'].includes(cover) && !photos.includes('--art-'+cover+':')) {
+    throw Object.assign(new Error('表紙を含めるとHTMLが300 KiBを超えます。文章を短くするか、表紙を変更してください。'), {status:413});
+  }
+  return head + photos + tail;
 }

@@ -26,7 +26,7 @@ matchMedia('(max-width:800px)').addEventListener('change',()=>toggle(false));
 let current=0,swipe;
 const plates=$('.plates'),tabs=$$('.index-tabs button');
 tabs.forEach((tab,i)=>{
-  const art=pictures.children[i].querySelector('.photograph,svg');
+  const art=!tab.closest('.named')&&pictures.children[i].querySelector('.photograph,svg');
   if(art){
     const icon=art.cloneNode(true);
     icon.removeAttribute('id');
@@ -55,7 +55,7 @@ function select(step){
   $('.pager i').style.setProperty('--at',current*100+'%');
 }
 select(0);
-for(const link of $$('.routes a'))link.onclick=()=>{
+for(const link of $$('.routes a,.bill a'))link.onclick=()=>{
   select(Number(link.dataset.page)-current);
   $('.captions').tabIndex=-1;
   $('.captions').focus({preventScroll:true});
@@ -82,11 +82,33 @@ for(const line of $$('h1 span')){
   for(const ch of text){const letter=document.createElement('i');letter.textContent=ch;letter.style.setProperty('--n',Math.min(20,order++));line.append(letter)}
 }
 const reveal=new IntersectionObserver(entries=>{
-  for(const e of entries)if(e.isIntersecting){e.target.classList.add('in');reveal.unobserve(e.target)}
+  for(const e of entries)if(e.isIntersecting){e.target.closest('.reveal,#footer').classList.add('in');reveal.unobserve(e.target)}
 },{rootMargin:'0px 0px -6% 0px'});
-$$('.reveal').forEach(el=>reveal.observe(el));
+// The cinema grid uses display:contents. Its wrapper has no box to observe.
+$$('.reveal,#footer').forEach(el=>reveal.observe(plan.format==='cinema'&&el.matches('.scene-text')?el.querySelector('h2'):el));
 document.body.classList.add('js');
 
+// Leave scrolling, focus and history to native links. A brief intertitle
+// uses the selected destination, never an extra wait or a scroll lock.
+const passage=document.createElement('div');
+passage.className='passage';
+passage.setAttribute('aria-hidden','true');
+passage.onanimationend=passage.onanimationcancel=event=>{if(event.target===passage)passage.remove()};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.matches('.skip')||stage.paused)return;
+  const dest=document.getElementById(a.hash.slice(1));
+  const section=dest?.closest('section');
+  if(!section||Math.abs(dest.getBoundingClientRect().top)<innerHeight*.38||section.hasAttribute('data-still')||a.closest('[data-still]'))return;
+  const title=pages[a.dataset.page]?.querySelector('h3')||dest.querySelector('h1,h2,h3');
+  if(!title)return;
+  const cue=document.createElement('span');
+  cue.textContent=title.innerText.replace(/\n/g,'　');
+  passage.dataset.no=section.dataset.no;
+  passage.replaceChildren(cue);
+  passage.remove();
+  document.body.append(passage);
+});
 
 function jump(hash) {
   const item=/^#item-(\d+)$/.exec(hash);

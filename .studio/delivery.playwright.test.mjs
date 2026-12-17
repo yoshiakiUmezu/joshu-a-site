@@ -16,8 +16,9 @@ test('journey review captures two first views and three separate scenes in readi
   const browser = await chromium.launch(await chromiumOptions());
   t.after(() => browser.close());
   const page = await browser.newPage({ offline: true, serviceWorkers: 'block' });
-  for (const format of ['immersive', 'folio', 'poster']) {
-    const draft = editPreset({ id: 'sail-' + format });
+  for (const format of ['immersive', 'folio', 'poster', 'cinema', 'program', 'stack']) {
+    const draft = editPreset({ id: 'sail-immersive' });
+    draft.style.journey.format = format;
     // A solid colour per scene detects stale canvas frames. A yellow overlay
     // marks the copy layer and should only appear in the two first views.
     for (const [key, color] of [['hero','#ff0000'], ['story','#00ff00'], ['aside','#0000ff']]) {
@@ -25,8 +26,8 @@ test('journey review captures two first views and three separate scenes in readi
         { d:'M5 5 L95 5 L95 95 L5 95 Z', color, paint:'solid', motion:'still' },
       ];
     }
-    const html = renderJourney(draft).replace('</style>',
-      '@media(prefers-reduced-motion:reduce){.water:after{content:"";position:absolute;inset:0;background:yellow;z-index:99}}</style>');
+    const html = renderJourney(draft).replace(/(<section id="(?:hero|story|aside)"[^>]*>)/g,
+      '$1<div style="position:absolute;inset:0;background:yellow;z-index:99"></div>');
     const previews = [];
     assert.deepEqual(await inspectDraft(html, previews, false, false, true), { checked:true, issues:[] });
     assert.equal(previews.length, 5, format);

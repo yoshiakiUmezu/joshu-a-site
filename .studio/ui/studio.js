@@ -619,7 +619,7 @@ function showJourneyScenes(journey, key) {
 function showMotion() {
   const { motion, effects, variants, journey } = edits.style;
   byId("motif-row").hidden = journey?.enabled || section.value !== "hero" || variants.hero !== 2;
-  effect.parentElement.hidden = Boolean(journey?.enabled);
+  effect.labels[0].textContent = journey?.enabled ? "文字の動き" : "動きの種類";
   motif.value = edits.style.motif;
   motif.disabled = !motion.hero;
   byId("section-motion").checked = motion[section.value];
@@ -658,7 +658,7 @@ function showSection() {
     });
   }
   if (key !== "collection") return;
-  if (journey && ["hero","story","aside"].some(part => style.journey[part].artwork)) {
+  if (journey) {
     const gallery = choiceField(container, style.journey, "journey-", "gallery", "図版の切り替え方");
     gallery.value = style.journey.gallery || "auto";
   }
@@ -757,18 +757,28 @@ function showEditor(anchor = "") {
   byId("edit-name").value = edits.name;
   showTints(edits.style.mainColor, edits.style.subColor);
   const { variants, journey } = edits.style;
-  const format = byId("journey-format");
-  format.replaceChildren();
-  format.hidden = !journey?.enabled;
+  byId("journey-format").hidden = !journey?.enabled;
   byId("shuffle-layout").textContent = journey?.enabled ? "別の見せ方を試す" : "別の組み合わせを試す";
   const settings = byId("journey-settings");
   settings.replaceChildren();
   byId("journey-design").hidden = !journey?.enabled;
   if (journey?.enabled) {
-    const choices = Object.fromEntries(Object.entries(journeyOptions.format).map(([id, title]) => [
-      id, title + "　" + ({ immersive:"場面を巡る", folio:"絵と文章を読む", poster:"見出しが主役" })[id],
-    ]));
-    choiceField(format, journey, "journey-", "format", "ページの見せ方", choices);
+    const formats = byId("formats");
+    if (!formats.childElementCount) {
+      const hints = { immersive:"場面を巡る", folio:"絵と文章を読む", poster:"見出しが主役",
+        cinema:"幕が開く", program:"目次から選ぶ", stack:"色紙を重ねる" };
+      for (const [id, name] of Object.entries(journeyOptions.format)) {
+        const button = editButton(name, "secondary", () => {
+          if (id !== edits.style.journey.format) saveEdits(style => { style.journey.format = id; }, false, true);
+        });
+        button.dataset.format = id;
+        const small = document.createElement("small");
+        small.textContent = hints[id];
+        button.append(small);
+        formats.append(button);
+      }
+    }
+    for (const button of formats.children) button.setAttribute("aria-pressed", String(button.dataset.format === journey.format));
     choiceField(settings, journey, "journey-", "layout", "構図");
     const palette = choiceField(settings, journey, "journey-", "palette", "配色を選び直す");
     const manual = new Option("自分で指定した色", "");
@@ -782,9 +792,7 @@ function showEditor(anchor = "") {
   }
   const story = section.querySelector('[value="story"]');
   const collection = section.querySelector('[value="collection"]');
-  const lineUpFirst = journey?.format === "poster" && !edits.style.image && journey.cover === "graphic" &&
-    journey.story.artwork && journey.aside.artwork &&
-    (journey.hero.artwork || ["coffee","flower","vinyl","planet","book","bread"].includes(journey.hero.subject));
+  const lineUpFirst = journey?.format === "program" || journey?.format === "poster";
   const storyFirst = journey?.enabled && !lineUpFirst;
   if (storyFirst) section.insertBefore(story, collection);
   else section.insertBefore(collection, story);

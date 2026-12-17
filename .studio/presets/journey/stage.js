@@ -16,7 +16,8 @@ function mountStage(plan){
     return {cfg,i,count,artwork,units:seeds(count,73+i*8),speed:{slow:.66,flow:1,quick:1.53}[cfg.pace],
       density:{sparse:.34,full:.68,dense:1}[cfg.density],lit:-10};
   });
-  let lastLandmark='',lastDepth=-1;
+  const navLinks=head.querySelectorAll('nav a'),faq=$('#faq');
+  let lastLandmark='',lastDepth=-1,lastLink='';
   const fishLine=new Path2D('M.56 -.01 Q.27 -.185 .02 -.11 L-.14 -.18 L-.13 -.094 Q-.27 -.05 -.34 -.039 L-.39 0 Q-.18 .055 -.07 .10 Q.27 .17 .56 -.01Z');
   const fishShine=new Path2D('M.56 -.01 Q.27 -.185 .02 -.11 L-.33 -.025 Q.18 -.057 .32 .023Z');
   const fishFin=new Path2D('M-.34 -.04 L-.6 -.171 L-.50 0 L-.59 .15 L-.34 .032Z');
@@ -464,6 +465,7 @@ function mountStage(plan){
   }
   // Centers and maximum spans correspond to the open space next to the text in each layout.
   const right=plan.layout==='right',folio=plan.format==='folio',poster=plan.format==='poster';
+  const continuous=!frames.length&&!folio&&!poster;
   const placements=folio?[[right?.28:.72,.52,.42],[.30,.50,.38],[.70,.50,.38]]:
     poster?[[right?.31:.69,.50,.48],[.50,.35,.46],[.33,.53,.42]]:
     [[right?.29:.71,.46,.41],[.81,.52,.245],[.70,.48,.4]];
@@ -472,16 +474,28 @@ function mountStage(plan){
     if(!w||!h)return;
     const small=w<=800&&h>w;
     const r=areas.map(el=>el.getBoundingClientRect());
-    const bodyBounds=groups[1].artwork&&!folio&&!poster&&storyText.getBoundingClientRect();
+    const bodyBounds=!frames.length&&groups[1].artwork&&!folio&&!poster&&storyText.getBoundingClientRect();
+    if(frames.length&&!folio&&!poster)r.forEach(({top,height},i)=>{
+      const enabled=i<3?groups[i].cfg.enabled:i===3?plan.collectionMotion:plan.contactMotion;
+      const progress=s.paused||!enabled?'.5':clamp((h-top)/(h+height)).toFixed(4);
+      if(areas[i].style.getPropertyValue('--progress')!==progress)areas[i].style.setProperty('--progress',progress);
+    });
     const centers=r.map(box=>(box.top+box.bottom-h)*.5);
     const phase=clamp(-centers[1]/(centers[2]-centers[1]));
-    const arrival=clamp(-r[0].top/max(1,centers[1]-r[0].top));
-    const abyss=frames.length ? 0 : clamp(-centers[2]/(r[3].top-62-centers[2]));
+    const arrival=clamp(-r[0].top/max(1,min(centers[1],centers[3])-r[0].top));
+    const abyss=continuous ? clamp(-centers[2]/(r[3].top-62-centers[2])) : 0;
     const depart=smooth((1.22*h-r[4].top)/(.54*h));
     const m=plan.meter==='depth'?[0,120,500,1000]:[0,33,67,100];
-    const depth=Math.round(frames.length ? m[3]*clamp(-r[0].top/max(1,r[4].top-r[0].top-h)) :
+    const depth=Math.round(!continuous ? m[3]*clamp(-r[0].top/max(1,r[4].top-r[0].top-h)) :
       m[0]+arrival*(m[1]-m[0])+phase*(m[2]-m[1])+abyss*(m[3]-m[2]));
     const landmark=r[4].top<95?'pale':r[0].top<-60?'sunk':'top';
+    const activeSection=r.findIndex(box=>box.top<=h*.42&&box.bottom>h*.42);
+    const link=activeSection===4 ? (faq.getBoundingClientRect().top<h*.42?'#faq':'#contact') :
+      activeSection===3?'#collection':activeSection>0?'#story':'';
+    if(link!==lastLink){
+      for(const a of navLinks)if(a.hash===link)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+      lastLink=link;
+    }
     if(landmark!==lastLandmark){
       head.classList.toggle('sunk',landmark!=='top');head.classList.toggle('pale',landmark==='pale');lastLandmark=landmark;
     }
@@ -500,6 +514,7 @@ function mountStage(plan){
     // Anchor each drawing to its own page, including when two pages are visible.
     const boxes=frames.map(el=>el.getBoundingClientRect());
     const weights=boxes.length ? boxes.map(box=>smooth(min(box.bottom,h-box.top)/max(1,box.height*.52))) :
+      !continuous ? r.slice(0,3).map(box=>smooth(min(box.bottom,h-box.top)/h)) :
       [1-focus,focus*(1-below),below*(1-smooth(abyss*1.8))];
     const active=groups[weights.indexOf(max(...weights))];
     const enabled=abyss>.7||!weights.some(Boolean) ? plan.collectionMotion : active.cfg.enabled;
@@ -523,7 +538,7 @@ function mountStage(plan){
         else if (s.t-(group.arrival??=s.t) > (i ? .55 : 1.35)) trigger(keys[i]);
       }
       if(opacity<.002)continue;
-      const centered=!folio&&!poster&&(i===1||i===0&&plan.layout==='center');
+      const centered=!frames.length&&!folio&&!poster&&(i===1||i===0&&plan.layout==='center');
       const [px,py,span]=placements[i];
       const stacked=small||i===0&&!poster&&!folio&&w/h<=1.2;
       group.cx=w*(stacked?.5:px);
@@ -552,7 +567,7 @@ function mountStage(plan){
         }
       }
       // Treat large drawings as a small moving seal beside a photograph.
-      if(i===0&&photoCover&&(parts[cfg.subject]||cfg.subject==='glyph'||cfg.subject==='jelly')){
+      if(!frames.length&&i===0&&photoCover&&(parts[cfg.subject]||cfg.subject==='glyph'||cfg.subject==='jelly')){
         group.cx=w*(stacked?.75:right?.16:.84);
         group.cy+=h*(stacked?.10:.18);
         group.size*=.39;

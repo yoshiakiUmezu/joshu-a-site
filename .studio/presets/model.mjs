@@ -78,7 +78,8 @@ function schemaFor(materials, scenes, design) {
     copyFields.contactTitle.description = '最後に読者が一つ選べる、このサイトならではの問いかけ。ナビにも使うため12字以内。';
     copyFields.contact.description = '読者の具体的な場面に合わせ、直下の選択肢から詳しい紹介へ導く短文。記入や検索を求めない。依頼された連絡情報は保持。';
   }
-  if (design?.panels?.length) {
+  if (design && design.edition!=null) {
+    if (design.format==='program') itemCopy.title.description = '表紙の目次になる。各項目の違いが一目でわかる具体的な題を12字以内で。';
     copyFields.headline.description = (design.format==='poster' ? '縦書き' : '横書き')+'。各行4〜8字の二行を改行で区切る。';
     copyFields.kicker.description = '分野や体験を伝える短い英語。24字以内。読みが未指定の固有名を推測でローマ字にしない';
   }
@@ -370,9 +371,12 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
       ...journey && !previous && !brief.request && covers.length ? {
         avoidHeadlines:covers.map(c=>c.headline),previousSubjects:covers.map(c=>c.subject).filter(Boolean),
       } : {},
-      ...design?.panels?.length && !design.leadPhoto ? { readingOrder:['hero',...chapterOrder(design.format),'contact'],
+      ...journey && !previous ? { readingOrder:['hero',...chapterOrder(design.format),'contact'],
         canvas:{folio:'生成りの誌面、印刷の濃淡と輪郭で魅せる静物画',poster:'縦組みと動く円盤、遠くからも読める鮮烈なシルエット',
-          immersive:'奥行きのある空間、光と遠近の変化が印象に残る情景'}[design.format] } : {},
+          immersive:'奥行きのある空間、光と遠近の変化が印象に残る情景',
+          cinema:'横長のスクリーンと幕間。視線を引く一瞬を二行の字幕に。手前から奥へ、場所や時間の変化で次の章をつなぐ。',
+          program:'表紙そのものが目次。読者が選べる違いを短い各題に。詳細のあとに作り手の視点、最後に選び方を置く。',
+          stack:'異なる色の紙を重ねてめくる。手順や体験前後の変化を章ごとに進め、最後に手元に残る選択肢を並べる。'}[design.format] } : {},
       program, previous:previous?.content, revision:input.instruction, scope:input.scope || undefined }),
     text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:responseSchema } },
   };

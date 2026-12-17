@@ -15,7 +15,11 @@ test('a specific purpose leads the cover, and a slightly oversized model drawing
   assert.equal(directionFor({purpose:'喫茶店',name:'星空書房'}).focus,'coffee');
   assert.equal(directionFor({purpose:'犬のトリミングサロン',name:'しっぽ'}).focus,undefined);
   const openings=Array.from({length:6},(_,i)=>directionFor({purpose:'工房',name:'森'},i));
-  assert.equal(new Set(openings.map(d=>d.format+'/'+d.side)).size,6);
+  assert.equal(new Set(openings.map(d=>d.format)).size,6);
+  assert.equal(openings[0].format,'stack');
+  assert.equal(directionFor({purpose:'映画祭',name:'切符座'}).format,'program');
+  assert.equal(directionFor({purpose:'温泉旅館',name:'やま'}).format,'cinema');
+  assert.equal(directionFor({purpose:'工房',name:'森',request:'雑誌風'},4).format,'folio');
   const part={d:'M53 53 C106 53 90 96 53 53Z',pivot:[53,53]};
   const reply=parsePresetReply(JSON.stringify({layers:[part,{d:'M53 53L0 0Z',pivot:'start'}]}));
   assert.deepEqual(reply.layers,[{d:'M50 50 C100 50 85 91 50 50Z',pivot:[50,50]},{d:'M50 50L0 0Z',pivot:'start'}]);
@@ -367,7 +371,7 @@ test('D proofreads only a mismatched scene once and accounts for both calls', as
 
 test('D renders locally, advances the illustrated index and respects reduced motion', async t => {
   const request = await setup(t);
-  const { html } = await request('presets',{id:'reef'});
+  const { html,content,style,draftId } = await request('presets',{id:'reef'});
   assert.ok(Buffer.byteLength(html) <= 300*1024 && html.includes('--art-whale:url('));
   const browser = await chromium.launch(await chromiumOptions());
   t.after(()=>browser.close());
@@ -381,6 +385,23 @@ test('D renders locally, advances the illustrated index and respects reduced mot
   assert.equal(await page.locator('article:visible h3').innerText(),'オウムガイ');
   await page.locator('.routes a').first().click();
   assert.equal(await page.locator('article:visible h3').innerText(),'メンダコ');
+  style.journey.format='program';
+  style.effects.hero='rhythm';
+  const edited=await request('presets',{draftId,content,style});
+  assert.deepEqual(edited.content,content);
+  await page.goto('data:text/html;charset=utf-8,'+encodeURIComponent(edited.html));
+  await page.locator('.bill a').nth(1).click();
+  assert.equal(await page.locator('article:visible h3').innerText(),'オウムガイ');
+  assert.equal(await page.locator('.named button').nth(1).getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('.passage').count(),0);
+  assert.equal(await page.locator('#hero').getAttribute('data-effect'),'rhythm');
+  style.journey.format='cinema';
+  style.effects.story='wipe';
+  const film=await request('presets',{draftId:edited.draftId,content,style});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('data:text/html;charset=utf-8,'+encodeURIComponent(film.html)+'#story');
+  const title=page.locator('#story .scene-text.in h2 b').first();
+  assert.equal(await title.evaluate(el=>getComputedStyle(el).animationName,undefined,{timeout:4500}),'unmask-type');
   assert.deepEqual(errors,[]);
 });
 
@@ -394,9 +415,12 @@ test('a single matching cover is independent from the index and honours no-photo
   };
   for (const photoPreference of ['', 'no']) {
     const brief = {genre:'other',purpose:'水族館',name:'潮',photoPreference};
-    const draft = await generatePreset({brief,preset:'d'},undefined,options);
+    const draft = await generatePreset({brief,preset:'d'},undefined,{...options,edition:2});
     assert.equal(draft.style.journey.cover,photoPreference?'graphic':'whale');
     assert.equal(draft.html.includes('--art-whale:url('),!photoPreference);
+    assert.equal(draft.style.journey.format,'poster');
+    assert.ok(draft.html.includes('class="dive" href="#collection"'));
+    assert.ok(draft.html.indexOf('<section id="collection"')<draft.html.indexOf('<section id="story"'));
     assert.equal(draft.content.items[0].scene,'octopus');
     assert.equal(draft.content.items[0].art,'graphic');
   }
