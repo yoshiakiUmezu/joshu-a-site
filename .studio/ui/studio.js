@@ -1,4 +1,4 @@
-import { session, active, version, recordVersion, selectProject, persist } from './session.js';
+import { session, active, version, recordVersion, selectProject, persist, needsSave, atRisk } from './session.js';
 import { composeArtwork } from './artwork.js';
 import { thumbnail, fitPhotos } from './photos.js';
 import { comparePreviews, describeChanges } from './compare.js';
@@ -654,6 +654,7 @@ async function openSample(id, welcome = false) {
     seeResult();
     return;
   }
+  if (!welcome && !canStartProject()) return;
   busy = true;
   updateControls();
   if (!welcome) showMessage(sampleStatus, "作例を開いています…");
@@ -1121,8 +1122,7 @@ byId("visual-settings").addEventListener("toggle", rememberForm);
 revisionForm.addEventListener("input", remember);
 revisionScope.addEventListener("change", remember);
 window.addEventListener("beforeunload", event => {
-  if (session.job || session.projects.some(p => p.pending ||
-    (p.index > 0 || p.kind === "AI生成") && version(p).draftId !== p.saved)) {
+  if (session.job || session.projects.some(needsSave)) {
     event.preventDefault();
     event.returnValue = true;
   }
@@ -1161,9 +1161,21 @@ async function restore(project, index = project.index, initial = false) {
     updateControls();
   }
 }
-byId("recent").addEventListener("click", () => {
+// Ask before starting a paid request. A recovered response must not depend on another confirmation.
+function canStartProject() {
+  const oldest = atRisk();
+  if (!oldest) return true;
+  const name = oldest.pending?.name.trim() || version(oldest).name;
+  if (confirm("「" + name + "」には未保存の作業があります。\n続けると作業履歴の12件から外れます。\n\nこのまま続けますか？ キャンセルすると履歴を開きます。")) return true;
+  showHistory(oldest);
+  return false;
+}
+
+byId("recent").addEventListener("click", () => showHistory());
+function showHistory(focus) {
   const list = byId("recent-list");
   list.replaceChildren();
+  let target;
   for (const project of session.projects) {
     const button = editButton(project.pending?.name.trim() || version(project).name, "secondary", () => {
       byId("recents").close();
@@ -1171,7 +1183,9 @@ byId("recent").addEventListener("click", () => {
     });
     const note = document.createElement("small");
     const time = new Date(project.time).toLocaleTimeString("ja-JP", {hour:"2-digit",minute:"2-digit"});
-    note.textContent = time + "　" + project.kind + (project.pending ? "・反映前の変更あり" : "") + (project === active() ? "・表示中" : "");
+    const state = project.pending ? "・反映前の変更あり" : needsSave(project) ? "・未保存" :
+      version(project).saved ? "・保存操作済み" : "";
+    note.textContent = time + "　" + project.kind + state + (project.revision?.trim() ? "・修正依頼を入力中" : "") + (project === active() ? "・表示中" : "");
     button.prepend(note);
     if (project.lastUse) {
       const usage = document.createElement('small');
@@ -1179,10 +1193,17 @@ byId("recent").addEventListener("click", () => {
       button.append(usage);
     }
     button.disabled = project === active();
-    list.append(button);
+    if (project === focus) {
+      target = button;
+      button.classList.add("at-risk");
+      note.textContent = "先に開いて保存　" + note.textContent;
+      list.prepend(button);
+    } else list.append(button);
   }
   byId("recents").showModal();
-});
+  list.scrollTop = 0;
+  target?.focus();
+}
 
 function showTints(mainColor, subColor) {
   for (const [key, value] of Object.entries({ mainColor, subColor })) {
@@ -1537,6 +1558,7 @@ async function generate(isRevision) {
     body.preset = preset.split("-")[1] || "auto";
     if (format) body.structure = { format, instrument };
   }
+  if (!presetRevision && !canStartProject()) return;
   session.job = { requestId: crypto.randomUUID(), started: Date.now(), isRevision,
     name: brief.name, preset: body.preset, scope: body.scope, before: lastLedger };
   remember();
@@ -1689,7 +1711,7 @@ byId("download").addEventListener("click", async () => {
   showMessage(projectStatus, file + " をダウンロードします。" +
     (currentSite.content ? " 続きから編集するには「編集用に保存」も選んでください。" : ""));
   if (!currentSite.content) {
-    active().saved = currentSite.draftId;
+    version().saved = true;
     remember();
   }
 });
@@ -1702,7 +1724,7 @@ byId("save-project").addEventListener("click", async () => {
   const { name, purpose, genre, photoPreference } = brief;
   const project = { version: 1, brief: { name, purpose, genre, photoPreference }, content, style };
   const file = downloadFile(JSON.stringify(project), "application/json", ".studio.json");
-  active().saved = currentSite.draftId;
+  version().saved = true;
   remember();
   showMessage(projectStatus, file + " をダウンロードします。次回は「編集データを開く」でこのファイルを選んでください。");
 });
@@ -1719,6 +1741,7 @@ projectFile.addEventListener("change", async () => {
     const project = JSON.parse(await file.text());
     if (project?.version !== 1) throw new Error("この制作室で開ける形式は「編集用に保存」で作った .studio.json です。");
     const { data, resized } = await renderEdits({ project });
+    if (!canStartProject()) return;
     await displayDraft({ ...data, kind:"ファイル" }, data.brief, "auto");
     remember();
     seeResult();
@@ -1827,7 +1850,7 @@ byId("release-offer").addEventListener("click", () => saveOffer(true));
 refreshOffers();
 
 byId("load-example").addEventListener("click", async () => {
-  if (busy || !exampleList.value) return;
+  if (busy || !exampleList.value || !canStartProject()) return;
   busy = true;
   updateControls();
   showMessage(exampleStatus, "作例を読み込んでいます…");

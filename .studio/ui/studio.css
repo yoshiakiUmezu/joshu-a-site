@@ -33,8 +33,10 @@ dialog { width: min(28rem, 94vw); max-height: 80dvh; padding: 1rem 1.3rem 1.35re
 dialog::backdrop { background: #000a; }
 dialog form { margin: 0; }
 dialog p, .save-hint { font-size: .81rem; color: var(--muted); text-wrap: pretty; }
-#recent-list { display: grid; gap: .55rem; margin-top: 1rem; }
+#recents[open] { display: grid; grid-template-rows: auto auto minmax(0,1fr); }
+#recent-list { display: grid; grid-auto-rows: max-content; grid-template-columns: minmax(0,1fr); gap: .55rem; overflow: auto; overscroll-behavior: contain; padding: .3rem; margin: .7rem -.3rem -.3rem; }
 #recent-list button { text-align: left; overflow-wrap: anywhere; }
+#recent-list .at-risk { color: #ffe8d4; background: #362723; border-color: #ffbd88; }
 #recent-list small { display: block; font-weight: 500; margin: 0; }
 #recent-list button:disabled { color: var(--mint); background: #132b30; border-color: #345e61; opacity: 1; }
 #session-note, #connection { color: #ffd5ba; padding: .6rem 1rem; margin-top: .6rem; background: #2e2321; border-radius: .6rem; }

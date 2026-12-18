@@ -6,6 +6,7 @@ function mountStage(plan){
   const storyText=$('#story .scene-text');
   const frames=[...document.querySelectorAll('.art-space')];
   const front=$('.front-plate');
+  const copy=[...document.querySelectorAll('.water h1,.water .sub,.scene-text,.bill,.cuts,.animal')];
   const photoCover=!document.body.classList.contains('abstract');
   const paper=plan.palette==='paper',ink=paper?'#33251e':'#ffffff',accent=plan.subColor;
   const dust=seeds(138,59),foam=seeds(20,803),release=seeds(26,509);
@@ -475,6 +476,7 @@ function mountStage(plan){
     const small=w<=800&&h>w;
     const r=areas.map(el=>el.getBoundingClientRect());
     const edge=experience?.getBoundingClientRect()??r[4];
+    const reading=copy.map(el=>[el,el.getBoundingClientRect()]);
     if(experience){
       const value=s.paused||experience.hasAttribute('data-still')?'1':clamp((h-edge.top)/(.68*h)).toFixed(3);
       if(experience.style.getPropertyValue('--visit')!==value)experience.style.setProperty('--visit',value);
@@ -585,7 +587,7 @@ function mountStage(plan){
       const pulses=cfg.enabled?s.pulses.filter(hit=>hit.section===i):[];
       if(cfg.subject==='jelly')constellation(s,group,time,opacity);
       else{
-        group.spot=i===1&&centered?[w*.43,h*.715]:cfg.path==='wave'&&i===0?[w*.45,h*(small?.48:.78)]:[group.cx,group.cy];
+        group.spot=i===1&&centered?[w*.43,h*.715]:!plate&&cfg.path==='wave'&&i===0?[w*.45,h*(small?.48:.78)]:[group.cx,group.cy];
         const amount=Math.round(count*density*(small?.63:1));
         const settings={reach:small?96:158,force:cfg.touch==='scatter'?2.33:1.65,damping:5.8,stiffness:16,amount};
         c.save();c.globalAlpha=opacity*(artwork?.45:1);
@@ -600,6 +602,15 @@ function mountStage(plan){
       ctx.fillStyle=u.d<.72?ink:accent;disc(ctx,size*(u.a+.21));
     });
     if(water>.01)drift({...s,t},foam,{rise:41,wind:-3,wobble:22,size:4.1,alpha:water*.57,shift:s.paused?0:-depth*.73},(ctx,u,time,r)=>bubble(ctx,r));
+    // Fade only the canvas behind live type, including while a burst crosses the text.
+    for(const [el,{top,left,bottom,width,height}] of reading){
+      if(!width||!height||top>h||bottom<0)continue;
+      c.save();c.translate(left+width/2,top+height/2);c.scale(width*.8+12,height*.8+12);
+      c.globalCompositeOperation='destination-out';
+      const shade=c.createRadialGradient(0,0,.67,0,0,1);
+      shade.addColorStop(0,el.matches('h1,.bill,.cuts')?'#0009':'#000d');shade.addColorStop(1,'#0000');
+      c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
+    }
   }
   const scene=createStage($('.stage canvas'),render,stopped=>{
     controls.setAttribute('aria-label',stopped?'動きを再生':'動きを止める');
