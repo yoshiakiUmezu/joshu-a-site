@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -31,11 +32,13 @@ async function setup(t, fetchImpl, limits, designInstructions = () => fixturePla
   return { ...app, options };
 }
 
-function send(origin, body = { brief }, headers = {}) {
-  return fetch(origin + '/api/generate', { method: 'POST',
+function send(origin, body = { brief }, headers = {}, path = 'generate') {
+  return fetch(origin + '/api/' + path, { method: 'POST',
     headers: { authorization, origin, 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body) });
 }
+
+const resume = (origin, body, headers) => send(origin, body, headers, 'resume');
 
 test('only a requested revision receives measured draft findings', async t => {
   const requests = [];
@@ -111,6 +114,9 @@ test('authentication, origin and input checks happen before reservation or provi
   assert.equal((await send(origin, { brief }, { authorization: '' })).status, 401);
   assert.equal((await send(origin, { brief }, { origin: '' })).status, 403);
   assert.equal((await send(origin, { brief }, { 'content-type': 'text/plain' })).status, 415);
+  assert.equal((await send(origin, { brief }, { 'X-Studio-Request': 'invalid' })).status, 400);
+  assert.equal((await resume(origin, {}, { authorization: '' })).status, 401);
+  assert.equal((await resume(origin, {}, { origin: '' })).status, 403);
   assert.equal((await send(origin, { brief, revision: '修正' })).status, 400);
   const status = await (await fetch(origin + '/api/status', { headers: { authorization } })).json();
   assert.equal(status.ledger.calls, 0);
@@ -134,7 +140,12 @@ test('examples-only mode opens all recorded examples without a key or a paid res
     const value = await res.json();
     assert.equal(value.brief.name, name);
     assert.ok(value.draftId && value.html.startsWith('<!doctype html>'));
+    assert.deepEqual(await (await resume(origin, { draftId: value.draftId })).json(), value);
   }
+  const sample = await (await send(origin, { id: 'pottery-fold' }, {}, 'presets')).json();
+  const edited = await (await send(origin, { ...sample, html: undefined, name: '陶芸教室' }, {}, 'presets')).json();
+  assert.equal(edited.brief.name, '陶芸教室');
+  assert.deepEqual(await (await resume(origin, { draftId: edited.draftId })).json(), edited);
   assert.equal((await send(origin)).status, 403);
   assert.equal((await status()).ledger.calls, 0);
 });
@@ -147,14 +158,24 @@ test('a pending generation consumes the last slot, and its final usage survives 
     await release.promise;
     return Response.json(response);
   }, { maxCalls: 1, maxTotalTokens: 240000, maxHtmlBytes: 49152, maxOutputTokens: 6000 });
-  const first = send(origin);
+  const requestId = randomUUID();
+  const headers = { 'X-Studio-Request': requestId };
+  const first = send(origin, { brief }, headers);
   await started.promise;
   try {
+    const pending = await resume(origin, { requestId });
+    assert.equal(pending.status, 202);
+    assert.deepEqual(await pending.json(), { pending: true });
+    assert.equal((await send(origin, { brief }, headers)).status, 409);
     const blocked = await send(origin);
     assert.equal(blocked.status, 429);
     assert.ok((await blocked.json()).ledger.reservedTokens > 6000);
   } finally { release.resolve(); }
-  const { html, ledger } = await (await first).json();
+  const result = await (await first).json();
+  const { html, ledger, draftId } = result;
+  assert.deepEqual(await (await resume(origin, { requestId })).json(), result);
+  assert.deepEqual(await (await resume(origin, { draftId })).json(), { draftId, brief: result.brief, html });
+  assert.equal((await send(origin, { brief }, headers)).status, 409);
   assert.equal(ledger.reservedTokens, 0);
   assert.equal(ledger.totalTokens, 280);
   const [record] = JSON.parse(await readFile(options.ledgerPath, 'utf8'));
@@ -162,7 +183,11 @@ test('a pending generation consumes the last slot, and its final usage survives 
   assert.equal(record.status, 'ok');
   await close();
   const restarted = await startStudio(options);
-  try { assert.equal((await send(restarted.origin)).status, 429); }
+  try {
+    assert.equal((await resume(restarted.origin, { requestId })).status, 404);
+    assert.equal((await resume(restarted.origin, { draftId })).status, 404);
+    assert.equal((await send(restarted.origin)).status, 429);
+  }
   finally { await restarted.close(); }
 });
 
@@ -170,9 +195,13 @@ test('unknown provider usage keeps the reservation and can exhaust tokens before
   let sent = 0;
   const { origin } = await setup(t, async () => { sent++; throw new Error('offline'); },
     { maxCalls: 6, maxTotalTokens: 16000, maxHtmlBytes: 49152, maxOutputTokens: 6000 });
-  const failed = await send(origin);
+  const requestId = randomUUID();
+  const failed = await send(origin, { brief }, { 'X-Studio-Request': requestId });
   assert.equal(failed.status, 502);
-  const { ledger } = await failed.json();
+  const { ledger, error } = await failed.json();
+  const resumed = await resume(origin, { requestId });
+  assert.equal(resumed.status, 502);
+  assert.deepEqual(await resumed.json(), { ledger, error });
   assert.equal(ledger.totalTokens, 0);
   assert.ok(ledger.reservedTokens > 8000);
   assert.equal((await send(origin)).status, 429);

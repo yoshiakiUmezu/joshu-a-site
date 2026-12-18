@@ -146,3 +146,83 @@ test('beginners can select a genre, revise their choices and reuse earlier examp
   const status = await page.request.get(app.origin + '/api/status');
   assert.ok(!(await status.text()).includes(marker));
 });
+
+test('direct edits survive reload and a lost AI reply can be compared and undone without a second charge', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'studio-edit-'));
+  const password = 'local-test-password';
+  let calls = 0;
+  const footer = '工房でお会いしましょう。';
+  const app = await startStudio({
+    password, apiKey: 'local-fixture', ledgerPath: join(dir, 'usage.json'),
+    designInstructions: () => ({ presetNotes: '', journeyNotes: '' }),
+    fetchImpl: async () => {
+      calls++;
+      const text = JSON.stringify({ content: { footer } });
+      return Response.json({ status: 'completed', usage: { input_tokens: 30, output_tokens: 50, total_tokens: 80 },
+        output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] }] });
+    },
+  });
+  let browser;
+  t.after(async () => {
+    await browser?.close();
+    await app.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
+  const page = await browser.newPage({
+    httpCredentials: { username: 'developer', password, origin: app.origin }, viewport: { width: 1366, height: 850 },
+    reducedMotion: 'reduce',
+  });
+  await page.goto(app.origin + '/studio/');
+  const preview = page.frameLocator('#preview');
+  await page.locator('#all-samples').click();
+  await page.locator('#sample-search').fill('陶芸 ひらく');
+  await page.locator('[data-sample=pottery-fold] img').click();
+  await page.locator('#reuse-layout').click();
+  assert.equal(await page.locator('#designId').inputValue(), 'preset-d/stack/fold');
+  assert.equal(await page.locator('#name').inputValue(), '');
+  assert.equal(calls, 0);
+  await page.locator('[data-width="390"]').click();
+  await page.locator('#pick').click();
+  await preview.locator('#hero h1').click();
+  const headline = page.locator('#edit-headline');
+  await headline.fill('手から生まれる器');
+  await page.locator('#edit-name').fill('木立の工房');
+  assert.equal(await page.locator('#rename-copy').isChecked(), true);
+  page.once('dialog', dialog => dialog.accept());
+  await page.reload();
+  await headline.waitFor();
+  assert.equal(await headline.inputValue(), '手から生まれる器');
+  await page.locator('#apply-content').click();
+  await preview.locator('#hero .ribbon').filter({ hasText: '木立の工房' }).waitFor();
+  assert.equal(calls, 0);
+
+  await page.locator('#revision-scope').selectOption('footer');
+  await page.locator('#revision').fill('最後の一文を変えて');
+  await page.route('**/api/generate', async route => {
+    await route.fetch();
+    await route.abort('failed');
+  }, { times: 1 });
+  await page.locator('#revise').click();
+  await page.locator('#changes').click();
+  await page.locator('#comparison[open]').waitFor();
+  assert.ok((await page.locator('#comparison dl').innerText()).includes(footer));
+  await page.frameLocator('#compare-stage iframe:not([inert])').getByText(footer, { exact: true }).waitFor();
+  await page.locator('#compare-modes button').first().click();
+  const previous = page.frameLocator('#compare-stage iframe:not([inert])');
+  assert.notEqual(await previous.locator('#footer > small').textContent(), footer);
+  await page.locator('#before-revision').click();
+  await page.locator('#redo-edit:enabled').waitFor();
+  assert.notEqual(await page.locator('#edit-footer').inputValue(), footer);
+  await page.locator('#redo-edit').click();
+  await preview.getByText(footer, { exact: true }).waitFor();
+  assert.equal(calls, 1);
+  await page.locator('#recent').click();
+  assert.match(await page.locator('#recent-list').innerText(), /直近のAI制作.*80 トークン/);
+  await page.keyboard.press('Escape');
+  const downloaded = page.waitForEvent('download');
+  await page.locator('#download').click();
+  const html = await readFile(await (await downloaded).path(), 'utf8');
+  assert.ok(html.includes('手から生まれる器') && html.includes(footer));
+  assert.ok(!html.includes('postMessage'));
+});

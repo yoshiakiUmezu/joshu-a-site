@@ -20,6 +20,10 @@ test('a specific purpose leads the cover, and a slightly oversized model drawing
   const next=directionFor({purpose:'工房',name:'森'},0,openings[0]);
   assert.notEqual(next.instrument,openings[0].instrument);
   assert.notEqual(next.format,openings[0].format);
+  const third=directionFor({purpose:'工房',name:'月'},0,
+    {...next,priorFormat:openings[0].format,priorInstrument:openings[0].instrument});
+  assert.equal(new Set([openings[0],next,third].map(v=>v.format)).size,3);
+  assert.equal(new Set([openings[0],next,third].map(v=>v.instrument)).size,3);
   const combinations=new Set();
   let last;
   for (let i=0;i<18;i++) {
@@ -125,6 +129,8 @@ test('invalid art and stale revisions are rejected before metering; failed model
   content.items[0].art = '../other';
   await request('presets', { draftId, content, style }, 400);
   await request('generate', { preset:'auto', brief, draftId, revision:'変更', previousHtml:'stale' }, 400);
+  await request('generate', { preset:'d', brief, structure:{format:'invalid'} }, 400);
+  await request('generate', { preset:'d', brief, structure:{format:'folio', instrument:'invalid'} }, 400);
   assert.equal((await request('status')).ledger.calls, 0);
   const { ledger } = await request('generate', { preset:'a', brief }, 502);
   assert.equal(ledger.calls, 1);
@@ -237,12 +243,15 @@ test('auto uses a validated three-part direction, offline edits and one metered 
   assert.equal((await request('status')).ledger.totalTokens,110);
 });
 
+const localPhoto = async id => 'data:image/webp;base64,'+await readFile(new URL('art/'+id+'.webp',import.meta.url),'base64');
+
 test('a scoped edit sends no local photo and cannot change the rest of the draft', async t => {
   let calls=0;
   const request = await setup(t, async (_, {body}) => {
     calls++;
     assert.ok(!body.includes('data:image'));
     assert.ok(!body.includes('mail@example.org'));
+    assert.ok(!body.includes('来場のご相談'));
     assert.ok(!JSON.parse(body).input.includes('"layers"'));
     assert.deepEqual(JSON.parse(body).text.format.schema.properties.content.required,['footer']);
     const text = JSON.stringify({content:{footer:'新しい注記',headline:'指定外'},journey:{palette:'paper'}});
@@ -252,9 +261,11 @@ test('a scoped edit sends no local photo and cannot change the rest of the draft
   const original = await request('presets',{id:'umbrella'});
   const {style,content} = original;
   style.email='mail@example.org';
-  style.image = 'data:image/webp;base64,'+await readFile(new URL('art/coffeecup.webp',import.meta.url),'base64');
+  style.menu = {contact:'来場のご相談'};
+  style.image = await localPhoto('coffeecup');
   const page = await request('presets',{draftId:original.draftId,style,content});
   assert.ok(page.html.includes('href="mailto:mail@example.org"'));
+  assert.ok(page.html.includes('来場のご相談'));
   const project={version:1,brief:page.brief,style,content,html:'ignored'};
   assert.equal((await request('presets',{project})).html,page.html);
   await request('presets',{project:{...project,style:{...style,email:'mail@example.org?bcc=extra@example.org'}}},400);
@@ -264,6 +275,79 @@ test('a scoped edit sends no local photo and cannot change the rest of the draft
   assert.equal(calls,1);
   assert.deepEqual(changed.style,style);
   assert.deepEqual(changed.content,{...content,footer:'新しい注記'});
+});
+
+test('item photos follow manual reordering and restore without replacing the original illustration', async t => {
+  const request = await setup(t);
+  const {draftId,brief,content,style} = await request('presets',{id:'pottery-fold'});
+  const photo = await localPhoto('coffeecup');
+  style.itemImages = [photo,'',''];
+  const edit = () => request('presets',{draftId,content,style});
+  const first = await edit();
+  assert.deepEqual(first.content,content);
+  assert.ok(first.html.includes('--art-local-0:url('+photo+')'));
+  assert.ok(!first.html.includes('href="#plate-0"'));
+  content.items.reverse();
+  style.itemImages.reverse();
+  const moved = await edit();
+  assert.ok(moved.html.includes('--art-local-2:url('+photo+')'));
+  const project = {version:1,brief,content,style};
+  assert.equal((await request('presets',{project})).html,moved.html);
+  const noPhotos = await request('presets',{project:{...project,brief:{...brief,photoPreference:'no'},style:{...style,image:photo}}});
+  assert.ok(!noPhotos.style.image && !noPhotos.style.itemImages && !noPhotos.html.includes(photo));
+  style.journey.enabled = false;
+  const hidden = await edit();
+  assert.ok(!hidden.html.includes(photo));
+  assert.deepEqual(hidden.style.itemImages,style.itemImages);
+  style.journey.enabled = true;
+  style.itemImages.fill('');
+  const restored = await edit();
+  assert.ok(!restored.style.itemImages && restored.html.includes('id="plate-2"'));
+  const check = (itemImages,image,status)=>request('presets',{draftId,content,style:{...style,itemImages,image}},status);
+  await check([photo],'',400);
+  await check(['','https://example.org/picture',''],'',400);
+  const large = await localPhoto('coffee');
+  assert.match((await check([photo,'',''],large,413)).error,/108 KiB/);
+  style.journey.cover = 'coffee';
+  const compact = await check([large,'',''],'',200);
+  assert.ok(compact.html.includes('--art-coffee:url(') && compact.html.includes('--art-local-0:url('+large+')'));
+  assert.ok(Buffer.byteLength(compact.html) <= 300 * 1024);
+  // Put two more stock images beside a near-limit local photo. No selection
+  // may disappear to make room. The editor can shrink its own photo and retry.
+  content.items[1] = { ...content.items[1], scene:'photo', art:'plates' };
+  content.items[2] = { ...content.items[2], scene:'photo', art:'letters' };
+  const itemImages = [await localPhoto('amberwave'),'',''];
+  assert.match((await check(itemImages,'',413)).error,/300 KiB/);
+  const fit = await request('presets',{project:{version:1,brief,content,style:{...style,itemImages}},fitPhotos:true});
+  assert.ok(fit.excess > 0);
+  assert.equal((await request('status')).ledger.calls,0);
+});
+
+test('AI revises numbered text without receiving local photos or detaching them from items', async t => {
+  const prompts = [];
+  const request = await setup(t, async (_, {body}) => {
+    const prompt = JSON.parse(body);
+    prompts.push(prompt);
+    const {collection,intro,items} = JSON.parse(prompt.input).previous;
+    Object.assign(items[0],{title:'新しい見出し',scene:'photo',art:'coffee'});
+    if (prompts.length===2) items.reverse();
+    if (prompts.length===3) items.pop();
+    const text = JSON.stringify({content:{collection,intro,items}});
+    return Response.json({status:'completed',usage:{input_tokens:10,output_tokens:10,total_tokens:20},
+      output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}]});
+  });
+  const {draftId,content,style} = await request('presets',{id:'pottery-fold'});
+  style.itemImages = [await localPhoto('latte'),'',''];
+  const page = await request('presets',{draftId,content,style});
+  const input = {preset:'d',brief:page.brief,draftId:page.draftId,previousHtml:page.html,scope:'collection',revision:'見出しを変更'};
+  const edited = await request('generate',input);
+  const list = prompts[0].text.format.schema.properties.content.properties.items;
+  assert.deepEqual([list.minItems,list.maxItems],[3,3]);
+  assert.deepEqual(edited.content.items[0],{...content.items[0],title:'新しい見出し'});
+  assert.deepEqual(edited.style.itemImages,style.itemImages);
+  for (let i=0;i<2;i++) assert.match((await request('generate',input,502)).error,/写真と項目/);
+  assert.ok(!JSON.stringify(prompts).includes('data:image'));
+  assert.equal((await request('status')).ledger.calls,3);
 });
 
 test('visual review compares rendered scenes separately and keeps a metered draft on failure', async t => {
@@ -405,6 +489,37 @@ test('a scoped question can add a chapter to a saved D project without regenerat
   edit.content.experience.steps.pop();
   await request('presets',edit,400);
   assert.equal((await request('status')).ledger.calls,1);
+});
+
+test('copy revisions leave a hidden interactive chapter local across layout changes', async t => {
+  let prompt;
+  const request = await setup(t, async (_, {body}) => {
+    prompt = JSON.parse(body);
+    const { previous, previousPlan } = JSON.parse(prompt.input);
+    const { experience, ...content } = previous;
+    content.footer = '修正した注記';
+    const result = previousPlan ? { content, journey:previousPlan } : { content, variant:'a', motif:'rain' };
+    return Response.json({status:'completed',usage:{input_tokens:10,output_tokens:10,total_tokens:20},
+      output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify(result)}]}]});
+  });
+  const { draftId, content, style } = await request('presets',{id:'pottery-fold'});
+  content.experience.title = '手元に残す問い';
+  style.effects.experience = 'rhythm';
+  for (const enabled of [false, true]) {
+    style.journey.enabled = enabled;
+    style.journey.instrument = enabled ? 'none' : 'fold';
+    const hidden = await request('presets',{draftId,content,style});
+    const edited = await request('generate',{preset:enabled ? 'd' : 'auto',brief:hidden.brief,
+      draftId:hidden.draftId,previousHtml:hidden.html,revision:'注記を変更'});
+    assert.equal(JSON.parse(prompt.input).previous.experience,undefined);
+    assert.equal(prompt.text.format.schema.properties.content.properties.experience,undefined);
+    assert.deepEqual(edited.content,{...content,footer:'修正した注記'});
+    assert.equal(edited.style.journey.instrument,style.journey.instrument);
+    assert.equal(edited.style.effects.experience,'rhythm');
+    Object.assign(edited.style.journey,{enabled:true,instrument:'fold'});
+    const restored = await request('presets',{draftId:edited.draftId,content:edited.content,style:edited.style});
+    assert.ok(restored.html.includes(content.experience.title));
+  }
 });
 
 test('the same answers work offline as a dial, folding screen and reel, even with motion off', async t => {

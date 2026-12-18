@@ -127,3 +127,9 @@ body.tone-paper :is(#aside .kicker,#aside svg,.intro .latin,.animal em,.pager>sp
  .summon,.shine{margin-top:20px}
 }
 @media(prefers-reduced-motion:reduce){.move .scene *{animation:none!important}}
+
+@media(min-width:801px){
+ #header #links{gap:clamp(10px,1.45vw,32px)}
+ #header #links a{white-space:normal;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere}
+ #header #links.edited a{text-overflow:clip}
+}

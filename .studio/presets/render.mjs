@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { MAX_HTML_BYTES } from '../engine.mjs';
 import { scene, sceneCSS } from './scenes.mjs';
 
@@ -22,15 +22,26 @@ function foreground(hex) {
 
 // Each local image is embedded once even when reused in the index and modal.
 export function artwork(items, limit) {
-  let remaining = Math.min(178 * 1024 * 4/3, limit);
-  return [...new Set(items.map(item => item.art))].map(id => {
-    if (id === 'graphic') return '';
-    const bytes = read((id.startsWith('film-') || id === 'whale' ? '' : '../art/') + id + '.webp');
-    const rule = `--art-${id}:url(data:image/webp;base64,${bytes.toString('base64')});`;
-    if (rule.length > remaining) return '';
-    remaining -= rule.length;
-    return rule;
-  }).join('');
+  const remaining = Math.min(178 * 1024 * 4/3, limit);
+  const embed = (id, bytes) => '--art-' + id + ':url(data:image/webp;base64,' + bytes.toString('base64') + ');';
+  const pictures = new Map();
+  for (const {art:id} of items) {
+    if (id === 'graphic' || pictures.has(id)) continue;
+    const folder = id.startsWith('film-') || id === 'whale' ? '' : '../art/';
+    pictures.set(id, embed(id, read(folder + id + '.webp')));
+  }
+  // First shrink the largest stock image. Preserve the cover-first order and
+  // free room for the user's own photos before asking them to downsize.
+  let total = [...pictures.values()].reduce((n, rule) => n + rule.length, 0);
+  for (const [id, rule] of [...pictures].sort((a,b) => b[1].length - a[1].length)) {
+    if (total <= remaining) break;
+    const compact = new URL('compact/' + id + '.webp', import.meta.url);
+    if (!existsSync(compact)) continue;
+    const smaller = embed(id, readFileSync(compact));
+    total += smaller.length - rule.length;
+    pictures.set(id, smaller);
+  }
+  return [...pictures.values()].join('');
 }
 
 export function renderPreset({ brief, content:c, style }, theme) {

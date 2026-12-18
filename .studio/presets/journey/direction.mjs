@@ -21,23 +21,28 @@ export function directionFor(brief, edition = 0, last = {}) {
     : /音楽|髪|美容|画廊|ライブ|マルシェ|カフェ|レコード|雑貨|映画|ショップ/.test(subject) ? 'reel' : actions[(seed>>>9)%3];
   // An unrelated first brief mustn't restart the previous pair. For repeats,
   // continue from this site's own last edition, even across interleaved projects.
-  function next(options,first,prior) {
+  function next(options,first,prior,earlier) {
+    if (!edition) {
+      const start = options.indexOf(first);
+      return options.map((_,i)=>options[(start+i)%options.length]).find(id=>id!==prior && id!==earlier);
+    }
     // Shift the actions once per full layout cycle to cover all 6 × 3 pairs.
     const cycles = options===actions ? Math.floor(edition/formats.length) : 0;
     if (edition && options.includes(prior)) {
       const advance = cycles && edition%formats.length===0 ? 2 : 1;
       return options[(options.indexOf(prior)+advance)%options.length];
     }
-    return options[(options.indexOf(first)+cycles+(edition || Number(first===prior)))%options.length];
+    return options[(options.indexOf(first)+cycles+edition)%options.length];
   }
   function design(start, focus, secondary, accents, illustrations) {
     // Open on a choice, a scene, or a sequence of steps when it suits the visit.
     if (/上映|映画祭|展覧会|音楽祭|コンサート|ライブ|フェス|見本市|講座|マルシェ/.test(subject)) start=formats.indexOf('program');
     else if (salonBrief(brief)||/旅館|温泉|ホテル|観光|建築|宿泊|リゾート|劇場|キャンプ/.test(subject)) start=formats.indexOf('cinema');
-    else if (/パン屋|ベーカリー|製パン|菓子|ジェラート|工房|工芸|陶芸|雑貨|印刷/.test(subject)) start=formats.indexOf('stack');
+    else if (/印刷|製本|出版|編集部|文芸/.test(subject)) start=formats.indexOf('folio');
+    else if (/パン屋|ベーカリー|製パン|菓子|ジェラート|工房|工芸|陶芸|雑貨/.test(subject)) start=formats.indexOf('stack');
     else if (compact && focus && focus!=='fish') start=formats.indexOf('poster');
-    return { format:requested ?? next(formats,formats[start],last.format),
-      instrument:requestedAction ?? next(actions,action,last.instrument), side, edition, focus, secondary, accents, illustrations,
+    return { format:requested ?? next(formats,formats[start],last.format,last.priorFormat),
+      instrument:requestedAction ?? next(actions,action,last.instrument,last.priorInstrument), side, edition, focus, secondary, accents, illustrations,
       custom: Boolean(brief.mood || brief.request || brief.mainColor || brief.subColor) };
   }
   if (marineBrief(brief)) return design(0, 'fish','jelly',['spark'],['octopus','nautilus','angler']);

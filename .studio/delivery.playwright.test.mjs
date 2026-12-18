@@ -78,6 +78,7 @@ test('only a confirmed and released version delivers its frozen HTML after resta
   assert.equal((await buyer.request.post(generateURL)).status(), 401);
   assert.equal(calls, 0);
   await operator.goto(app.origin + '/studio/');
+  await operator.locator('#developer-tools > summary').click();
   await operator.locator('#genre').selectOption('other');
   await operator.locator('#purpose').fill('喫茶店の案内');
   await operator.locator('#name').fill('喫茶室');

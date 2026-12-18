@@ -8,8 +8,14 @@
  --edge:clamp(72px,6.2vw,104px);
  color:var(--ink);background:var(--page);letter-spacing:.055em
 }
-.program.tone-paper{--ink:color-mix(in srgb,var(--main) 10%,#191818);--spot:var(--cyan)}
+.program:not(.tone-paper) .ocean{background:var(--main)}
+.program:not(.tone-paper) :is(#header,#hero,#story,#aside){
+ --page:var(--main);--ink:#fffdf7;--spot:var(--cyan);--hair:#ffffff50;color:var(--ink)
+}
+.program:not(.tone-paper) #header :is(.guide,.pause,.menu):hover,.program:not(.tone-paper) .water .round:hover{background:var(--spot);color:var(--page)}
+.program.tone-paper{--page:color-mix(in srgb,var(--main) 70%,#fffef9);--ink:color-mix(in srgb,var(--main) 10%,#191818);--spot:var(--cyan)}
 .program .stage{background:none}
+.program.wave-cover:not(.tone-paper) #hero:before{background-color:var(--main);background-blend-mode:screen;mask:radial-gradient(ellipse,black 45%,transparent 74%)}
 .stage>:not(canvas),#header:before,.intro svg,.scope,.gauge :is(.depth,i){display:none}
 body.program .ocean .gauge{inset:var(--edge) 0 auto;translate:none;filter:none;z-index:11}
 .gauge .ruler{width:100%;height:2px;filter:none;background:linear-gradient(90deg,var(--spot) var(--level,0%),transparent 0)}
@@ -19,10 +25,8 @@ body.program .ocean .gauge{inset:var(--edge) 0 auto;translate:none;filter:none;z
 #header .guide{border-radius:0;color:var(--page);background:var(--ink)}
 #header .guide[aria-current]{background:var(--spot)}
 @media(min-width:1100px){
- #header nav{counter-reset:chapter;gap:min(2.2vw,40px)}
- #header nav a{counter-increment:chapter}
- #header nav a:not(.guide):before{content:counter(chapter,decimal-leading-zero);padding-right:.56em;font:italic 1.12em Georgia,serif;color:var(--spot)}
- #header nav a[href="#faq"]:before{content:"Q."}
+ #header nav{gap:min(2.2vw,40px)}
+ #header nav a:not(.guide):before{content:attr(data-no);padding-right:.56em;font:italic 1.12em Georgia,serif;color:var(--spot)}
 }
 #header :is(.guide,.pause,.menu):hover,.program .water :is(a,button):hover .round{background:var(--spot);color:white}
 .brand{letter-spacing:.06em}
@@ -44,7 +48,7 @@ h1 span+span{padding-left:.52em;color:var(--spot)}
 .animal em{margin-top:.65em}
 .program:not(.abstract) #hero:before{content:"";width:45%;aspect-ratio:1.55;background:var(--photo) center/cover}
 .program:not(.abstract) #hero .art-space{width:16%;margin-left:46%}
-.program:not(.abstract) .animal{max-width:37%;gap:8px}
+.program:not(.abstract) .animal{max-width:49%;gap:8px;text-wrap:balance}
 .bill{text-align:left;border-bottom:1px solid}
 .bill a{
  display:grid;align-items:center;grid-template-columns:2.6em 1fr auto;gap:.45em;
@@ -176,7 +180,7 @@ body.program #collection :is(.kicker,.pager b,.pager>span,em){color:inherit}
  #hero .art-space{width:max(90px,min(28%,14svh));margin-left:3%}
  .program:not(.abstract) #hero:before{width:40%}
  .program:not(.abstract) #hero .art-space{margin-left:41%}
- .program:not(.abstract) .animal{max-width:43%}
+ .program:not(.abstract) .animal{max-width:57%}
  .program #hero .bill{grid-area:3/1;margin-top:1.5em}
  .bill a{font-size:clamp(15px,4.2vw,22px);padding-block:.78em;grid-template-columns:2.24em 1fr auto}
  .program #hero .dive{grid-area:4/1;margin-top:1.8em}

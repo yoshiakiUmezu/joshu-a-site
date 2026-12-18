@@ -27,5 +27,5 @@
  @keyframes ex-digit{from{opacity:0;translate:0 .85em;rotate:12deg}}
 }
 @media(prefers-reduced-motion:reduce){#experience *,#experience *:before,#experience *:after{animation:none!important}}
-@media(min-width:801px) and (max-width:1180px){body:has(#experience) nav{gap:1.5vw;font-size:12px}body:has(#experience) nav a{max-width:12vw}body:has(#experience) .guide{max-width:16vw}}
+@media(min-width:801px) and (max-width:1180px){body:has(#experience) nav{gap:1.5vw;font-size:12px}body:has(#experience) nav a{max-width:12vw}body:has(#experience) .guide{max-width:18vw}}
 @media(max-width:800px){body:has(#experience) nav{max-height:calc(100dvh - 76px);overflow:auto}}

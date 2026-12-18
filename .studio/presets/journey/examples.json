@@ -3728,5 +3728,489 @@
         ]
       }
     }
+  },
+  {
+    "id": "live-program",
+    "motif": "beat",
+    "brief": {
+      "genre": "event",
+      "purpose": "音楽ライブ",
+      "name": "波止場の夜",
+      "mainColor": "#031c38",
+      "subColor": "#85f5ef"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "program",
+      "layout": "center",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M 12 54 C 24 28 34 28 45 54 C 56 80 66 80 78 48 C 85 30 91 31 94 43 L 86 48 C 79 39 72 66 64 75 C 55 85 48 71 40 54 C 31 34 27 37 19 58 Z",
+      "hero": {
+        "subject": "spark",
+        "path": "wave",
+        "touch": "glow",
+        "pace": "flow",
+        "density": "full",
+        "action": "光の帯を走らせる",
+        "caption": "Amber Current"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "つまみを回す",
+        "caption": "Sound Check",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M10 20 L90 20 L94 90 Q94 94 90 94 L10 94 Q6 94 6 90 Z","color":"#253247","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M13 24 L87 24 L90 87 L10 87 Z","color":"#34465d","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M18 38 L31 38 M18 42 L31 42 M18 46 L31 46 M69 38 L82 38 M69 42 L82 42 M69 46 L82 46","color":"#d8c7a0","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M20 54 C20 48 25 44 31 44 C37 44 42 48 42 54 C42 60 37 64 31 64 C25 64 20 60 20 54 Z","color":"#c98d61","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M31 46 L31 50","color":"#fff0c5","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M43 52 C43 43 50 37 59 37 C68 37 75 43 75 52 C75 61 68 67 59 67 C50 67 43 61 43 52 Z","color":"#d8b77c","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M59 39 L59 45","color":"#fff5d5","paint":"line","motion":"turn","pivot":[59,52],"press":"wheel"},
+            {"d":"M19 76 L81 76","color":"#111d30","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M53 71 L64 71 L64 81 L53 81 Z","color":"#e3a65c","paint":"metal","motion":"rise","pivot":"center","press":"up"}
+          ],
+          "gesture": "spin",
+          "alt": "暗紺の音響ミキサー。中央の大きなつまみと左右の小さなつまみ、下部に音量フェーダー。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "quick",
+        "density": "dense",
+        "action": "手を打ち鳴らす",
+        "caption": "Hands Together",
+        "artwork": {
+          "effect": "burst",
+          "layers": [
+            {"d":"M6 72 Q20 61 34 70 Q50 60 66 70 Q82 61 94 72 L94 94 L6 94 Z","color":"#17263b","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M22 37 C22 28 28 23 35 23 C42 23 47 28 47 37 C47 44 42 48 35 48 C28 48 22 44 22 37 Z","color":"#bd7953","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M55 37 C55 28 61 23 68 23 C75 23 80 28 80 37 C80 44 75 48 68 48 C61 48 55 44 55 37 Z","color":"#78949a","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M14 90 L17 63 Q20 51 35 50 Q50 51 53 63 L56 90 Z","color":"#b96e4d","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M46 90 L49 63 Q52 51 67 50 Q82 51 85 63 L88 90 Z","color":"#668995","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M25 58 L36 55 L48 30 L53 33 L45 63 L34 70 Z","color":"#d38a5f","paint":"solid","motion":"swing","pivot":[35,58],"press":"up"},
+            {"d":"M72 58 L62 55 L52 30 L47 33 L55 63 L66 70 Z","color":"#85a8ad","paint":"solid","motion":"swing","pivot":[67,58],"press":"up"},
+            {"d":"M46 31 L48 24 L51 20 L54 22 L53 28 L55 19 L59 19 L58 29 L61 22 L64 24 L60 33 L54 37 Z","color":"#e5aa7d","paint":"solid","motion":"swing","pivot":[53,32],"press":"right"},
+            {"d":"M54 31 L52 24 L49 20 L46 22 L47 28 L45 19 L41 19 L42 29 L39 22 L36 24 L40 33 L46 37 Z","color":"#b5c9c7","paint":"solid","motion":"swing","pivot":[47,32],"press":"left"}
+          ],
+          "gesture": "stamp",
+          "alt": "暗い客席に並ぶ二人の人影。上げた腕の手のひらを打ち合わせ、拍手している。"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてなら、どこに注目すると楽しめますか？",
+          "a": "まずは歌や楽器の音を一つ選んで追ってみてください。慣れてきたら、客席の手拍子や音の重なりにも耳を向けると、同じ曲の別の表情に気づけます。"
+        },
+        {
+          "q": "出演者や開催時間を知りたいときは？",
+          "a": "出演者や開催時間は、案内に掲載された情報をお確かめください。このページでは、ライブで出会える音や客席の楽しみ方をご紹介しています。"
+        }
+      ],
+      "instrument": "reel",
+      "cover": "amberwave"
+    },
+    "content": {
+      "kicker": "Live Music",
+      "headline": "音が走る\n夜が響く",
+      "lead": "暗闇を横切る音、重なる手拍子。ライブの一夜を、耳と客席の両方から味わいます。",
+      "collection": "楽しみ方",
+      "intro": "耳を澄ます場所を変えると、同じ一夜にも違う発見があります。",
+      "storyTitle": "音を整える\nつまみの先",
+      "story": "音響スタッフがミキサーのつまみを少しずつ回すと、重なった音の輪郭が変わっていきます。客席に届く一音の裏側を、耳で追う楽しみもあります。",
+      "asideTitle": "低音が響く\n客席の拍手",
+      "aside": "客席で低音に耳を澄ませていると、隣の手拍子がふっと重なります。知らない人同士のリズムがそろう瞬間も、ライブならではの楽しみです。",
+      "contactTitle": "選び方を見る",
+      "contact": "音の輪郭を追いたいならミキサーの仕事に、場の一体感を味わいたいなら客席の手拍子に目を向けてみてください。",
+      "footer": "波止場の夜。音が重なり、人のリズムが生まれるライブのひとときを。",
+      "items": [
+        {
+          "label": "客席の光",
+          "title": "照明を見上げる",
+          "subtitle": "暗闇を横切る一筋",
+          "body": "演奏に耳を傾けながら、照明が動く瞬間を見上げてみてください。光の変化に客席の視線が集まると、音を聴く時間にもう一つのリズムが加わります。",
+          "meta": "音だけでなく視線も動く",
+          "scene": "photo",
+          "art": "audience"
+        },
+        {
+          "label": "音響の仕事",
+          "title": "ミキサーの調整",
+          "subtitle": "重なりを聴き分ける",
+          "body": "ミキサーのつまみを動かす音響スタッフは、歌や楽器の重なりに耳を澄ませています。客席で一つの楽器を追うと、曲の中でその音が現れる場面を発見できます。",
+          "meta": "一つの音を追ってみる",
+          "scene": "plate2",
+          "art": "sounddesk"
+        },
+        {
+          "label": "拍手の輪",
+          "title": "客席で手を打つ",
+          "subtitle": "隣とリズムがそろう",
+          "body": "曲の拍に合わせて手を打つと、周りの人のリズムが近づいたり離れたりします。決まった形に合わせなくても、自分の拍が場に加わる感覚を楽しめます。",
+          "meta": "場と一緒に刻む",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "今夜の耳を決める",
+        "steps": [
+          {
+            "label": "歌声",
+            "title": "言葉の表情を追う",
+            "body": "歌詞の一節をひとつ選んで耳を傾けると、声の強弱や息継ぎに気づきます。曲の印象が変わる場所を見つけてみてください。"
+          },
+          {
+            "label": "低音",
+            "title": "体に届く響きを聴く",
+            "body": "低音が鳴るたび、胸や足元に伝わる振動を感じてみましょう。歌声とは別のリズムが、曲を支えていることに気づきます。"
+          },
+          {
+            "label": "手拍子",
+            "title": "客席のリズムを拾う",
+            "body": "周りの手拍子がどこから始まり、どの拍でそろうかを聴いてみましょう。客席のリズムが、音楽に加わる瞬間を味わえます。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "lemon-stack",
+    "motif": "breeze",
+    "brief": {
+      "genre": "food",
+      "purpose": "洋菓子店",
+      "name": "レモンと水曜日",
+      "mainColor": "#f8ede2",
+      "subColor": "#7c6623"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "stack",
+      "layout": "left",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 50 5 C 62 20 83 37 80 58 C 77 79 62 94 48 94 C 32 93 18 78 18 59 C 18 38 38 20 50 5 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "タルトをひらく",
+        "caption": "Lemon Tart",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 12 69 Q 50 77 88 69 L 84 80 Q 50 90 16 80 Z","color":"#b8793d","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 15 54 Q 50 63 85 54 L 88 68 Q 50 78 12 68 Z","color":"#e9ad56","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 17 48 Q 50 57 83 48 L 85 57 Q 50 67 15 57 Z","color":"#f8dc66","paint":"solid","motion":"breathe","pivot":"center","press":"expand"},
+            {"d":"M 27 51 Q 47 57 69 52","color":"#fff2ac","paint":"line","motion":"trace","pivot":"start","press":"trace"},
+            {"d":"M 50 56 L 64 72 L 62 83 L 50 80 Z","color":"#fff4d5","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 8 83 Q 50 96 92 83","color":"#8eb9b0","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 57 37 C 64 29 75 31 78 38 C 74 46 64 48 57 37 Z","color":"#f5c83f","paint":"solid","motion":"turn","pivot":"center","press":"wheel"},
+            {"d":"M 71 34 Q 78 27 85 30 Q 81 37 71 34 Z","color":"#54876c","paint":"solid","motion":"swing","pivot":"start","press":"hingeLeft"},
+            {"d":"M 26 33 C 29 30 33 30 35 33 C 33 37 29 37 26 33 Z","color":"#f6b849","paint":"light","motion":"breathe","pivot":"center","press":"expand"}
+          ],
+          "gesture": "open",
+          "alt": "レモン色のタルトを切り分け、白いクリームの断面がのぞく"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "泡立て器を回す",
+        "caption": "Cream Whisk",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M 15 69 Q 50 78 85 69 L 78 91 Q 50 97 22 91 Z","color":"#c9794c","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 22 67 Q 50 74 78 67 Q 70 82 30 81 Z","color":"#f1d45f","paint":"solid","motion":"wave","pivot":"center","press":"right"},
+            {"d":"M 67 13 L 73 15 L 52 59 L 48 57 Z","color":"#9b6848","paint":"solid","motion":"swing","pivot":[67,13],"press":"hingeLeft"},
+            {"d":"M 48 55 C 41 48 43 39 51 38 C 59 38 60 48 52 55 C 45 51 46 44 52 43 C 57 44 57 50 52 54","color":"#a6b9b4","paint":"metal","motion":"turn","pivot":[51,47],"press":"wheel"},
+            {"d":"M 49 57 Q 44 62 51 66 Q 58 62 53 57 Z","color":"#fff0a4","paint":"light","motion":"rise","pivot":"start","press":"down"},
+            {"d":"M 14 68 Q 50 78 86 68","color":"#f5d9b0","paint":"line","motion":"still","pivot":"center","press":"hold"}
+          ],
+          "gesture": "travel",
+          "alt": "泡立て器の先で黄色いクリームがゆっくり落ちる"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "ケーキを持ち上げる",
+        "caption": "Paper Bag",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {"d":"M12 44 L88 44 L92 82 L8 82 Z","color":"#c5a77f","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M12 44 L28 48 L25 76 L8 82 Z","color":"#e2cda9","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M88 44 L72 48 L75 76 L92 82 Z","color":"#e2cda9","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M12 44 Q50 51 88 44 L76 54 Q50 60 24 54 Z","color":"#9f8061","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M34 18 Q50 15 66 18 L70 58 Q50 65 30 58 Z","color":"#c47a3e","paint":"solid","motion":"rise","pivot":"center","press":"up"},
+            {"d":"M35 19 Q50 16 65 19 L66 27 Q50 31 34 27 Z","color":"#9a572f","paint":"solid","motion":"rise","pivot":"center","press":"up"},
+            {"d":"M39 32 Q49 28 60 32 Q51 36 40 35 Z","color":"#f1cf69","paint":"solid","motion":"rise","pivot":"center","press":"up"},
+            {"d":"M62 28 L66 28 L70 57 Q66 59 62 60 Z","color":"#9b572f","paint":"solid","motion":"rise","pivot":"center","press":"up"}
+          ],
+          "gesture": "lift",
+          "alt": "開いた紙袋から持ち上がる、角の丸い縦長レモンケーキ。上面に焼き色の割れ目がある。"
+        }
+      },
+      "faq": [
+        {
+          "q": "タルトとレモンケーキ、どちらを選ぶ？",
+          "a": "食後にクリームの酸味を味わいたいならタルト、持ち帰って手で割るひとときを楽しみたいならレモンケーキ。食べる場面を先に決めると選びやすくなります。"
+        },
+        {
+          "q": "初めて選ぶとき、何を手がかりにすればいい？",
+          "a": "ひと口目に感じたいものを決めてみてください。クリームのなめらかさならタルト、焼き菓子の香りと割る手応えならレモンケーキが選ぶ目安になります。"
+        }
+      ],
+      "instrument": "dial",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "PATISSERIE",
+      "headline": "レモン香る\n水曜のおやつ",
+      "lead": "タルトの艶やかなひと口か、袋を開ける焼き菓子か。レモンの甘酸っぱさに出会う時間をお届けします。",
+      "collection": "レモン菓子",
+      "intro": "ひと口目のなめらかさと、持ち帰る香り。",
+      "storyTitle": "手元で混ぜる\n艶が変わる",
+      "story": "作り手が泡立て器を動かすと、レモンクリームに筋が生まれ、すくった先からゆっくり落ちます。タルトのひと口目を待つ間、仕立ての手元にも目が向きます。",
+      "asideTitle": "袋をひらく\n香りを待つ",
+      "aside": "家に着いて紙袋を開けると、レモンケーキの焼き目から甘い香りが立ちます。割れ目を手で割れば、ひと息つくおやつの時間が始まります。",
+      "contactTitle": "選び方の目安",
+      "contact": "食後に味わうならタルト、家でひと息つくならレモンケーキ。食べる場面を決めて、各項目の紹介へお進みください。",
+      "footer": "レモンのおやつが、今日のひと休みに寄り添います。",
+      "items": [
+        {
+          "label": "レモンタルト",
+          "title": "艶やかクリーム",
+          "subtitle": "食後にひと口、なめらかな余韻",
+          "body": "フォークを入れると、レモンクリームの艶が切り口に現れます。食後のひと口をゆっくり味わいたい日に、なめらかさと甘酸っぱさの移り変わりを楽しめます。",
+          "meta": "食後のデザート向き",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "レモンケーキ",
+          "title": "焼き目の香り",
+          "subtitle": "紙袋を開ける、おやつの合図",
+          "body": "紙袋を開けたら、まず焼き目の香りをひと息。手で割ると中のやわらかさが伝わり、家や仕事の合間に気持ちを切り替える小さなおやつになります。",
+          "meta": "持ち帰りのひと休みに",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "レモンの選び方",
+          "title": "食べる場面で",
+          "subtitle": "いま食べるか、あとで味わうか",
+          "body": "食後にクリームを味わうならタルト、あとで袋を開ける楽しみならレモンケーキ。食べる時間を先に思い浮かべると、二つの違いが選ぶ手がかりになります。",
+          "meta": "用途から比べる",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "レモンの香りは？",
+        "steps": [
+          {
+            "label": "ほのか",
+            "title": "焼き目の甘い香り",
+            "body": "紙袋を開けた瞬間、焼き目の香りをひと息。まずはレモンの気配をそっと味わいます。"
+          },
+          {
+            "label": "華やか",
+            "title": "皮の香りが広がる",
+            "body": "ひと口目の前に香りを確かめてから味わうと、甘さの奥にあるレモンらしさが見つかります。"
+          },
+          {
+            "label": "濃厚",
+            "title": "酸味までじっくり",
+            "body": "タルトのクリームを少しずつ口に運び、甘さと酸味の移り変わりを追います。余韻までゆっくりどうぞ。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "press-folio",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "活版印刷と製本の工房",
+      "name": "手ざわり印刷室",
+      "mainColor": "#f8ede2",
+      "subColor": "#7c4f23"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "right",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 22 12 L 68 12 L 68 27 L 84 27 L 84 72 L 67 72 L 67 88 L 23 88 L 23 72 L 8 72 L 8 27 L 22 27 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "紙へ押し刷る",
+        "caption": "印圧の朝",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 25 57 L 34 57 L 32 88 L 23 88 Z","color":"#39434a","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 65 57 L 75 57 L 78 88 L 68 88 Z","color":"#39434a","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 28 28 L 69 28 L 72 61 L 64 69 L 34 69 L 26 61 Z","color":"#343c42","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 35 49 L 64 49 L 64 55 L 35 55 Z","color":"#c58648","paint":"metal","motion":"rise","pivot":[50,49],"press":"down"},
+            {"d":"M 36 56 L 63 56 L 63 59 L 36 59 Z","color":"#f1dfb6","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 39 53 L 43 53 L 43 55 L 39 55 Z M 45 53 L 49 53 L 49 55 L 45 55 Z M 51 53 L 55 53 L 55 55 L 51 55 Z M 57 53 L 60 53 L 60 55 L 57 55 Z","color":"#6e3a2d","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 24 25 L 73 25 L 73 32 L 24 32 Z","color":"#39434a","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 47 26 L 53 26 L 53 36 L 47 36 Z","color":"#d1a66c","paint":"metal","motion":"still","pivot":[50,29],"press":"hold"},
+            {"d":"M 49 28 L 53 28 L 76 15 L 79 19 L 53 34 L 49 34 Z","color":"#9b6040","paint":"metal","motion":"swing","pivot":[50,29],"press":"hingeRight"},
+            {"d":"M 45 25 C 45 22 47 20 50 20 C 53 20 55 22 55 25 C 55 28 53 30 50 30 C 47 30 45 28 45 25 Z","color":"#e0b66f","paint":"metal","motion":"turn","pivot":[50,25],"press":"wheel"},
+            {"d":"M 37 61 Q 50 65 63 61","color":"#ba603f","paint":"line","motion":"trace","pivot":"start","press":"trace"}
+          ],
+          "gesture": "stamp",
+          "alt": "黒い鋳鉄の活版印刷機。上部の長いレバーと中央の平らな圧盤の下に紙がある。"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "dense",
+        "action": "活字を並べる",
+        "caption": "活字を組む",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M15 38 L85 38 L85 72 L15 72 Z","color":"#744a34","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M15 67 L85 67 L85 72 L15 72 Z","color":"#c49a5e","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M15 38 L85 38 L85 43 L15 43 Z M15 38 L20 38 L20 72 L15 72 Z M80 38 L85 38 L85 72 L80 72 Z","color":"#d2ad6d","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M23 44 L33 44 L33 64 L23 64 Z M35 44 L45 44 L45 64 L35 64 Z M47 44 L57 44 L57 64 L47 64 Z M59 44 L69 44 L69 64 L59 64 Z M71 44 L77 44 L77 64 L71 64 Z","color":"#34383b","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M25 48 L31 48 L31 50 L25 50 Z M37 48 L43 48 L43 50 L37 50 Z M49 48 L55 48 L55 50 L49 50 Z M61 48 L67 48 L67 50 L61 50 Z M72 48 L76 48 L76 50 L72 50 Z","color":"#b69b72","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M22 77 L78 77 L78 83 L22 83 Z","color":"#bb8151","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M29 77 L29 80 M38 77 L38 80 M47 77 L47 80 M56 77 L56 80 M65 77 L65 80 M74 77 L74 80","color":"#f0d5a7","paint":"line","motion":"still","pivot":"center","press":"hold"}
+          ],
+          "gesture": "assemble",
+          "alt": "真鍮の組版ステッキに鉛の活字が横一列に収まり、木の定規が添えられている。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "fall",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "冊子をひらく",
+        "caption": "糸で綴じる",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 16 23 Q 34 18 49 27 L 49 78 Q 33 69 16 75 Z","color":"#f1e3c4","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 51 27 Q 66 18 84 23 L 84 75 Q 67 69 51 78 Z","color":"#fff0d1","paint":"solid","motion":"wave","pivot":[50,50],"press":"hingeRight"},
+            {"d":"M 49 27 Q 50 50 49 78 L 51 78 Q 50 50 51 27 Z","color":"#b97650","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 46 38 C 46 36 48 35 50 36 C 52 37 52 39 50 40 C 48 41 46 40 46 38 Z M 46 51 C 46 49 48 48 50 49 C 52 50 52 52 50 53 C 48 54 46 53 46 51 Z M 46 64 C 46 62 48 61 50 62 C 52 63 52 65 50 66 C 48 67 46 66 46 64 Z","color":"#704838","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 48 38 Q 55 43 49 51 Q 44 57 50 64","color":"#b04f3c","paint":"line","motion":"trace","pivot":"start","press":"trace"},
+            {"d":"M 23 35 Q 34 30 43 35 M 23 43 Q 34 38 43 43 M 23 51 Q 34 46 43 51 M 59 35 Q 70 30 78 35 M 59 43 Q 70 38 78 43","color":"#b9a789","paint":"line","motion":"still","pivot":"center","press":"hold"}
+          ],
+          "gesture": "open",
+          "alt": "開いた小冊子の背に糸綴じの穴が並び、中央の折り目から糸が渡る。"
+        }
+      },
+      "faq": [
+        {
+          "q": "活版印刷と一般的な印刷の違いは何ですか？",
+          "a": "活版印刷は、組んだ活字などの凸版にインキをつけ、紙へ圧をかけて刷る方法です。文字の凹凸やインキの乗り方は紙や条件で異なります。"
+        },
+        {
+          "q": "製本の違いはどこを見ればよいですか？",
+          "a": "まず本を開いたときの開き具合と、背の仕立てに注目してください。綴じ方で開きやすさや見え方が変わるため、用途や手に取る場面を基準に比べると選びやすくなります。"
+        }
+      ],
+      "instrument": "fold",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "Letterpress Studio",
+      "headline": "活字が紙へ\n言葉が立つ",
+      "lead": "活字を組み、紙に圧を残し、糸で頁をつなぐ。印刷と製本の手仕事に出会う工房です。",
+      "collection": "手仕事を見る",
+      "intro": "刷る、組む、綴じる。工程ごとの手の動きから、紙の表情を見比べます。",
+      "storyTitle": "文字を組む\n一字ずつ",
+      "story": "組版台の前では、活字を一字ずつ拾って行に並べます。鏡文字の列が版になり、紙に刷った瞬間、読める言葉へ反転する。その確かめまでが組版の面白さです。",
+      "asideTitle": "糸がつなぐ\n頁のあいだ",
+      "aside": "綴じた小冊子を開くと、背の糸が頁を支え、折り目に沿って紙が静かに返ります。手製本では、開きやすさと背の表情が、綴じ方によって変わります。",
+      "contactTitle": "選び方を見る",
+      "contact": "刷りの手応えを知りたいなら活版印刷、開き方や背の仕立てが気になるなら製本から。まずは惹かれる手仕事の見出しを選んでください。",
+      "footer": "紙に残る圧と、頁をつなぐ手仕事をお楽しみください。",
+      "items": [
+        {
+          "label": "活字を組む",
+          "title": "鉛活字の組版",
+          "subtitle": "一字ずつ拾い、行を整える",
+          "body": "組版台に向かい、活字を一字ずつ選んで行へ並べる。刷った紙では鏡文字が言葉に変わり、字間や行の揃い方まで目に入ります。版ができるまでの確かな手順を追えます。",
+          "meta": "並びと字間に注目",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "紙へ刷る",
+          "title": "活版印刷の一枚",
+          "subtitle": "圧が紙に残す手応え",
+          "body": "印刷機の圧盤が紙へ触れると、インキの文字が一枚に定着します。刷り見本を比べるなら、色だけでなく紙肌に残る凹凸や線の輪郭も見どころです。",
+          "meta": "凹凸と濃淡を比べる",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "糸で綴じる",
+          "title": "糸綴じの小冊子",
+          "subtitle": "背から頁へ伝わる開き",
+          "body": "折り丁を重ねて糸で綴じた本は、開くと背の近くまで頁が見渡せます。手に取る場面を思い浮かべながら、開きやすさと背の仕立てを見比べると選ぶ軸が見つかります。",
+          "meta": "開き方と背を見る",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "紙の違いを見つける",
+        "steps": [
+          {
+            "label": "厚い紙",
+            "title": "圧の跡が際立つ",
+            "body": "紙の表面に残る凹凸を指先でそっと確かめると、活字が触れた位置と圧の深さに気づけます。"
+          },
+          {
+            "label": "薄い紙",
+            "title": "裏面にも表情",
+            "body": "紙を透かして眺めると、インキの濃淡や表裏の気配が見えてきます。光にかざす角度を変えてみてください。"
+          },
+          {
+            "label": "ざらつく紙",
+            "title": "インキの乗り方",
+            "body": "指先で紙肌をなぞり、文字の濃淡と見比べてみましょう。表面の違いが刷り上がりにどう映るか探せます。"
+          }
+        ]
+      }
+    }
   }
 ]

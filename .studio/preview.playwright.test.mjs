@@ -31,6 +31,9 @@ test('the sandbox decodes the embedded editorial art and keeps fragment navigati
     return image.naturalWidth;
   });
   assert.ok(width > 0);
+  // Use the full-width preview for pointer input. Chromium reports unscaled
+  // link coordinates inside a transformed, cross-origin sandbox.
+  await page.locator('#expand-preview').click();
   await iframe.getByRole('link', { name: 'メニュー' }).click();
   const heading = iframe.getByRole('heading', { name: '喫茶店' });
   await heading.waitFor();
@@ -38,6 +41,7 @@ test('the sandbox decodes the embedded editorial art and keeps fragment navigati
   await iframe.locator(':target').waitFor();
   assert.ok(await heading.evaluate(() => location.hash === '#menu'));
   assert.equal(page.url(), app.origin + '/studio/');
+  await page.locator('#expand-preview').click();
   const original = await page.locator('#preview').getAttribute('src');
   await page.getByLabel('表紙素材').selectOption('concert');
   await page.locator('#artwork:enabled').waitFor();

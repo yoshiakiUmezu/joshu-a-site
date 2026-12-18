@@ -3,9 +3,10 @@
 .folio header{height:var(--edge)}
 .folio header:before,.folio .surf,.folio .intro .latin svg,.folio .ruler{display:none}
 .folio header:after{content:"";position:absolute;left:var(--g);right:var(--g);bottom:0;border-bottom:1px solid var(--rule)}
-.folio nav{counter-reset:links}
-.folio nav a{counter-increment:links;font-size:12px}
-.folio nav a:before{content:counter(links,decimal-leading-zero);font:11px var(--sans);vertical-align:super;margin-right:10px;opacity:.68}
+.folio nav a{font-size:12px}
+@media(max-width:800px),(min-width:1001px){
+ .folio nav a:before{content:attr(data-no);font:11px var(--sans);vertical-align:super;margin-right:10px;opacity:.68}
+}
 .folio .guide{padding:0 6px 0 0;border:0;border-radius:0;gap:0}
 .folio .guide:hover{background:none;color:inherit}
 .folio .guide .arrow{margin-left:12px}

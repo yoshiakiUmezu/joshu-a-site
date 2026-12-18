@@ -155,7 +155,7 @@ function mountStage(plan){
   function constellation(s,group,t,lum){
     const {ctx:c,w,h,pointer}=s;
     const {cfg,cx,cy,small,density}=group;
-    const since=s.t-group.lit,en=clamp(1-since/2.1)**2;
+    const since=group.scrub??(s.t-group.lit),en=clamp(1-since/2.1)**2;
     const follow=s.paused||!cfg.enabled?0:smooth(pointer.engaged)*lum;
     const turn=cfg.path==='orbit'||cfg.path==='spiral';
     const lift=cfg.path==='rise'?-1:1;
@@ -498,7 +498,7 @@ function mountStage(plan){
     const activeSection=r.findIndex(box=>box.top<=h*.42&&box.bottom>h*.42);
     const link=activeSection===4 ? (faq.getBoundingClientRect().top<h*.42?'#faq':'#contact') :
       experience&&edge.top<=h*.42&&edge.bottom>h*.42?'#experience':
-      activeSection===3?'#collection':activeSection>0?'#story':'';
+      activeSection>0?'#'+areas[activeSection].id:'';
     if(link!==lastLink){
       for(const a of navLinks)if(a.hash===link)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
       lastLink=link;
@@ -580,7 +580,7 @@ function mountStage(plan){
         group.size*=.39;
       }
       group.small=small;
-      const time=cfg.enabled?s.t*speed:0;
+      const time=cfg.enabled?s.t*speed+(group.offset||0):0;
       if(i===0&&!artwork&&plan.emblem&&!parts[cfg.subject])emblem(c,group,time,w,h,opacity);
       const pulses=cfg.enabled?s.pulses.filter(hit=>hit.section===i):[];
       if(cfg.subject==='jelly')constellation(s,group,time,opacity);
@@ -620,18 +620,26 @@ function mountStage(plan){
       if(!e.target.closest('a,button'))trigger(el.id,e.clientX,e.clientY);
     });
     const group=groups[keys.indexOf(el.id)],button=el.querySelector('button');
-    if(!group.artwork||!button)continue;
+    if(!button)continue;
     // Drag horizontally to explore a mechanical action, leave vertical reading to the browser.
     el.classList.add('playable');
     button.title='押すと再生。左右になぞるか、左右の矢印キーで動きを調整できます';
     button.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
-    let start,dragged;
-    function seek(amount){
+    let start,dragged,skipClick,steps,releaseKey;
+    function seek(amount, direction=1){
+      // Keep the new pose when the hand lifts, even for particles and
+      // dedicated illustrations whose idle motion runs independently.
+      group.offset=(group.offset||0)+direction*(amount*1.75-(group.scrub||0));
       group.scrub=amount*1.75;
       el.classList.add('scrub');
       el.style.setProperty('--sweep',amount*100+'%');
+      // The heading follows the reader's hand. One update per gesture sample,
+      // regardless of the length of the title.
+      steps??=el.querySelectorAll('h1 i,.scene-text h2 b').length-1;
+      el.style.setProperty('--travel',steps*(direction<0?1-amount:amount));
     }
     function resume(){
+      clearTimeout(releaseKey);
       if(group.scrub==null)return;
       group.lit=scene.time-group.scrub;
       group.scrub=undefined;el.classList.remove('scrub');
@@ -640,15 +648,25 @@ function mountStage(plan){
       if(scene.paused||dragged||e.altKey||e.ctrlKey||e.metaKey)return;
       if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
       e.preventDefault();
+      clearTimeout(releaseKey);
       const forward=e.key==='ArrowRight';
       const from=group.scrub==null?(forward?0:1):group.scrub/1.75;
       seek(clamp(from+(forward?.1:-.1)));
     };
-    button.onkeyup=e=>{if(!dragged&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))resume()};
+    // A short key press can end before the next paint. Let repeated taps
+    // continue the same gesture, then ease back as on pointer release.
+    button.onkeyup=e=>{
+      if(!dragged&&group.scrub!=null&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+        clearTimeout(releaseKey);
+        releaseKey=setTimeout(resume,180);
+      }
+    };
     button.onblur=()=>{if(!dragged)resume()};
     el.onpointerdown=e=>{
-      if(!e.isPrimary||e.button!==0||scene.paused||e.target.closest('a,h1,h2,p'))return;
-      dragged=false;start={id:e.pointerId,x:e.clientX,y:e.clientY};
+      if(!e.isPrimary)return;
+      skipClick=false;
+      if(e.button!==0||scene.paused||e.target.closest('a,h1,h2,p'))return;
+      resume();dragged=false;start={id:e.pointerId,x:e.clientX,y:e.clientY};
     };
     el.onpointermove=e=>{
       if(e.pointerId!==start?.id||scene.paused)return;
@@ -660,16 +678,19 @@ function mountStage(plan){
         dragged=true;el.setPointerCapture(e.pointerId);
         group.lit=scene.time;
       }
-      seek(clamp(dx/min(275,innerWidth*.5)));
+      seek(clamp(dx/min(275,innerWidth*.5)),Math.sign(e.clientX-start.x));
     };
     el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
       if(e.pointerId!==start?.id)return;
       start=null;
       if(!dragged)return;
+      // Touch drags often end without a synthetic click. Always release the
+      // keyboard and suppress only a click from this same gesture.
+      dragged=false;skipClick=true;
       resume();
     };
     el.addEventListener('click',e=>{
-      if(dragged&&e.detail){dragged=false;e.stopImmediatePropagation()}
+      if(skipClick&&e.detail){skipClick=false;e.stopImmediatePropagation()}
     },true);
   }
   scene.trigger=trigger;

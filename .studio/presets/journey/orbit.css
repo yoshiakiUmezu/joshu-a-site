@@ -1,0 +1,22 @@
+/* For a circling cover, a moving satellite crosses the title's axis. */
+.program #hero h1:has(span+span):before{
+ content:"";display:block;height:.76em;
+ background:
+  radial-gradient(circle closest-side,currentColor 80%,transparent 100%) 5% 42% / .09em .09em,
+  radial-gradient(circle closest-side,var(--spot) 80%,transparent 100%) 83% 77% / .075em .075em,
+  radial-gradient(circle closest-side,var(--spot) 14%,transparent 16% 35%,var(--spot) 36% 38%,transparent 39%) center / .73em .73em,
+  radial-gradient(ellipse closest-side,transparent 96%,currentColor 97%,transparent 100%) center / 100% 68%;
+ background-repeat:no-repeat;transform-origin:center;rotate:-12deg
+}
+@media(max-width:800px){
+ .program #hero h1:has(span+span):before{width:2.8em;height:.66em;margin:0 auto .27em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .program:not(.paused) #hero:not([data-still]) h1:has(span+span):before{animation:transit 5.5s ease-in-out infinite}
+ @keyframes transit{
+  0%,100%{background-position:0% 50%,93% 50%,center,center}
+  25%{background-position:50% 10%,50% 85%,center,center}
+  50%{background-position:100% 50%,7% 50%,center,center}
+  75%{background-position:50% 90%,50% 15%,center,center}
+ }
+}

@@ -5,7 +5,6 @@
   white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
   line-height:1.16;letter-spacing:.035em;font-size:clamp(13px,1.22vw,20px);padding:0;
 }
-#header .brand small{display:none}
 @media(max-width:1000px){
   #header .brand>span{font-size:12px;max-width:23vw}
 }

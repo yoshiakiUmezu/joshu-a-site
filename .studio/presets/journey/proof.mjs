@@ -112,7 +112,8 @@ function comparison(draft, ids, before, after, instructions) {
 // Optional. Only the server's first rendering may be photographed, never an edited draft.
 export async function inspectPreset(draft, {apiKey,fetchImpl,ledger,limits,instructions}) {
   const [reviewNotes,choiceNotes] = (instructions || '').split(/^## compare\s*$/m);
-  const images = reviewNotes && draft.style.journey.enabled && !draft.style.image ? [] : undefined;
+  const images = reviewNotes && draft.style.journey.enabled && !draft.style.image &&
+    !draft.style.itemImages && !draft.style.email ? [] : undefined;
   const check = (html,shots) => inspectDraft(html,shots,false,false,draft.style.journey.enabled);
   const layout = await check(draft.html,images);
   const original = {...draft,layout};

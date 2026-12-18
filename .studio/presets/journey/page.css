@@ -60,8 +60,8 @@ canvas{width:100%;height:100%}
 .intro .latin{display:flex;gap:17px;align-items:center;letter-spacing:.26em;color:#d3f9ff}
 .intro .latin svg{width:44px;height:16px}
 h1{font-size:clamp(51px,5.18vw,112px);line-height:1.44;letter-spacing:.09em;margin:clamp(22px,2vw,45px) 0 1.65vw -.04em}
-h1 span{display:block}
-h1 i{display:inline-block;font-style:normal}
+h1 span{display:block;text-wrap:balance}
+h1 i{display:inline-block;font-style:normal;white-space:pre}
 .sub{font-size:clamp(14px,1.04vw,19px);line-height:2.2;letter-spacing:.17em;font-weight:350}
 .dive,.animal{position:absolute;bottom:clamp(30px,5.4vh,76px);gap:18px}
 .dive{left:var(--g)}
@@ -85,6 +85,10 @@ em{font:italic 19px/1.3 Garamond,"Times New Roman",serif;letter-spacing:.058em}
 .tap-mark{display:flex;border-radius:50%;flex:none}
 .playable,.playable button{touch-action:pan-y pinch-zoom}
 .playable.scrub{user-select:none;cursor:ew-resize}
+@media(hover:none),(max-width:800px){
+ body:not(.paused) #hero.playable .animal em{font-size:0;display:block;color:inherit;line-height:1}
+ body:not(.paused) #hero.playable .animal em:before{content:"↔ 左右になぞる";font:500 10px/1.5 var(--sans);letter-spacing:.05em}
+}
 .scrub :is(.tap-mark,.animal .round){outline:2px solid;outline-offset:5px;background:conic-gradient(currentColor var(--sweep),transparent 0)}
 #aside{min-height:113svh}
 #aside .scene-text{margin-left:2vw;pointer-events:none}
@@ -93,18 +97,21 @@ em{font:italic 19px/1.3 Garamond,"Times New Roman",serif;letter-spacing:.058em}
 .atlas{display:grid;grid-template-columns:56% 44%;grid-template-rows:auto 1fr auto;max-width:1450px;margin:auto;align-items:center;column-gap:4vw}
 .atlas-head{grid-area:1/2}.atlas-head h2{font-size:clamp(40px,3.6vw,70px)}
 .atlas-head p{display:none}
-.plates{grid-area:1/1/-1/2;position:relative;overflow:clip;overflow-clip-margin:15px;isolation:isolate;aspect-ratio:1;touch-action:pan-y}
+.plates{grid-area:1/1/-1/2;position:relative;overflow:clip;overflow-clip-margin:15px;isolation:isolate;aspect-ratio:1;touch-action:pan-y pinch-zoom}
 .scope,.scope:before,.scope:after{content:"";position:absolute;inset:2%;border-radius:50%;border:1px solid #a3cfd529;z-index:-1}
 .scope:before{inset:-1.8%;background:repeating-conic-gradient(from 0deg,#98ebe883 0 .13deg,transparent .14deg 3deg);mask-image:radial-gradient(circle,transparent 67%,#000 67.05%,#000 68.5%,transparent 68.6%);border:0}
 .scope:after{inset:7%;border:1px dashed #7ed6e94a;background:radial-gradient(ellipse,#1f52688a,transparent 69%)}
 .drawings{position:absolute;inset:0;display:grid;place-items:center}
 .drawings svg{grid-area:1/1;filter:drop-shadow(0 16px 28px #0006);max-width:93%}
 .drawings svg[hidden]{display:none}
-.captions{align-self:center;max-width:27em;margin:clamp(24px,3vw,55px) 0}
-.captions h3{font-size:clamp(24px,2.3vw,43px);letter-spacing:.07em}
+.captions{display:grid;align-self:center;max-width:27em;margin:clamp(24px,3vw,55px) 0}
+.captions article{grid-area:1/1;scroll-margin-top:clamp(112px,45svh,100svh - 405px)}
+/* Reserve ordinary captions, cap long edits. */
+.captions article[hidden]{display:block;visibility:hidden;max-height:28em;overflow:clip}
+.captions h3{font-size:clamp(24px,2.3vw,43px);letter-spacing:.07em;text-wrap:balance}
 .captions em{color:var(--cyan);display:block;margin:5px 0 19px}
 .captions p{font-size:clamp(14px,1vw,17px);min-height:9em}
-.pager{gap:24px}
+.pager{gap:min(24px,4vw);white-space:nowrap}
 .prev .arrow,.rise .round{rotate:180deg}
 .pager>span{gap:16px;font-size:13px;letter-spacing:.1em;color:#bfd2e0}
 .pager b{color:white;font-weight:500}
@@ -124,7 +131,6 @@ summary:before,summary:after{content:"";position:absolute;right:0;top:50%;width:
 summary:after{rotate:90deg}details[open] summary:after{rotate:0deg}
 details p{padding-bottom:23px;color:#365364}
 footer{display:flex;align-items:center;justify-content:space-between;padding:6vw var(--g);background:#02213a}
-footer .brand{margin-right:0}
 footer .latin{font-size:10px;color:#bee2e8}
 .rise{gap:17px}.rise .round{rotate:-90deg}
 @media(min-aspect-ratio:19/10){
@@ -138,6 +144,7 @@ footer .latin{font-size:10px;color:#bee2e8}
  h1{font-size:5.25vw}.paper{padding-inline:8vw}
  .atlas{grid-template-columns:48% 50%;column-gap:4vw}#collection{padding-inline:7vw}
 }
+@media(min-width:801px) and (max-width:1000px){.guide .arrow{display:none}}
 @media(max-width:800px){
  :root{--g:6vw}header,header.sunk{height:74px}
  .brand{font-size:21px;letter-spacing:.12em;gap:8px}.brand>svg{width:46px;height:45px}
@@ -147,7 +154,7 @@ footer .latin{font-size:10px;color:#bee2e8}
  .menu span:before,.menu span:after{content:"";display:block;background:currentColor;height:1px;position:absolute;inset-inline:0;transition:transform .35s}
  .menu span:before{top:0}.menu span:after{bottom:0}
  .open .menu span:before{transform:translateY(3px) rotate(45deg)}.open .menu span:after{transform:translateY(-3px) rotate(-45deg)}
- nav{position:absolute;inset:100% 0 auto;padding:1.5em 9vw 4em;flex-direction:column;align-items:stretch;visibility:hidden;background:#011a30;gap:0;opacity:0;max-height:calc(100dvh - 74px);overflow:auto;transition:opacity .4s,visibility .4s;box-shadow:0 100vh 0 100vh #001021a3}
+ nav{position:absolute;inset:100% 0 auto;padding:1.5em 9vw 4em;flex-direction:column;align-items:stretch;visibility:hidden;background:#011a30;gap:0;opacity:0;max-height:calc(100dvh - 74px);overflow:auto;transition:opacity .4s;box-shadow:0 100vh 0 100vh #001021a3}
  .open header{background:#011a30;color:white}.open nav{visibility:visible;opacity:1}
  .open header:before{opacity:0}.open header button{border-color:#a8cddb}
  nav a{font-size:17px;padding:16px 0;border-bottom:1px solid #d9edff44}
@@ -161,7 +168,6 @@ footer .latin{font-size:10px;color:#bee2e8}
  footer{padding:52px var(--g);display:grid;grid-template-columns:1fr auto;gap:32px 0}
  footer .latin{font-size:9px;grid-area:2/1/2/3}
  .rise{gap:10px;font-size:12px}
- .caps{margin:20px 0}
 }
 @media(max-aspect-ratio:6/5){
  #hero{align-items:flex-end;padding:0 7.5vw max(145px,15svh);min-height:max(560px,100svh)}
@@ -184,7 +190,6 @@ footer .latin{font-size:10px;color:#bee2e8}
  #aside{align-items:flex-end;padding:0 8vw 12svh;min-height:max(760px,110svh)}
  #aside .scene-text{margin-left:0}
 }
-@media(min-width:601px) and (max-width:900px){#story .scene-text h2 span{display:block}}
 @media(max-width:600px){
  #hero{padding-bottom:max(112px,14svh)}
  .surface-photo{height:66svh;min-height:415px;background-position:52% 50%}
@@ -200,7 +205,7 @@ footer .latin{font-size:10px;color:#bee2e8}
  .gauge.deep:not(.final){top:26%}
  .water h2{font-size:clamp(28px,7.7vw,40px);line-height:1.5}
  #story{padding-inline:5vw}
- #story .scene-text h2{margin-inline:auto;max-width:100%}#story .scene-text h2 span{display:block;white-space:nowrap}
+ #story .scene-text h2{margin-inline:auto;max-width:100%}
  .scene-text p{font-size:clamp(12px,3.45vw,16px);line-height:2.1;letter-spacing:.046em;margin-top:15px}
  .shine,.summon{margin-top:21px;font-size:13px}
  .title h2{font-size:34px}
@@ -234,6 +239,17 @@ footer .latin{font-size:10px;color:#bee2e8}
  .water button.tapped :is(.round,.tap-mark){animation:echo-tap 1.2s var(--ease)}
  .water:has(.tapped) :is(h1 span,.scene-text h2){animation:resonate .86s var(--ease)}
  .water:has(.tapped) h1 span+span{animation-delay:.105s}
+ /* One moving crest across the lettering. Keep the line boxes in place. */
+ .playable :is(h1 i,.scene-text h2 b){transition:translate .32s var(--ease),rotate .32s var(--ease),text-shadow .32s}
+ .playable .scene-text h2 b+b{--slot:1}
+ body:not(.paused) .scrub :is(h1 i,.scene-text h2 b){
+  --d:calc(var(--slot,0) - var(--travel));--peak:clamp(0,1 - var(--d) * var(--d) * .27,1);
+  transition:none;translate:0 calc(-.16em * var(--peak));
+  text-shadow:0 calc(.13em * var(--peak)) calc(.35em * var(--peak)) color-mix(in srgb,currentColor 55%,transparent)
+ }
+ body.poster:not(.paused) #hero.scrub h1 i{translate:calc(.16em * var(--peak)) 0}
+ body.stack:not(.paused) #hero.scrub h1 i{rotate:calc(8deg * var(--peak))}
+ body.folio:not(.paused) #hero.scrub h1 i,body.cinema:not(.paused) #hero.scrub h1 i{rotate:x calc(32deg * var(--peak))}
  .folio{--accent-dir:.13em 0}
  .poster{--accent-dir:-.1em .08em}
  @keyframes resonate{36%{translate:var(--accent-dir,0 -.12em);text-shadow:0 .18em .42em color-mix(in srgb,currentColor 45%,transparent)}}

@@ -71,16 +71,17 @@ export function parsePresetReply(text) {
   });
 }
 
+const line = (max,description) => ({type:'string',pattern:'^[^\\r\\n]{1,'+max+'}$',description});
+
 // A short, interactive chapter with its own copy, independent of the illustrated index.
 function experienceSchema(ordered) {
-  const line = (max,description) => ({type:'string',pattern:'^[^\\r\\n]{1,'+max+'}$',description});
   const step = object({
-    label:line(stepFields.label,'単独で大きく表示する言葉。問いの答えになる2〜4字の名詞を3つ、同じ切り口で揃える。名詞の前で切れた「〜な」「〜の」や番号は不可。'),
+    label:line(stepFields.label,'単独でも意味が通る2〜6字の答え。3つを同じ切り口で揃える。語の途中で切らず、形容詞も語尾まで書く。番号不要。'),
     title:line(stepFields.title,'選ぶとわかる具体的な変化や発見。'),
     body:line(stepFields.body,'この選択でだけ得られる小さな体験。何をどうすればどうなるか。35〜55字。'),
   });
   return object({
-    title:line(20,ordered ? '針を動かして何の程度を変えるか、具体的な尺度がわかる問い。続く3つの答えはその尺度の小・中・大の順。'
+    title:line(20,ordered ? '好みの強さや時間帯など、具体的な尺度を一つ尋ねる短い問い。3つの答えはその尺度の小・中・大の順。操作は説明しない。'
       : '来訪者が自分で試したくなる、題材固有の問いかけ。'),
     steps:ordered ? object({
       low:{...step,description:'始点。いちばん早い、弱い、浅い、近いなど。'},
@@ -90,16 +91,28 @@ function experienceSchema(ordered) {
   });
 }
 
-function schemaFor(materials, scenes, design) {
+function schemaFor(materials, scenes, design, keepExperience) {
   const copyFields = strings(fields);
   const itemCopy = strings(itemFields);
   if (design) {
-    itemCopy.label.description = '読者が選ぶボタンにもなる一言。知りたいことや試したいことを12字以内で。各項目で変える。番号不要。';
-    copyFields.contactTitle.description = '最後に読者が一つ選べる、このサイトならではの問いかけ。ナビにも使うため12字以内。';
-    copyFields.contact.description = '読者の具体的な場面に合わせ、直下の選択肢から詳しい紹介へ導く短文。記入や検索を求めない。依頼された連絡情報は保持。';
+    itemCopy.label.description = 'ボタン用の略称。各項目の違いがわかる短い名詞。番号不要。';
+    itemCopy.title.description = '商品の名前、異なる仕立てや見どころなどを一言で示す具体的な題。説明文や文末の句点は不要。';
+    itemCopy.subtitle.description = 'タイトルに添える短い一場面。';
+    itemCopy.body.description = 'この項目の紹介文。実物の手触りや音、場面、使い方の違いなど他の項目にはない発見を60〜90字で。';
+    itemCopy.meta.description = '比較に役立つ一言。タイトルや紹介文と重ねない。';
+    copyFields.contactTitle.description = '最後に読者がitemsの中から一つ選ぶ、このサイト固有の問いかけ。ナビ兼用、12字以内。リンク先は各項目の説明のみ。予約・購入・地図・問い合わせ等の別機能を示す文言は禁止。';
+    copyFields.contact.description = '読者の具体的な場面とitemsの違いを結び、どれを選ぶか判断できる短文。直下は各項目の見出しに戻るリンク。入力、検索、別画面での操作を求めない。明示された連絡先は保持し、未提供の情報は作らない。';
   }
   if (design && design.edition!=null) {
-    if (design.format==='program') itemCopy.title.description = '表紙の目次になる。各項目の違いが一目でわかる具体的な題を12字以内で。';
+    // Only constrain a new, open-ended brief. Keep the exact names in a
+    // supplied programme and don't shorten a user's text during a revision.
+    if (design.covers) {
+      for (const [key, max] of Object.entries({label:12,title:16,subtitle:38,meta:24})) {
+        itemCopy[key] = line(max,itemCopy[key].description+max+'字以内。');
+      }
+      copyFields.collection = line(12,'一覧を表す具体的な短いナビ名。全項目に共通する言葉を入れる。');
+      copyFields.contactTitle = line(12,copyFields.contactTitle.description);
+    }
     copyFields.headline.description = (design.format==='poster' ? '縦書き' : '横書き')+'。各行4〜8字の二行を改行で区切る。';
     copyFields.kicker.description = '分野や体験を伝える短い英語。24字以内。読みが未指定の固有名を推測でローマ字にしない';
   }
@@ -116,7 +129,7 @@ function schemaFor(materials, scenes, design) {
   const choices = design ? { journey:chapterSchema(design,materials) } : {
     variant:{type:'string',enum:['a','b']}, motif:{type:'string',enum:Object.keys(motifs)},
   };
-  if (design?.instrument) copyFields.experience = experienceSchema(design.ordered);
+  if (design?.instrument && !keepExperience) copyFields.experience = experienceSchema(design.ordered);
   const photosOnly = Object.keys(scenes).length===1 && scenes.photo;
   // Outline the three distinct subjects before drawing any of them. Only the final art is saved.
   const shots = design?.panels?.length>1 ? object({
@@ -236,6 +249,17 @@ function initialStyle(brief, variant, motif = direction(brief), immersive = fals
   };
 }
 
+// Cover and item photos share one local allowance, measured before Base64 encoding.
+function photoBytes(image) {
+  const prefix = 'data:image/webp;base64,';
+  const badPhoto = () => Object.assign(new Error('表紙か一覧の写真を読み込めません。写真を選び直してください。'), {status:400});
+  if (typeof image !== 'string' || !/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) throw badPhoto();
+  const bytes = Buffer.from(image.slice(prefix.length),'base64');
+  if (bytes.length < 30 || bytes.readUInt32LE(4)+8 !== bytes.length || bytes.toString('latin1',0,4)!=='RIFF' ||
+      bytes.toString('latin1',8,15)!=='WEBPVP8') throw badPhoto();
+  return bytes.length;
+}
+
 // Only validated strings and enums cross into the renderer. Neither users nor the model supply code.
 function compose(brief, source, settings) {
   const content = copy(source, fields);
@@ -266,22 +290,35 @@ function compose(brief, source, settings) {
   if (typeof cover !== 'string' || !Object.hasOwn(art,cover)) throw invalid();
   journey.cover = brief.photoPreference === 'no' ? 'graphic' : cover;
   const style = { mainColor, subColor, journey, motif, variants:{}, motion:{}, effects:{} };
+  // Only the label can change. Link destinations and the menu structure stay local.
+  const menu = {};
+  for (const key of ['story','aside','collection','experience','faq','contact']) {
+    const label = settings.menu?.[key];
+    if (label == null || label === '') continue;
+    if (typeof label !== 'string' || label.length > 10 || /[\r\n]/.test(label)) throw invalid();
+    if (label.trim()) menu[key] = label.trim();
+  }
+  if (Object.keys(menu).length) style.menu = menu;
   // A local editor may supply a public contact. It is never a field of the model request.
   if (settings.email) {
     if (typeof settings.email!=='string' || settings.email.length>120 ||
         !/^[a-z0-9_+.-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(settings.email)) throw invalid();
     style.email = settings.email;
   }
-  if (settings.image && brief.photoPreference !== 'no') {
-    // Only the studio's local WebP thumbnail goes into the saved file. Never send it to the model.
-    const prefix = 'data:image/webp;base64,';
-    const image = settings.image;
-    if (typeof image !== 'string' || image.length > prefix.length+108*1024*4/3 ||
-        !/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) throw invalid();
-    const bytes = Buffer.from(image.slice(prefix.length),'base64');
-    if (bytes.length < 30 || bytes.readUInt32LE(4)+8 !== bytes.length || bytes.toString('latin1',0,4)!=='RIFF' ||
-        bytes.toString('latin1',8,15)!=='WEBPVP8' || bytes.length > 108*1024) throw invalid();
-    style.image = image;
+  if (brief.photoPreference !== 'no') {
+    const {image,itemImages} = settings;
+    let bytes = image ? photoBytes(image) : 0;
+    if (image) style.image = image;
+    if (itemImages !== undefined) {
+      if (!Array.isArray(itemImages) || itemImages.length !== content.items.length) {
+        throw Object.assign(new Error('写真と一覧の項目が対応していません。項目数を確認してください。'), {status:400});
+      }
+      for (const photo of itemImages) if (photo !== '') bytes += photoBytes(photo);
+      if (itemImages.some(Boolean)) style.itemImages = itemImages.slice();
+    }
+    if (bytes > 108*1024) {
+      throw Object.assign(new Error('表紙と一覧に選んだ写真の合計が108 KiBを超えました。写真を小さくしてください。'), {status:413});
+    }
   }
   for (const key of content.experience ? [...sections,'experience'] : sections) {
     if (key!=='experience') {
@@ -347,6 +384,10 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
   const design = !journey ? null : previous
     ? {format:previous.style.journey.format, instrument:previous.style.journey.instrument}
     : directionFor(brief,edition,covers.at(-1) ?? lastOpening);
+  if (input.structure) {
+    design.format = input.structure.format;
+    if (input.structure.instrument) design.instrument = input.structure.instrument;
+  }
   if (input.scope==='experience') design.instrument ??= directionFor(brief).instrument;
   // A fresh dial needs an ordered scale. Keep the user's chosen order on revision.
   if (design) design.ordered = design.instrument==='dial' && !previous?.content.experience;
@@ -365,8 +406,22 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
   }
   const scenes = journey ? sceneChoices(scenesFor(brief,previous),design,materials) : sceneNames;
   const immersive = journey || input.preset === 'c';
-  const schema = schemaFor(materials,scenes,design);
+  // A–C and a hidden D chapter retain the user's answers locally during text revisions.
+  const keepExperience = previous?.content.experience && input.scope !== 'experience' &&
+    (!journey || design.instrument === 'none');
+  const previousCopy = previous && { ...previous.content };
+  if (keepExperience) delete previousCopy.experience;
+  const schema = schemaFor(materials,scenes,design,keepExperience);
   const responseSchema = part ? sectionSchema(schema,part) : schema;
+  // Only numbered copy travels to the model. A changed count or order could pair a
+  // photo with the wrong text. These temporary numbers never enter a saved project.
+  const numberedList = previous?.style.itemImages && !redraw && responseSchema.properties.content?.properties.items;
+  if (numberedList) {
+    previousCopy.items = previousCopy.items.map((item,i)=>({position:i+1,...item}));
+    numberedList.minItems = numberedList.maxItems = previousCopy.items.length;
+    numberedList.items = object({position:{type:'integer',enum:previousCopy.items.map(item=>item.position)},
+      ...numberedList.items.properties});
+  }
   // A revision can change the animation without retransmitting every path.
   const previousPlan = journey && previous ? structuredClone(previous.style.journey) : undefined;
   if (previousPlan) for (const key of ['hero','story','aside']) {
@@ -398,15 +453,17 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
       design?.panels?.length && '改行とインデント用の空白を入れないコンパクトなJSONで返す。FAQは2件。操作名は絵のgestureに対応させる。',
       design?.panels?.length && !design.drawn && '描き下ろしは'+design.panels.join('と')+'のみ。表紙の主役とは違う具体物を描き、図版集の挿絵は今回のscenesに存在するものからのみ選ぶ。写真には対応する素材を指定する。',
       journey && (journeyNotes || 'coverは表紙。hero、story、asideは各章の動き。glyphは0〜100の絶対座標による閉じた輪郭でM L Q C Zのみ使用。'),
+      journey && !previous && '章ごとに新しい発見を用意する。本文は作り手の手元、補足は使う人の一場面、一覧は名前で区別できる実物・技法・体験の比較。情報が少なければ一般的な例を比較し、取扱い・提供実績として断定しない。同じ選び方を各章で言い換えない。「気分」「手がかり」「楽しめる」だけで済ませず、題材に特有の名詞と動詞で書く。',
       responseSchema.properties.content?.properties.experience && 'experienceは案内の直前で、読者が3つの言葉を選んで試す独立した体験。interactionに沿って、本文・一覧・FAQとは別の切り口にする。具体的な発見を先に言い切り、その場でできる小さな行動を添える。「選ぶ」「想像して」「楽しめます」で水増ししない。未提供のサービスや日程は創作しない。画面操作の説明は不要。',
       responseSchema.properties.content?.properties.experience && '火や機械などを扱う題材では、安全な場所から眺めた時の光や音、形の変化を描く。実際の作業や操作の手順、効果を推測で勧めない。',
       previous && journey && '演出の修正依頼でなければpreviousPlanをそのまま維持する。変更を求められた箇所だけ調整する。',
-      previous && '今回の修正はrevisionの指定を優先し、指定外の文章・項目数・順番・素材ID・scene・数値をpreviousから変えない。',
+      previous && 'revisionの指定をすべて反映する。引用した見出しや書き出しはかぎ括弧の中を一字も変えず指定欄に使う。各項目の紹介文・説明文はitems.body。subtitleは短い副題。指定外の文章・項目数・順番・素材ID・scene・数値をpreviousから変えない。',
+      numberedList && '一覧は利用者の写真と対応する。項目数、順序、各項目のpositionは必ずprevious.itemsのままにし、各項目の文章のみを修正する。追加・削除・入れ替えは禁止。',
       part && 'scopeで指定された場所のみを修正。出力欄にない情報はサーバーが維持する。',
     ].filter(Boolean).join('\n'),
     input:JSON.stringify({ brief, variant:input.preset, art:materials, scenes,
       interaction:design?.instrument && {
-        dial:'読者が目盛りの針を動かす。時間なら早い→遅い、強さなら弱→強、距離なら近い→遠い、のように一つの軸を三段階にして順に並べる。体の感覚でわかる違いを添える。',
+        dial:'題材の一つの尺度を三段階に分ける。時間なら朝・昼・夜、香りならほのか・華やか・濃厚など。各段階で体感する変化を描く。針や目盛りの操作説明は禁止。',
         fold:'読者が三面の屏風をひらく。作り方の異なる手つきや、ふだん見えない工程の工夫を一面ずつ明かす。',
         reel:'読者が活字の帯を左右に送る。気分や好みを表す、その題材ならではの名詞を一つずつ掲げ、今の自分に合う見方や楽しみ方を提案する。',
       }[design.instrument],
@@ -421,7 +478,7 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
           cinema:'横長のスクリーンと幕間。視線を引く一瞬を二行の字幕に。手前から奥へ、場所や時間の変化で次の章をつなぐ。',
           program:'表紙そのものが目次。読者が選べる違いを短い各題に。詳細のあとに作り手の視点、最後に選び方を置く。',
           stack:'異なる色の紙を重ねてめくる。手順や体験前後の変化を章ごとに進め、最後に手元に残る選択肢を並べる。'}[design.format] } : {},
-      program, previous:previous?.content, revision:input.instruction, scope:input.scope || undefined }),
+      program, previous:previousCopy, revision:input.instruction, scope:input.scope || undefined }),
     text:{ format:{ type:'json_schema', name:'page_copy', strict:true, schema:responseSchema } },
   };
   const id = ledger.reserve(redraw ? 'redraw' : previous ? 'revise' : 'generate',
@@ -446,6 +503,11 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
     }
     const { variant, motif = direction(brief) } = output;
     const content = part ? { ...previous.content, ...select(output.content,part[0]) } : output.content;
+    if (keepExperience) content.experience = previous.content.experience;
+    if (numberedList && (!Array.isArray(content?.items) || content.items.length!==previousCopy.items.length ||
+        content.items.some((item,i)=>item?.position!==i+1))) {
+      throw Object.assign(new Error('写真と項目の対応が変わるため、元の版を保持しました。追加・削除・並べ替えは一覧の手動編集で行ってください。'), {status:502});
+    }
     const plan = part ? { ...previous.style.journey, ...select(output.journey,part[1]) } : output.journey;
     if (typeof motif !== 'string' || !Object.hasOwn(motifs,motif)) throw invalid();
     if (!journey && !['a','b'].includes(variant)) throw invalid();
@@ -493,14 +555,19 @@ export async function generatePreset(input, previous, { apiKey, fetchImpl, ledge
         style.subColor = (!previous && brief.subColor) || sub;
       }
     }
-    if (previous && !part) {
+    if (previous && (!part || numberedList)) {
       for (const [i,item] of content.items.entries()) {
-        if (previous.content.items[i]) item.scene = previous.content.items[i].scene;
+        const original = previous.content.items[i];
+        if (!original) continue;
+        const hasPhoto = previous.style.itemImages?.[i];
+        if (!part || hasPhoto) item.scene = original.scene;
+        if (hasPhoto) item.art = original.art;
       }
     }
     result = compose(brief, content, style);
   } catch (error) {
     ledger.finish(id, 'failed', usage ?? error.usage ?? null, 0);
+    if (error.status===413 || error.status===502) throw error;
     const message = usage ? '原稿の形式や内容を確認できませんでした。元の版を保持しています。' : error.message;
     throw Object.assign(new Error(message), { status:502 });
   }

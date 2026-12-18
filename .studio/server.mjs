@@ -28,10 +28,17 @@ const files = new Map([
   ['/studio/', ['ui/index.html', 'text/html; charset=utf-8']],
   ['/studio/studio.css', ['ui/studio.css', 'text/css; charset=utf-8']],
   ['/studio/studio.js', ['ui/studio.js', 'text/javascript; charset=utf-8']],
+  ['/studio/session.js', ['ui/session.js', 'text/javascript; charset=utf-8']],
+  ['/studio/compare.js', ['ui/compare.js', 'text/javascript; charset=utf-8']],
+  ['/studio/photos.js', ['ui/photos.js', 'text/javascript; charset=utf-8']],
+  ...samples.map(({ id }) => ['/studio/thumbs/' + id + '.jpg', ['presets/thumbs/' + id + '.jpg', 'image/jpeg']]),
   ['/studio/artwork.js', ['ui/artwork.js', 'text/javascript; charset=utf-8']],
   ...COVER_IDS.map(id => ['/studio/art/' + id + '.webp', ['art/' + id + '.webp', 'image/webp']]),
   ['/assets/brand-mark.png', ['../assets/brand-mark.png', 'image/png']],
 ]);
+// Only the local editor can add this fixed picker to a sandboxed preview.
+const picker = (await readFile(new URL('ui/pick.js', import.meta.url), 'utf8')).replaceAll('\r\n','\n');
+const pickerHash = "'sha256-" + createHash('sha256').update(picker).digest('base64') + "'";
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const digest = value => createHash('sha256').update(value).digest();
 const directions = ['', 'editorial', 'showcase', 'graphic', 'guide'];
@@ -124,7 +131,16 @@ async function readInput(req) {
   if (!['', 'auto', 'a', 'b', 'c', 'd'].includes(preset) || (preset && brief.designId)) throw fail(400, '仕上がりを選び直してください。');
   const scope = data.scope ?? '';
   if (scope && (preset !== 'd' || !instruction.trim())) throw fail(400, '修正する場所を選び直してください。');
-  return { brief, instruction: instruction.trim(), previousHtml: previousHtml.trim(), preset, draftId:data.draftId, scope };
+  let structure;
+  if (data.structure !== undefined) {
+    const { format, instrument = '' } = data.structure ?? {};
+    if (preset !== 'd' || instruction.trim() || !Object.keys(journeyOptions.format).includes(format) ||
+        (instrument !== '' && !Object.keys(journeyOptions.instrument).includes(instrument))) {
+      throw fail(400, '新しいサイトに使う見せ方を選び直してください。');
+    }
+    structure = { format, instrument };
+  }
+  return { brief, instruction: instruction.trim(), previousHtml: previousHtml.trim(), preset, draftId:data.draftId, scope, structure };
 }
 
 export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetchImpl = fetch, limits = defaults, examplesOnly = false, designInstructions }) {
@@ -135,6 +151,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
   const auth = digest('Basic ' + Buffer.from('developer:' + password).toString('base64'));
   const store = createDeliveryStore(join(dirname(ledgerPath), 'deliveries'));
   const drafts = new Map();
+  const generations = new Map();
   // Rotate the composition, never the user's edits, when another draft of the same site is requested.
   const editions = new Map();
   let lastOpening;
@@ -148,7 +165,11 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
   let ledger;
   let origin;
   const server = http.createServer(async (req, res) => {
+    let generation;
     function json(status, data) {
+      // A browser reload may have closed this connection while the paid call finished.
+      if (generation) Object.assign(generation, { status, data });
+      if (res.destroyed) return;
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(data));
     }
@@ -156,7 +177,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'self' '${scriptHash}' ${journeySources}; font-src data:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`);
+    res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'self' '${scriptHash}' ${journeySources} ${pickerHash}; font-src data:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`);
     try {
       if (('http://' + req.headers.host) !== origin) throw fail(403, 'このホストからは利用できません。');
       if (req.url.startsWith('/review/')) {
@@ -195,23 +216,41 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
         return res.end(content);
       }
       if (req.method === 'GET' && req.url === '/api/status') return json(200, {
-        limits, ledger: ledger.summary(), liveEnabled: !examplesOnly, designs,
+        limits, ledger: ledger.summary(), liveEnabled: !examplesOnly, designs, picker, pickerHash,
         presets: samples.map(({ id, brief }) => ({ id, name: brief.name, brief })), presetArt:art, motifs, scenes:sceneNames, journeyOptions, journeyScenes, journeyColors,
         examples: examples.map(({ id, brief }) => ({ id, name: brief.name, brief })),
       });
       if (req.method === 'GET' && req.url === '/api/offers') return json(200, { offers: await store.list() });
       if (req.method === 'POST' && req.headers.origin !== origin) throw fail(403, '制作画面から送信してください。');
+      if (req.method === 'POST' && req.url === '/api/resume') {
+        const { requestId, draftId } = await readJson(req, 512);
+        if (requestId !== undefined) {
+          const job = generations.get(requestId);
+          if (!job) throw fail(404, 'この制作室に生成の記録がありません。');
+          if (!job.status) return json(202, { pending: true });
+          return json(job.status, { ...job.data, ledger: ledger.summary() });
+        }
+        const draft = drafts.get(draftId);
+        if (!draft) throw fail(404, 'この制作室に下書きがありません。保存した編集データがあれば開いてください。');
+        const { brief, html, content, style, choice } = draft;
+        return json(200, { draftId, brief, html, content, style, choice });
+      }
       if (req.method === 'POST' && req.url === '/api/presets') {
         const data = await readJson(req, MAX_HTML_BYTES);
-        if (data.project) {
-          // Restore structured editing data only. Imported HTML and scripts are never used.
-          const {version,brief,content,style} = data.project;
-          if (version!==1 || !brief || !content || !style) throw fail(400,'制作室の編集用データを選んでください。');
-          const {name,purpose,genre,photoPreference} = brief;
-          const restored = readBrief({brief:{name,purpose,genre,photoPreference}});
-          return json(200,savePreset(editPreset({content,style},{brief:restored,content})));
+        try {
+          if (data.project) {
+            // Restore structured editing data only. Imported HTML and scripts are never used.
+            const {version,brief,content,style} = data.project;
+            if (version!==1 || !brief || !content || !style) throw fail(400,'制作室の編集用データを選んでください。');
+            const {name,purpose,genre,photoPreference} = brief;
+            const restored = readBrief({brief:{name,purpose,genre,photoPreference}});
+            return json(200,savePreset(editPreset({content,style},{brief:restored,content})));
+          }
+          return json(200, savePreset(editPreset(data, drafts.get(data.draftId))));
+        } catch (error) {
+          if (data.fitPhotos && error.excess > 0) return json(200, { excess:error.excess });
+          throw error;
         }
-        return json(200, savePreset(editPreset(data, drafts.get(data.draftId))));
       }
       if (req.method === 'POST' && req.url === '/api/examples') {
         const { id } = await readJson(req, 512);
@@ -219,7 +258,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
         if (!example) throw fail(404, '作例が見つかりません。');
         const html = renderSite(example.site);
         const draftId = 'example-' + id;
-        drafts.set(draftId, { html, name: example.brief.name });
+        drafts.set(draftId, { html, name: example.brief.name, brief: example.brief, choice: example.choice });
         return json(200, { draftId, html, brief: example.brief, choice: example.choice });
       }
       if (req.url === '/api/offers' && req.method === 'POST') {
@@ -245,6 +284,15 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
       if (req.url !== '/api/generate') throw fail(404, 'ページが見つかりません。');
       if (req.method !== 'POST') throw fail(405, 'POSTで送信してください。');
       if (examplesOnly) throw fail(403, '作例モードです。実際のAI生成は通常の制作室で利用できます。');
+      const requestId = req.headers['x-studio-request'];
+      if (requestId !== undefined) {
+        if (!/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/.test(requestId)) {
+          throw fail(400, '生成の識別番号を確認できませんでした。');
+        }
+        if (generations.has(requestId)) throw fail(409, 'この依頼は受け付け済みです。生成結果を確認してください。');
+        generation = {};
+        generations.set(requestId, generation);
+      }
       const input = await readInput(req);
       if (input.preset) {
         const previous = input.instruction ? drafts.get(input.draftId) : undefined;
@@ -255,7 +303,7 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
           instructions:plan.presetNotes, journeyNotes:plan.journeyNotes });
         if (!previous && result.style.journey.enabled) {
           const {format,instrument,hero:{artwork}} = result.style.journey;
-          lastOpening = {format,instrument};
+          lastOpening = {format,instrument,priorFormat:lastOpening?.format,priorInstrument:lastOpening?.instrument};
           const next = [...covers,{format,instrument,gesture:artwork?.gesture,effect:artwork?.effect,
             subject:artwork?.alt?.slice(0,65),headline:result.content.headline.slice(0,40)}].slice(-5);
           editions.set(identity, { edition:edition+1, covers:next });
@@ -441,8 +489,8 @@ export async function startStudio({ password, apiKey, ledgerPath, port = 0, fetc
           + (plan.motionTarget && layout.motion?.some(band => !band.length) ? ' 動きを観測できなかった区間があります。' : '');
       }
       const draftId = randomUUID();
-      drafts.set(draftId, { name: input.brief.name, html: result.html, layout });
-      return json(200, { ...result, draftId, layout, comparison, review, reviewTokens, preparationTokens, stages, ledger: ledger.summary() });
+      drafts.set(draftId, { name: input.brief.name, brief: input.brief, html: result.html, layout });
+      return json(200, { ...result, draftId, brief: input.brief, layout, comparison, review, reviewTokens, preparationTokens, stages, ledger: ledger.summary() });
     } catch (error) {
       const message = error.status ? error.message : '制作サーバーの処理に失敗しました。';
       return json(error.status ?? 500, [429, 502].includes(error.status) ? { error: message, ledger: ledger.summary() } : { error: message });

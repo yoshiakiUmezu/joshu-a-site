@@ -8,21 +8,24 @@ for(const id of ['hero','story','aside']){
     button.onanimationend=e=>{if(e.animationName==='echo-tap')button.classList.remove('tapped')};
   }
 }
-const menu=$('.menu'),pictures=$('.drawings'),pages=$$('.captions article');
+const menu=$('.menu'),pictures=$('.drawings'),pages=$$('.captions article'),bodyClasses=document.body.classList;
 const seal=$('.seal'),coverArt=pictures.children[seal.dataset.plate]?.querySelector('.etching');
 if(coverArt){const copy=coverArt.cloneNode(true);copy.removeAttribute('id');seal.prepend(copy)}
 function toggle(open) {
   menu.setAttribute('aria-expanded',String(open));
   menu.setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');
-  document.body.classList.toggle('open',open);
+  bodyClasses.toggle('open',open);
+  // The dimmed page must not respond to a tap meant to close the menu.
+  for(const el of $$('main,footer')) el.inert=open;
+  if(open)$('nav a').focus({preventScroll:true});
 }
-menu.onclick=()=>{toggle(!document.body.classList.contains('open'));if(document.body.classList.contains('open'))$('nav a').focus({preventScroll:true})};
-document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)});
+menu.onclick=()=>toggle(!bodyClasses.contains('open'));
+document.addEventListener('click',e=>{if(bodyClasses.contains('open')&&!menu.contains(e.target))toggle(false)});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&document.body.classList.contains('open')){toggle(false);menu.focus()}
+  if(e.key==='Escape'&&bodyClasses.contains('open')){toggle(false);menu.focus()}
 });
 head.addEventListener('focusout',e=>{if(e.relatedTarget&&!head.contains(e.relatedTarget))toggle(false)});
-matchMedia('(max-width:800px)').addEventListener('change',()=>toggle(false));
+matchMedia('(max-width:800px)').addEventListener('change',e=>{if(!e.matches)toggle(false)});
 let current=0,swipe;
 const plates=$('.plates'),tabs=$$('.index-tabs button');
 tabs.forEach((tab,i)=>{
@@ -55,10 +58,10 @@ function select(step){
   $('.pager i').style.setProperty('--at',current*100+'%');
 }
 select(0);
+function focusItem(){pages[current].focus({preventScroll:true})}
 for(const link of $$('.routes a,.bill a'))link.onclick=()=>{
   select(Number(link.dataset.page)-current);
-  $('.captions').tabIndex=-1;
-  $('.captions').focus({preventScroll:true});
+  focusItem();
 };
 $('.next').onclick=()=>select(1);$('.prev').onclick=()=>select(-1);
 plates.addEventListener('pointerdown',e=>{
@@ -75,18 +78,35 @@ plates.addEventListener('pointerup',e=>{
   swipe=undefined;plates.style.removeProperty('--pull');
 });
 plates.addEventListener('pointercancel',()=>{swipe=undefined;plates.style.removeProperty('--pull')});
-$('.atlas').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(e.key==='ArrowLeft'?-1:1)}};
+$('.atlas').onkeydown=e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  const tab=e.target.closest('.index-tabs');
+  const step={ArrowLeft:-1,ArrowRight:1,Home:tab&&-current,End:tab&&tabs.length-1-current}[e.key];
+  if(typeof step!=='number')return;
+  e.preventDefault();select(step);
+  if(tab)tabs[current].focus();
+  else if(e.target.matches('article'))focusItem();
+};
 let order=0;
+const glyphs=Intl.Segmenter && new Intl.Segmenter('ja');
 for(const line of $$('h1 span')){
   const text=line.textContent;line.replaceChildren();
-  for(const ch of text){const letter=document.createElement('i');letter.textContent=ch;letter.style.setProperty('--n',Math.min(20,order++));line.append(letter)}
+  // Keep a base letter and its diacritics (or an emoji sequence) together.
+  const units=glyphs?Array.from(glyphs.segment(text),part=>part.segment):text;
+  for(const ch of units){
+    const letter=document.createElement('i');
+    letter.textContent=ch;
+    letter.style.setProperty('--n',Math.min(20,order));
+    letter.style.setProperty('--slot',order++);
+    line.append(letter);
+  }
 }
 const reveal=new IntersectionObserver(entries=>{
   for(const e of entries)if(e.isIntersecting){e.target.closest('.reveal,#footer').classList.add('in');reveal.unobserve(e.target)}
 },{rootMargin:'0px 0px -6% 0px'});
 // The cinema grid uses display:contents. Its wrapper has no box to observe.
 $$('.reveal,#footer').forEach(el=>reveal.observe(plan.format==='cinema'&&el.matches('.scene-text')?el.querySelector('h2'):el));
-document.body.classList.add('js');
+bodyClasses.add('js');
 
 // Leave scrolling, focus and history to native links. A brief intertitle
 // uses the selected destination, never an extra wait or a scroll lock.
@@ -100,7 +120,7 @@ document.addEventListener('click',e=>{
   const dest=document.getElementById(a.hash.slice(1));
   const section=dest?.closest('section');
   if(!section||Math.abs(dest.getBoundingClientRect().top)<innerHeight*.38||section.hasAttribute('data-still')||a.closest('[data-still]'))return;
-  const title=pages[a.dataset.page]?.querySelector('h3')||dest.querySelector('h1,h2,h3');
+  const title=dest.querySelector('h1,h2,h3');
   if(!title)return;
   const cue=document.createElement('span');
   cue.textContent=title.innerText.replace(/\n/g,'　');
@@ -110,14 +130,15 @@ document.addEventListener('click',e=>{
   document.body.append(passage);
 });
 
-function jump(hash) {
-  const item=/^#item-(\d+)$/.exec(hash);
-  if (item) select(Number(item[1]) - current);
-  const section=document.getElementById(item?'collection':hash.slice(1));
-  section?.scrollIntoView({behavior:'instant'});
+function jump(initial) {
+  const dest=document.getElementById(location.hash.slice(1));
+  if(!initial&&!dest?.hidden)return;
+  if(dest?.matches('article'))select(Number(dest.id.slice(5))-current);
+  dest?.scrollIntoView({behavior:'instant'});
 }
-if(location.hash) jump(location.hash);
-addEventListener('hashchange',()=>{if(location.hash.startsWith('#item-'))jump(location.hash)});
+if(location.hash)jump(true);
+// Native fragment navigation scrolls to visible items. Restore hidden ones on Back.
+addEventListener('hashchange',()=>jump(false));
 if(location.protocol==='data:'){
   document.addEventListener('click',e=>{
     const link=e.target.closest('a[href^="#"]');

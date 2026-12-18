@@ -1,0 +1,16 @@
+/* A printed sound wave between the two phrases, above the title on phones. */
+.program #hero h1:has(span+span):before{
+ content:"";display:block;height:.8em;transform-origin:center;
+ background:repeating-linear-gradient(90deg,var(--spot) 0 2px,transparent 2px 6px);
+ mask:linear-gradient(transparent 48%,black 48% 52%,transparent 52%),
+  radial-gradient(closest-side,black 76%,transparent) 0 50% / 30% 45% repeat-x,
+  radial-gradient(closest-side,black 64%,transparent) 20% 50% / 45% 85% repeat-x
+}
+@media(max-width:800px){
+ .program #hero h1:has(span+span):before{height:.51em;margin-bottom:.37em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .program:not(.paused) #hero:not([data-still]) h1:has(span+span):before{animation:levels 3.2s linear infinite,beat .83s ease-in-out alternate infinite}
+ @keyframes levels{to{mask-position:0 0,42.857% 50%,-61.818% 50%}}
+ @keyframes beat{0%,57%{scale:1 .36}38%,100%{scale:1 1.12}}
+}
