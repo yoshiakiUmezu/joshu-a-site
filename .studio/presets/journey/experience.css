@@ -1,0 +1,31 @@
+#experience{position:relative;isolation:isolate;overflow:clip;color:var(--ex-fg);background:var(--ex-bg);--pos:0;--visit:1;scroll-margin-top:78px;--ex-bg:var(--main);--ex-fg:#faf7f0;--ex-pop:color-mix(in srgb,var(--cyan) 70%,var(--ex-fg))}
+.tone-paper #experience{--ex-fg:#191b19}
+:is(.program,.folio) #experience{scroll-margin-top:var(--edge)}
+.cinema #experience{scroll-margin-top:var(--cap)}
+.stack #experience{scroll-margin-top:clamp(68px,6vw,96px)}
+.immersive #experience+#contact .surf{height:min(5vw,58px)}
+#experience{overflow-wrap:anywhere}
+#experience .kicker{color:var(--ex-pop);margin:0}
+#ex-title{font-size:clamp(26px,3.8vw,72px);line-height:1.45;letter-spacing:.055em;text-wrap:balance;margin-block:.4em}
+.ex-hint{font-size:clamp(12px,1vw,16px);line-height:1.7}
+.ex-track{touch-action:pan-y pinch-zoom;user-select:none}
+/* Reserve the longest answer so changing a choice never moves the next chapter. */
+.ex-copy[hidden]{display:block!important;visibility:hidden;animation:none!important}
+.ex-copy h3{font-size:clamp(21px,2.4vw,48px);line-height:1.5;letter-spacing:.06em;text-wrap:balance}
+.ex-copy p{font-size:clamp(14px,1.1vw,18px);line-height:1.98;letter-spacing:.055em;margin-top:1.2em;max-width:32em}
+.ex-key{min-width:44px;min-height:44px;touch-action:pan-y pinch-zoom}
+.ex-key span{min-width:0;text-wrap:balance}
+.ex-status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#experience.dragging *{transition:none!important}
+.paused #experience *,.paused #experience *:before,.paused #experience *:after{animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+ .entered .ex-head .kicker,.entered .ex-hint{animation:ex-rule .76s var(--ease) both}
+ .entered .ex-hint{animation-delay:.32s}
+ .entered:not([data-effect]) #ex-title{animation:var(--ex-entry) .9s var(--ease) .09s backwards}
+ .entered .ex-key small{animation:ex-digit .73s var(--ease) calc(.12s * var(--i)) backwards}
+ @keyframes ex-rule{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(-4%)}}
+ @keyframes ex-digit{from{opacity:0;translate:0 .85em;rotate:12deg}}
+}
+@media(prefers-reduced-motion:reduce){#experience *,#experience *:before,#experience *:after{animation:none!important}}
+@media(min-width:801px) and (max-width:1180px){body:has(#experience) nav{gap:1.5vw;font-size:12px}body:has(#experience) nav a{max-width:12vw}body:has(#experience) .guide{max-width:18vw}}
+@media(max-width:800px){body:has(#experience) nav{max-height:calc(100dvh - 76px);overflow:auto}}

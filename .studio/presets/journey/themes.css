@@ -1,0 +1,135 @@
+body{overflow-wrap:anywhere}
+.art-description{position:absolute;pointer-events:none}
+footer{position:relative}
+nav a{padding-block:2px}
+.paused .scene,.paused .ribbon span{animation:none!important}
+.skip{color:white}
+.water{touch-action:pan-y pinch-zoom}
+.brand,.brand>span,.atlas>*,.scene-text,.paper>*{min-width:0}
+.brand svg,.round,.pause,.menu{flex:none}
+.brand>span,.brand small,nav a{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.brand>span{padding-bottom:.15em;max-width:26vw}
+nav{max-width:63vw}
+nav a{max-width:13em}
+nav .guide{max-width:16em}
+footer small.latin{max-width:36em;letter-spacing:.1em;font-size:12px;line-height:1.9}
+#hero h1{font-size:min(clamp(51px,5.18vw,112px),calc(50vw / var(--line)))}
+.intro,.scene-text{max-width:100%}
+.intro{max-width:min(80vw,56em)}
+.intro .latin,.kicker,.animal em{text-transform:uppercase}
+.intro .latin svg{flex:none}
+.sub,.scene-text p{max-width:28em;text-wrap:balance}
+#story p{margin-inline:auto;max-width:32em}
+#story .scene-text{background:radial-gradient(closest-side,#02122366,transparent);padding:2em 0}
+#aside .scene-text{max-width:48%}
+#aside h2{font-size:clamp(30px,3.96vw,82px)}
+.animal{max-width:45vw}.animal svg{width:28px}
+.animal em{font:500 10px/1.3 var(--sans);letter-spacing:.14em}
+.paused .animal{visibility:hidden}
+.atlas-head p{display:block;line-height:1.8;margin-top:12px;opacity:.84;font-size:14px}
+.captions{margin-block:1.7em;max-width:none}
+.captions p{min-height:0;line-height:2}
+.captions small{opacity:.8;font-size:12px;line-height:1.6;display:block;margin-block:1em}
+.captions h3{line-height:1.55}
+.captions em{font:400 14px/1.7 var(--sans)}
+.scene{width:100%;grid-area:1/1;text-align:center}
+.scene svg{max-height:64svh;margin:auto;width:100%}
+.scene>svg:not(.rosette){clip-path:circle(46%);border-radius:50%}
+.photograph{width:87%;margin:auto;aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;overflow:hidden;color:var(--cyan)}
+.photograph svg{width:62%}
+.photograph:after{content:"";position:absolute;inset:0;background:var(--image) center/cover}
+.rosette{color:var(--cyan);width:72%!important}
+.move .is-current .rosette{rotate:360deg;animation:spin 40s linear infinite}
+.move:not(.paused) .is-current .etching path{stroke-dasharray:1;animation:ink-in 1.45s var(--ease) var(--step) backwards}
+@keyframes ink-in{from{stroke-dashoffset:1;fill-opacity:0;translate:0 5px}45%{fill-opacity:0}to{stroke-dashoffset:0}}
+@keyframes spin{from{rotate:0deg}to{rotate:360deg}}
+.pager[hidden],.scene[hidden]{display:none}
+.guide-text{font-size:clamp(15px,1.2vw,22px);max-width:38em}
+.title h2{font-size:clamp(27px,3.25vw,64px)}
+.stage,footer{background:color-mix(in srgb,var(--main),#030b15 48%)}
+body:not(.tone-deep) .blue,body.drawn .blue{background:radial-gradient(ellipse at 68% 0,color-mix(in srgb,var(--cyan) 28%,var(--main)),var(--main) 66%,transparent)}
+body:not(.tone-deep) :is(#aside .kicker,#aside svg,.intro .latin,.animal em){color:color-mix(in srgb,var(--cyan),white 30%)}
+body:not(.tone-deep) .shade{background:linear-gradient(90deg,color-mix(in srgb,var(--main),#111b 70%),transparent 63%),linear-gradient(0deg,#080a17cc,transparent 40%,#080a1755)}
+body.abstract .shade{background:radial-gradient(ellipse at 72% 24%,color-mix(in srgb,var(--cyan) 24%,var(--main)),var(--main) 55%,transparent)}
+.align-right #hero{justify-content:end;text-align:right;padding-right:11vw}
+.align-right:not(.custom) .surface-photo,.align-right .shade{scale:-1 1}
+.custom .surface-photo{background-position:center}
+.custom.align-right .surface-photo{mask-image:linear-gradient(270deg,transparent,#000 20%)}
+.custom:not(.tone-paper) .intro{text-shadow:0 1px 14px #00122c99}
+.align-right .surface-photo{inset-inline:-6% 6%}
+.align-right .intro .latin{justify-content:end}
+.align-right .sub{margin-left:auto}
+.align-right .dive{left:var(--g)}
+.align-center #hero{justify-content:center;text-align:center}
+.align-center .intro .latin{justify-content:center}
+.align-center .sub{margin-inline:auto}
+.align-center .surface-photo{inset-inline:0;mask-image:none}
+.align-center .dive{left:var(--g)}
+.align-center .shade{background:#020a1e77}
+:is(.tone-ember,.tone-indigo){--book:var(--sans)}
+.tone-paper{color:#292b25;--ink:#292b25;--page:#faf9f2;--dark:#f1eddf}
+.tone-paper .stage{--wash:color-mix(in srgb,var(--main) 48%,#fffdf6);background:var(--wash)}
+body.tone-paper .stage :is(.blue,.shade){background:radial-gradient(ellipse at 74% 25%,transparent 0,var(--wash) 90%)}
+.tone-paper .surface-photo{opacity:calc(.59 * var(--water,1))}
+.tone-paper .intro,.tone-paper #story .scene-text{background:none;text-shadow:0 2px 14px #fff}
+body.tone-paper :is(#aside .kicker,#aside svg,.intro .latin,.animal em,.pager>span,.pager b,.gauge){color:var(--ink);filter:none}
+.tone-paper .ruler{filter:invert(1)}
+.tone-paper :is(.round,.pause,.guide,.menu){border-color:currentColor}
+.tone-paper header:before{opacity:0}
+.tone-paper:not(.abstract,.folio,.open) header:not(.sunk):before{opacity:1;background:linear-gradient(#fcfaf0d9,#fcfaf06b 59%,transparent)}
+.tone-paper:not(.open) header.sunk{background:#faf7edcc}
+.tone-paper footer{color:white;background:#253a30}
+.tone-paper .pager>span span{background:#36322544}
+@media(max-width:1000px){nav{max-width:58vw}.brand>span{max-width:19vw}}
+@media(max-width:800px){
+ nav,nav a,nav .guide{max-width:none}
+ .brand>span{max-width:45vw}
+ .brand small{padding-top:1px}
+ footer small.latin{max-width:100%}
+ .guide-text{font-size:14px}
+}
+@media(max-aspect-ratio:6/5){
+ #hero h1{font-size:min(clamp(36px,10vw,70px),calc(76vw / var(--line)))}
+ #hero{padding-top:max(200px,40svh)}
+ .intro{max-width:85vw}
+ .intro .latin,.sub{max-width:80vw}
+ .sub{font-size:clamp(12px,3.4vw,16px);letter-spacing:.09em;text-wrap:balance}
+ .align-right .surface-photo{inset-inline:0}
+ body.immersive .surface-photo{mask-image:linear-gradient(#000 60%,transparent 98%)}
+ .custom.align-right .surface-photo{mask-image:linear-gradient(#000 67%,transparent 100%)}
+ #aside .scene-text{max-width:100%}
+ #aside h2{font-size:clamp(26px,7.7vw,44px)}
+ .scene-text p{line-height:2}
+ #story .scene-text{max-width:87vw}
+ .water h2{font-size:clamp(27px,7.6vw,46px)}
+ #aside{padding-top:41svh}
+ .gauge:not(.deep){top:30%}
+ .gauge.final{top:95px}
+ .animal{max-width:52vw}
+ .animal em{font-size:9px}
+ body:not(.tone-deep,.tone-paper,.abstract) .shade{background:linear-gradient(0deg,#090713cc 18%,transparent 62%,#09071388)}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .atlas-head p{font-size:12px;max-width:24em}
+ .captions{margin:0;max-width:100%}
+ .captions p{min-height:6em;font-size:13px}
+ .captions em{margin-block:4px 10px;font-size:13px}
+ .pager{margin-top:16px}
+ .plates{width:min(77vw,40svh,430px);margin-top:1.6em}
+}
+@media(max-width:600px){
+ .intro .latin{letter-spacing:.13em}
+ .brand{gap:7px;font-size:19px}
+ #hero h1{font-size:min(11.5vw,calc(76vw / var(--line)))}
+ .kicker{letter-spacing:.13em;font-size:10px}
+ .scene-text p{font-size:13px}
+ .scene-text .kicker{margin-bottom:14px}
+ .summon,.shine{margin-top:20px}
+}
+@media(prefers-reduced-motion:reduce){.move .scene *{animation:none!important}}
+
+@media(min-width:801px){
+ #header #links{gap:clamp(10px,1.45vw,32px)}
+ #header #links a{white-space:normal;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere}
+ #header #links.edited a{text-overflow:clip}
+}

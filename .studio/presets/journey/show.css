@@ -1,0 +1,81 @@
+/* Vertical bill. The rolling type, dial and heading move on independent axes. */
+.drawn.poster{--stock:color-mix(in srgb,var(--main),#070914 36%);--tint:color-mix(in srgb,currentColor 32%,transparent);--dial:min(46vw,48svh);--bar:clamp(42px,5vw,84px);--cap:max(104px,12svh)}
+.drawn.tone-paper{--stock:color-mix(in srgb,var(--main),#fff 40%)}
+.drawn .stage{background:var(--stock)}
+.drawn header:before,.drawn .gauge{display:none}
+.drawn header{border-bottom:1px solid var(--tint)}
+.drawn #hero{display:block;padding:calc(var(--cap) + 57svh) 7vw 6svh;min-height:100svh}
+.drawn #hero .ribbon{inset:var(--cap) 0 auto;background:none;color:var(--pop);line-height:.94;height:13.5vw;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--pop) 34%,transparent);font-size:14vw;letter-spacing:-.045em;pointer-events:none}
+.drawn .ribbon i{margin-inline:.25em}
+.drawn #hero .intro{width:47vw;text-shadow:none;margin:0;text-align:left}
+.drawn #hero .intro .latin{justify-content:start;letter-spacing:.15em}
+.drawn #hero .sub{max-width:33em;margin:1em 0 0}
+.drawn.poster #hero h1{position:absolute;top:calc(var(--cap) + 28svh);left:71%;margin:0;translate:-50% -50%;rotate:5deg;writing-mode:vertical-rl;line-height:1.2;letter-spacing:.025em;font-size:min(8vw,calc(50svh / var(--line)));white-space:nowrap;text-align:left}
+.drawn.poster #hero h1 span+span{padding:.6em 0 0}
+.drawn.poster #hero .animal{right:7vw;bottom:9svh;max-width:21vw;rotate:3deg;border-radius:100px;box-shadow:0 0 0 2px var(--stock),0 0 0 3px var(--pop)}
+.drawn.poster #hero .animal:hover{rotate:-4deg}
+.drawn .dive{left:auto;right:30vw;bottom:10svh}
+.drawn .art-space{position:absolute;width:var(--dial);aspect-ratio:1;left:30%;top:calc(var(--cap) + 28svh);translate:-50% -50%;pointer-events:none}
+.drawn .art-space:before,.drawn .art-space:after{content:"";position:absolute;border-radius:50%;inset:-5%;border:1px solid var(--tint)}
+.drawn .art-space:before{inset:-6.8%;background:repeating-conic-gradient(currentColor 0 .25deg,transparent .5deg 6deg);mask:radial-gradient(circle,transparent 68%,#000 68.25%);opacity:.64}
+.drawn .art-space:after{content:"✳";color:var(--pop);font:500 calc(var(--dial)*.16)/1 var(--sans);text-indent:8%;text-align:left}
+.drawn .water:not(#hero){min-height:100svh;align-items:center;justify-content:start;padding:110px 8vw 60px}
+.drawn #story .scene-text,.drawn #aside .scene-text{display:block;background:none;width:42%;margin:0;text-shadow:none;text-align:left}
+.drawn #story p{margin:1em 0}
+.drawn #story .kicker,.drawn #aside .kicker{justify-content:start;margin-bottom:5vw}
+.drawn #story .art-space{left:71%;top:52%}
+.drawn #aside .art-space{left:29%;top:52%}
+.drawn #aside .scene-text{margin-left:auto}
+.drawn .water h2{rotate:-3deg;transform-origin:left bottom;margin-top:0}
+.drawn .scene-text button{border-bottom:1px solid;padding-right:1em}
+.drawn .kicker i{clip-path:polygon(0 25%,100% 25%,100% 75%,0 75%)}
+.drawn .plates{border:1px solid;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 8%,#0002 8.1% 8.2%)}
+.drawn .captions h3{rotate:-3deg;transform-origin:left}
+.drawn #contact .paper{gap:4vw}
+.drawn #contact .title h2{rotate:-4deg;margin-top:1.3em}
+.drawn footer{border-top:5px dashed var(--pop);color:var(--page)}
+.drawn footer .brand{scale:1.12;transform-origin:left}
+@media(max-width:800px) and (orientation:portrait){
+ .drawn.poster{--dial:min(50vw,34svh);--cap:max(84px,11svh);--band:min(52vw,32svh)}
+ .drawn #hero{padding:calc(var(--cap) + 52svh) 7vw 114px}
+ .drawn #hero .ribbon{font-size:21vw;height:21vw}
+ .drawn #hero .intro{width:100%}
+ .drawn #hero .sub{font-size:clamp(13px,3.8vw,20px);line-height:1.9}
+ .drawn #hero .art-space{left:32%;top:calc(var(--cap) + 27svh)}
+ .drawn.poster #hero h1{top:calc(var(--cap) + 27svh);left:78%;font-size:min(12vw,calc(36svh / var(--line)))}
+ .drawn .dive{bottom:42px;left:7vw;right:auto}
+ .drawn.poster #hero .animal{bottom:36px;max-width:56vw;text-wrap:balance}
+ .drawn .water:not(#hero){padding:calc(134px + var(--band)) 8vw 50px;align-items:start}
+ .drawn #story .art-space,.drawn #aside .art-space{left:50%;width:var(--band);top:calc(106px + var(--band)/2)}
+ .drawn #story .scene-text,.drawn #aside .scene-text{width:100%}
+ .drawn #aside .scene-text{max-width:94%;text-align:right}
+ .drawn #aside :is(.kicker,.shine,p){justify-content:end;margin-left:auto}
+ .drawn #aside h2{rotate:3deg;transform-origin:right}
+ .drawn #story .kicker,.drawn #aside .kicker{margin-bottom:8vw}
+ .drawn #contact .paper{gap:1.8em}
+ .drawn footer .brand{scale:1}
+}
+.drawn.align-left #hero .art-space{left:70%}
+.drawn.align-left #hero h1{left:22%;rotate:-4deg}
+.drawn #hero h1:has(span:nth-child(3),i:nth-child(11)){position:static;translate:none;rotate:0deg;writing-mode:horizontal-tb;white-space:normal;line-height:1.36;font-size:clamp(24px,5vw,48px)}
+@media(max-height:670px) and (orientation:portrait){
+ .drawn #hero{padding-top:calc(var(--cap) + 49svh);padding-bottom:98px}
+ .drawn .dive{bottom:29px}
+ .drawn.poster #hero .animal{bottom:23px}
+ .drawn #hero .sub{margin-top:.65em;line-height:1.72}
+}
+@media(max-width:1100px) and (orientation:landscape){.drawn .dive .latin{display:none}}
+@media(max-height:480px) and (orientation:landscape){
+ .drawn #hero{min-height:540px;padding-bottom:120px}
+ .drawn #hero .intro{width:80vw}
+ .drawn.poster #hero .animal{max-width:55vw;bottom:36px}
+ .drawn #hero .dive{left:7vw;right:auto;bottom:40px}
+}
+@keyframes shutters{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .drawn .water:has(button) .art-space:before{animation:roll 40s linear infinite}
+ .drawn .water:has(button) .art-space:after{animation:roll 22s linear infinite reverse}
+ .drawn .in h2{animation:shutters 1.2s var(--ease)}
+ .drawn #hero .ribbon span{animation-duration:28s}
+ .drawn #hero:has(button) .intro .latin:after{content:"";flex:1;min-width:1em;border-top:1px solid var(--tint);animation:open-in 1.15s var(--ease)}
+}

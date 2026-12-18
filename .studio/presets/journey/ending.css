@@ -1,0 +1,43 @@
+#contact .paper{align-items:start;row-gap:clamp(28px,4vw,72px);padding-block:clamp(56px,7vw,132px)}
+#contact h2{margin:0;text-wrap:balance}
+.routes{margin-top:1.8em;display:grid;border-bottom:1px solid}
+.routes a{display:flex;align-items:center;gap:1em;border-top:1px solid;min-height:54px;padding:.8em .2em;font-size:clamp(14px,1vw,18px);line-height:1.6;transition:padding .35s var(--ease)}
+.routes .arrow{flex:none;margin-left:auto;rotate:-45deg;transition:rotate .42s var(--ease)}
+.routes small{font-size:.76em;letter-spacing:.05em}
+.routes a:is(:focus-visible,:hover){padding-inline:.85em}
+.routes a:is(:focus-visible,:hover) .arrow{rotate:-90deg}
+.routes a:focus-visible,.inquiry a:focus-visible{outline-color:currentColor}
+.inquiry{display:grid;gap:.4em;margin-top:2em}
+.inquiry a{width:fit-content;max-width:100%;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:.24em;font:500 clamp(17px,1.6vw,30px) var(--sans);user-select:all}
+#faq h3{font-size:clamp(20px,1.8vw,36px)}
+#faq summary{display:flex;align-items:baseline;padding-block:1.4em;scroll-margin-top:112px;text-wrap:pretty}
+#faq summary span{flex:none;width:3.2em;font:500 .88em var(--sans);letter-spacing:.04em}
+@media(hover:hover){#faq summary:hover{text-decoration:underline;text-underline-offset:.35em}}
+#faq summary:focus-visible{outline-color:currentColor;outline-offset:2px}
+#faq details p{padding-left:2.82em;line-height:2}
+#faq summary:before,#faq summary:after{right:6px}
+#footer{display:block;isolation:isolate;padding:4vw var(--g) max(40px,5vw);text-align:center}
+.rise{justify-content:center}
+.seal{width:clamp(60px,7vw,144px);aspect-ratio:1;position:relative;flex:none;perspective:550px}
+.seal svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;transition:transform .7s var(--ease)}
+.seal .etching{scale:1.3}
+.seal svg+svg{transform:rotateY(-180deg)}
+.signature{font:400 clamp(24px,4vw,90px)/1.35 var(--book);min-width:0;letter-spacing:.09em;text-wrap:balance}
+#footer .signature.long{font-size:clamp(16px,2vw,36px);letter-spacing:.02em}
+#footer small.latin{display:block;color:inherit;max-width:none;grid-area:auto}
+#footer .signature small{margin-top:.7em;font-size:clamp(10px,.85vw,16px);letter-spacing:.21em;text-transform:uppercase}
+#footer>small.latin{margin:2.4em auto 0;max-width:46em;text-wrap:pretty}
+.up{display:flex;align-items:center;gap:.9em;flex:none}
+.up .round{width:44px;height:44px}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.paused) .rise:is(:hover,:focus-visible) .seal svg{transform:translateY(-7%) rotate(-8deg)}
+ body:not(.paused) .rise:is(:hover,:focus-visible) .seal .etching{transform:rotateY(180deg)}
+ body:not(.paused) .rise:is(:hover,:focus-visible) .arrow{animation:descend 1.2s infinite}
+}
+@media(max-width:800px){
+ #contact .paper{padding-inline:var(--g)}
+ #contact #faq{margin-top:1em}
+ #footer{padding-top:28px}
+ .seal{width:52px}
+ .signature{letter-spacing:.04em}
+}

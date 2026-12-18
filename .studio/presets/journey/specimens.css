@@ -1,0 +1,10 @@
+.sp-plate{display:block;width:100%;height:auto;overflow:visible}
+.sp-thread,.sp-wave,.sp-tip,.sp-lure{transform-box:fill-box}
+.sp-wave{transform-origin:right bottom;animation:sp-flap 2.6s ease-in-out infinite alternate}
+.sp-thread,.sp-tip{transform-origin:left center;animation:sp-waver 2.8s ease-in-out infinite alternate}
+.sp-lure{transform-origin:90% 80%;animation:sp-pulse 3.1s ease-in-out infinite alternate}
+@keyframes sp-waver{from{transform:rotate(-4deg) skewY(-2deg)}to{transform:rotate(4deg) skewY(2deg)}}
+@keyframes sp-flap{from{transform:rotate(-14deg) scaleY(.78)}to{transform:rotate(9deg) scaleY(1.04)}}
+@keyframes sp-pulse{from{transform:rotate(-5deg);opacity:.84}to{transform:rotate(5deg);opacity:1}}
+.paused .sp-plate *{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.sp-plate *{animation:none}}

@@ -1,0 +1,123 @@
+/* Kinetic poster */
+.poster{--g:4.6vw;--book:var(--sans);--pop:color-mix(in srgb,var(--cyan),white 19%);--black:#11141b;--contrast:var(--black);--bar:clamp(48px,7svh,84px)}
+.poster.tone-paper{--pop:color-mix(in srgb,var(--cyan),#110b04 39%);--contrast:#fff9f0}
+.poster header{height:90px}
+.poster header.sunk{height:76px}
+.poster:not(.tone-paper) header.sunk:not(.pale){background:#0b151edb}
+.poster .brand{letter-spacing:.05em;font-size:clamp(19px,1.9vw,36px)}
+.poster .brand small{letter-spacing:.21em}
+.poster .brand svg{rotate:-12deg;width:51px}
+.poster .brand:hover svg{rotate:16deg}
+.poster :is(.pause,.menu){border-radius:10%}
+.poster .guide{border-radius:0;border:0;border-bottom:1px solid;padding:8px 5px}
+.poster .intro .latin svg,.poster .surf,.poster .scope,.poster .ruler{display:none}
+.poster .gauge{right:2.1vw;top:calc(100svh - var(--bar) - 5vh);transition:opacity .3s}
+.poster .depth b{font-size:18px}
+.poster .surface-photo{inset:-3%;height:auto;mask-image:none;background-position:56% 48%}
+body.poster .stage .shade{background:linear-gradient(90deg,#030814c4,transparent 68%),linear-gradient(0deg,#0005,transparent 50%,#0005)}
+body.poster.abstract .stage .shade{background:radial-gradient(ellipse 55% 75% at 70% 48%,color-mix(in srgb,var(--cyan) 20%,transparent),transparent)}
+body.poster.tone-paper:not(.abstract) .stage .shade{background:linear-gradient(90deg,#f7efdeef,transparent 65%)}
+.poster #hero{padding:110px 6vw calc(140px + var(--bar));align-items:center}
+.poster.align-center #hero{justify-content:start}
+.poster.align-center #hero h1 span+span{padding:0}
+.poster .intro{width:56vw;max-width:none}
+.poster .intro .latin{font:500 clamp(12px,1vw,18px)/1.3 var(--sans);letter-spacing:.14em;gap:12px}
+.poster .intro .latin:before{content:"";width:1.15em;aspect-ratio:1;display:block;background:var(--pop);border-radius:50%}
+.poster #hero h1{font-size:min(7.7vw,calc(49vw / var(--line)));letter-spacing:.005em;line-height:1.18;margin-block:.3em .33em}
+.poster #hero h1 span+span{padding-left:.7em;color:var(--pop)}
+.poster.align-right #hero h1 span+span{padding-inline:0 .7em}
+.poster .sub{max-width:27em;font-size:clamp(15px,1.23vw,22px);line-height:1.9;letter-spacing:.07em}
+.poster .ribbon{position:absolute;inset:auto 0 0;display:flex;align-items:center;white-space:nowrap;overflow:hidden;background:var(--pop);color:var(--contrast);height:var(--bar);font:500 calc(var(--bar) * .65)/1 var(--sans);letter-spacing:-.04em;text-transform:uppercase}
+.ribbon span{flex:none;display:flex;align-items:center;justify-content:space-around;min-width:33.34vw}
+.ribbon i{display:inline-block;margin-inline:.65em;font-style:normal}
+.poster #hero .animal{bottom:calc(var(--bar) + 5svh);right:9vw;background:var(--pop);color:var(--contrast);text-align:left;gap:1em;padding:14px 20px;font-size:15px;rotate:-5deg;letter-spacing:.05em;transition:rotate .4s,scale .4s}
+.poster #hero .animal em{color:inherit;margin-top:.4em}
+.poster .animal:hover{rotate:0deg;scale:1.04}
+.poster .animal .round{border:0;width:30px;height:30px}
+.poster .dive{bottom:calc(var(--bar) + 5svh);left:6vw}
+.poster .round{border-radius:0}
+.poster .kicker{font-size:12px;letter-spacing:.17em}
+.poster .kicker i{width:.9em;height:.9em;rotate:45deg}
+.poster .water h2,.poster #aside h2{font-size:clamp(36px,4.4vw,88px);line-height:1.3;letter-spacing:.025em}
+.poster .scene-text p{font-size:clamp(15px,1.15vw,22px);line-height:1.95}
+.poster #story{padding:57svh 7vw 8svh;min-height:110svh;align-items:center}
+.poster #story .scene-text{display:grid;grid-template-columns:51% 43%;column-gap:6%;align-items:start;text-align:left;width:100%;padding:0}
+.poster #story h2{grid-area:2/1/4/2}
+.poster #story .kicker{justify-self:start;margin:0 0 1.2em}
+.poster #story p{grid-area:2/2;margin:0}
+.poster #story .summon{grid-area:3/2;justify-self:start;margin:1.2em 0 0}
+.poster #aside{justify-content:end;padding-right:7vw}
+.poster #aside .scene-text{width:44%;margin:0}
+.poster #collection{position:relative;padding:calc(var(--bar) + 8vw) 7vw 10vw;background:var(--page);color:var(--black);isolation:isolate;scroll-margin-top:76px}
+.poster .gauge.final{display:none}
+.poster #collection .ribbon{top:0;bottom:auto;background:var(--black);color:var(--page)}
+.poster #collection :is(.kicker,.pager>span,.pager b,.captions em,.rosette){color:inherit}
+.poster .atlas-head h2{font-size:clamp(38px,4.8vw,88px);letter-spacing:.02em;line-height:1.3}
+.poster .pager>span span{background:#0003}
+.poster .pager i{background:var(--black)}
+.poster .pager button{border:1px solid var(--black);border-radius:50%}
+.poster .pager button:hover{color:white;background:var(--black)}
+.poster .photograph{border-radius:0;width:92%;color:var(--black)}
+.poster .drawings svg{filter:none}
+.poster .scene>svg:not(.rosette){clip-path:none;border-radius:0}
+.poster #contact{background:var(--pop);color:var(--contrast)}
+.poster .paper{padding:8vw 7vw 9vw;row-gap:5vw}
+.poster .title h2{font-size:clamp(33px,5vw,95px);letter-spacing:0;line-height:1.25}
+.poster :is(.paper .kicker,details p){color:inherit}
+.poster summary:before,.poster summary:after{background:currentColor}
+.poster details{border-color:color-mix(in srgb,currentColor,transparent 55%)}
+.poster footer{background:var(--black)}
+@media(min-width:801px){
+ .poster.align-center .intro{width:46vw}
+ .poster.align-center #hero h1{font-size:min(7.4vw,calc(43vw / var(--line)))}
+ .poster .atlas{grid-template-columns:48% 46%;column-gap:6%;grid-template-rows:auto 1fr auto}
+ .poster .atlas-head{grid-area:1/1}
+ .poster .plates{grid-area:1/2/4/3;rotate:4deg}
+ .poster .captions{grid-area:2/1}
+ .poster .pager{grid-area:3/1}
+ .poster .paper{grid-template-columns:39% 54%;column-gap:7%}
+ .poster .guide-text{grid-row:2}
+ .poster #faq{grid-area:1/2/3/3;display:block}
+ .poster #faq h3{margin-bottom:1.2em}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .poster{--g:6vw;--bar:clamp(40px,6svh,62px)}
+ .poster header{height:76px}
+ .poster .brand svg{width:39px}
+ .poster #hero{align-items:end;min-height:100svh;padding:44svh var(--g) calc(var(--bar) + 115px)}
+ .poster .intro{width:100%;max-width:100%}
+ .poster #hero h1{font-size:min(12.35vw,calc(76vw / var(--line)));letter-spacing:.025em;line-height:1.23}
+ .poster .intro .latin{font-size:11px}
+ .poster .sub{font-size:clamp(13px,3.42vw,17px);max-width:31em;line-height:1.75}
+ .poster #hero .animal{font-size:13px;bottom:calc(var(--bar) + 32px);right:7vw;padding:9px 12px;gap:10px;max-width:53vw}
+ .poster .dive{bottom:calc(var(--bar) + 32px);gap:10px}
+ .poster .gauge,.poster .gauge.deep:not(.final){top:22svh;right:var(--g)}
+ .poster .gauge.final{display:none}
+ .poster .surface-photo{background-position:58% 50%;inset:0;height:60svh;min-height:0;mask-image:linear-gradient(#000 72%,transparent)}
+ body.poster:not(.abstract) .stage .shade{background:linear-gradient(0deg,transparent 36%,#051224bc 47%,transparent 65%,#0005)}
+ body.poster.tone-paper:not(.abstract) .stage .shade{background:linear-gradient(0deg,transparent 36%,#f9f0ded9 47%,transparent 65%)}
+ body.poster.abstract .stage .shade{background:radial-gradient(ellipse 70% 48% at 50% 30%,color-mix(in srgb,var(--cyan) 18%,transparent),transparent)}
+ .poster #story,.poster #aside{align-items:center;padding:52svh 7vw 7svh;min-height:110svh}
+ .poster #story .scene-text,.poster #aside .scene-text{display:block;width:100%;max-width:100%}
+ .poster #story .kicker,.poster #story .summon{justify-content:start}
+ .poster #story p,.poster #aside p{font-size:14px;margin-top:1em}
+ .poster .water h2,.poster #aside h2{font-size:clamp(29px,8.35vw,44px)}
+ .poster #collection{padding-block:calc(var(--bar) + 12vw) 16vw}
+ .poster .atlas-head h2{font-size:clamp(32px,8vw,42px)}
+ .poster .plates{margin-bottom:1em}
+ .poster .paper{padding-block:16vw}
+ .poster .title h2{margin:0}
+ .poster #faq{margin-top:2em}
+}
+@keyframes feed{to{transform:translateX(-100%)}}
+@keyframes flip-in{from{opacity:0;transform:perspective(200px) rotateX(-90deg) translateY(.55em)}}
+@keyframes release{from{opacity:0;transform:translateX(var(--dir)) rotate(-13deg) scale(.8)}}
+@media(prefers-reduced-motion:no-preference){
+ .poster .ribbon span{animation:feed 15s linear infinite}
+ .poster #collection .ribbon span{animation-direction:reverse}
+ .poster .ribbon i{animation:roll 9s linear infinite}
+ .poster .ribbon:hover span{animation-play-state:paused}
+ .poster h1 i{transform-origin:50% 85%;animation-name:flip-in;animation-duration:.94s}
+ .poster .intro .latin:before{animation:press 1.4s infinite}
+ .poster .scene:not([hidden]){animation:release .82s var(--ease)}
+}

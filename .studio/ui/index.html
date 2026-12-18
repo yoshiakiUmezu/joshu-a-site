@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ホームページ制作室 | 助手A</title>
+  <link rel="icon" type="image/png" href="/assets/brand-mark.png">
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./studio.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><img src="/assets/brand-mark.png" width="32" height="32" alt="">助手A</div>
+      <h1>ホームページ制作室</h1>
+      <span class="private-label" id="mode-label">開発者専用</span>
+      <dl class="meter" hidden>
+        <div><dt>API利用回数</dt><dd id="calls">—</dd></div>
+        <div><dt>累計トークン</dt><dd id="tokens">—</dd></div>
+      </dl>
+      <div class="file-tools" id="project-tools" hidden>
+        <button type="button" class="quiet" id="recent" aria-haspopup="dialog">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l3 2"/></svg>作業履歴
+        </button>
+        <button type="button" id="open-project" class="secondary">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19V5h8l3 3h7v3M2 19l3-8h17l-3 8H2Z"/></svg>編集データを開く
+        </button>
+        <input type="file" id="project-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </header>
+  <template id="photo-control">
+    <div class="cover-tools">
+      <img width="60" height="48" alt="" hidden>
+      <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <button type="button" class="secondary"></button>
+      <button type="button" class="quiet" hidden>元の素材に戻す</button>
+    </div>
+    <p class="feedback photo-message" role="status"></p>
+  </template>
+  <dialog id="recents" aria-labelledby="recent-title">
+    <form method="dialog" class="edit-row">
+      <h2 id="recent-title">このタブの作業履歴</h2>
+      <button class="quiet" autofocus>閉じる</button>
+    </form>
+    <p>直近の12件を開けます。閉じた後も編集するには「編集用に保存」を選んでください。</p>
+    <div id="recent-list"></div>
+  </dialog>
+  <dialog id="comparison" aria-labelledby="comparison-title">
+    <form method="dialog" class="edit-row">
+      <h2 id="comparison-title">修正前と見比べる</h2>
+      <button type="submit" class="quiet" autofocus>閉じる</button>
+    </form>
+    <div class="compare-body">
+      <div>
+        <div class="modes" id="compare-modes" role="group" aria-label="比較する版">
+          <button type="button" aria-pressed="false">修正前</button>
+          <button type="button" aria-pressed="true">修正後</button>
+        </div>
+        <div id="compare-stage"></div>
+      </div>
+      <dl tabindex="0" aria-label="修正内容"></dl>
+    </div>
+    <div class="edit-row">
+      <button type="button" class="quiet" id="before-revision">修正前に戻す</button>
+      <button type="button" class="secondary" id="keep-revision">修正後を使う</button>
+    </div>
+  </dialog>
+  <main class="shell">
+    <p id="session-note" role="status" hidden></p>
+    <section id="presets" aria-label="完成作例" hidden>
+      <p>動く作例 <small>無料・API 0回</small></p>
+      <label for="sample-search" hidden>作例を検索</label>
+      <input id="sample-search" type="search" placeholder="ジャンルや名前で検索" maxlength="120" hidden>
+      <div id="samples"></div>
+      <p class="feedback" id="no-match" hidden>該当する作例がありません。別の言葉で探してください。</p>
+      <button class="quiet" type="button" id="all-samples" aria-controls="samples" aria-expanded="false">一覧</button>
+      <p class="feedback" role="status" id="sample-status"></p>
+    </section>
+    <div class="workspace">
+      <section class="panel brief-panel" aria-labelledby="brief-title">
+        <h2 id="brief-title">ジャンルと名前だけで作れます</h2>
+        <details id="new-site" open>
+          <summary>新しいサイトを作る</summary>
+          <form id="brief-form" autocomplete="off">
+            <fieldset id="brief-fields">
+              <p id="intro">文章・色・動きは、あとから無料で編集。</p>
+              <label for="genre">ジャンル <small>必須</small></label>
+              <select id="genre" name="genre" required>
+                <option value="" disabled selected>選んでください</option>
+                <option value="other">その他（自由に記入）</option>
+                <optgroup label="お店" data-genre="food">
+                  <option value="cafe">カフェ・喫茶店</option>
+                  <option value="restaurant">レストラン</option>
+                  <option value="bread">パン屋</option>
+                  <option value="sweets">洋菓子店</option>
+                </optgroup>
+                <optgroup label="お買い物" data-genre="shop">
+                  <option value="flowers">花屋</option>
+                  <option value="books">書店</option>
+                  <option value="vinyl">レコード店</option>
+                </optgroup>
+                <optgroup label="くらしと習い事" data-genre="service">
+                  <option value="salon">美容室</option>
+                  <option value="school">華道教室</option>
+                  <option value="art-class">陶芸教室</option>
+                  <option value="hotel">温泉旅館</option>
+                  <option value="company">会社紹介</option>
+                </optgroup>
+                <optgroup label="展示と催し" data-genre="event">
+                  <option value="aquarium">水族館</option>
+                  <option value="stars">プラネタリウム</option>
+                  <option value="cinema">映画祭</option>
+                  <option value="music">音楽ライブ</option>
+                </optgroup>
+                <optgroup label="目的から選ぶ">
+                  <option value="food">飲食店・カフェ</option>
+                  <option value="portfolio">作品・活動の紹介</option>
+                  <option value="event">イベント・公演</option>
+                  <option value="service">教室・サービスの案内</option>
+                  <option value="shop">お店・商品の紹介</option>
+                </optgroup>
+              </select>
+              <div id="custom-purpose" hidden>
+                <label for="purpose">何のサイトですか？</label>
+                <input id="purpose" name="purpose" maxlength="120" disabled placeholder="例）町内会のお知らせ">
+              </div>
+              <label for="name">サイトの名前 <small>必須</small></label>
+              <input id="name" name="name" maxlength="120" required placeholder="例）喫茶 灯り">
+              <label for="designId">デザイン</label>
+              <select name="designId" id="designId"><option value="">おまかせ</option></select>
+              <div id="design-preview" hidden><a id="design-page" target="_blank" rel="noopener">作例を最後まで見る ↗<img id="design-shot" alt="選んだ作例の表紙"></a></div>
+              <details id="visual-settings">
+                <summary>載せたいこと・色・雰囲気・写真 <small id="optional-count">任意</small></summary>
+                <label for="request">載せたいこと <small>任意</small></label>
+                <textarea id="request" name="request" rows="2" maxlength="1200" placeholder="例）朝8時から。自家焙煎のコーヒーと厚切りトーストを紹介したい。"></textarea>
+                <div class="color-fields">
+                  <div>
+                    <label for="mainColor">メインの色</label>
+                    <div class="color-field"><i aria-hidden="true"></i><select id="mainColor" name="mainColor"></select></div>
+                  </div>
+                  <div>
+                    <label for="subColor">サブの色</label>
+                    <div class="color-field"><i aria-hidden="true"></i><select id="subColor" name="subColor"></select></div>
+                  </div>
+                </div>
+                <label for="mood">どんな雰囲気にしますか？</label>
+                <input id="mood" name="mood" list="mood-examples" maxlength="160" placeholder="候補から選ぶか、自由に入力">
+                <datalist id="mood-examples">
+                  <option value="やさしく、あたたかい"></option>
+                  <option value="明るく、わくわくする"></option>
+                  <option value="静かで、上品な感じ"></option>
+                  <option value="きりっと、かっこよく"></option>
+                  <option value="少し懐かしく、親しみやすい"></option>
+                </datalist>
+                <label for="photoPreference">写真を使いますか？</label>
+                <select id="photoPreference" name="photoPreference">
+                  <option value="">おまかせ</option>
+                  <option value="yes">はい（合う素材があれば）</option>
+                  <option value="no">いいえ、使わない</option>
+                </select>
+                <button type="button" class="quiet" id="reset-options" hidden>任意の指定をクリア</button>
+              </details>
+            </fieldset>
+            <p class="feedback" id="live-mode"></p>
+            <p class="feedback" id="brief-error" role="alert"></p>
+            <button id="generate" class="primary" type="submit" aria-describedby="live-mode" disabled><span id="generate-label">サイトを生成</span><span id="generate-cost"></span></button>
+          </form>
+        </details>
+        <form id="preset-editor" hidden autocomplete="off">
+          <fieldset id="preset-fields">
+            <div class="edit-row edit-history">
+              <button type="button" class="quiet" id="see-preview">↑ プレビュー</button>
+              <button type="button" id="undo-edit" class="quiet"><span aria-hidden="true">↶</span> 元に戻す</button>
+              <button type="button" id="redo-edit" class="quiet"><span aria-hidden="true">↷</span> やり直す</button>
+            </div>
+            <div class="editor-modes" role="group" aria-label="編集する内容">
+              <button type="button" data-pane="copy" aria-controls="copy-pane">文章・写真</button>
+              <button type="button" data-pane="look" aria-controls="look-pane">デザイン</button>
+              <button type="button" data-pane="motion" aria-controls="motion-pane">動き</button>
+            </div>
+            <div id="look-pane" hidden>
+              <div id="journey-format" hidden>
+                <div class="edit-row"><strong>見せ方を選ぶ</strong><small>無料・API 0回</small></div>
+                <div id="formats" role="group" aria-label="動く物語の見せ方"></div>
+              </div>
+              <button type="button" class="quiet" id="shuffle-layout">別の組み合わせを試す</button>
+              <div id="experience-picks" hidden>
+                <div class="edit-row"><strong>選んで体験</strong><button type="button" class="quiet" data-instrument="none">この章を隠す</button></div>
+                <div id="instruments" role="group" aria-label="体験のしかた">
+                  <button type="button" class="secondary" data-instrument="dial">針を回す</button>
+                  <button type="button" class="secondary" data-instrument="fold">紙をひらく</button>
+                  <button type="button" class="secondary" data-instrument="reel">言葉を流す</button>
+                </div>
+              </div>
+              <div id="color-pairs" role="group" aria-label="配色を試す" hidden></div>
+              <div class="color-fields">
+                <div>
+                  <label for="edit-mainColor">メインの色</label>
+                  <div class="tint"><input type="color" aria-label="メインの色を選ぶ"><input id="edit-mainColor" maxlength="7" pattern="#[0-9a-fA-F]{6}" required title="#と6桁のカラーコード"></div>
+                </div>
+                <div>
+                  <label for="edit-subColor">サブの色</label>
+                  <div class="tint"><input type="color" aria-label="サブの色を選ぶ"><input id="edit-subColor" maxlength="7" pattern="#[0-9a-fA-F]{6}" required title="#と6桁のカラーコード"></div>
+                </div>
+              </div>
+              <details class="journey" id="journey-design" hidden>
+                <summary>見出しの位置・進み具合</summary>
+                <div id="journey-settings"></div>
+              </details>
+              <details id="design-type">
+                <summary>ページ全体のタイプを変える</summary>
+                <div class="layout-picks" role="group" aria-label="ページ全体のデザイン">
+                  <button type="button" data-layout="3"><i aria-hidden="true"></i>動く物語</button>
+                  <button type="button" data-layout="2"><i aria-hidden="true"></i>動く挿絵</button>
+                  <button type="button" data-layout="0"><i aria-hidden="true"></i>見開き</button>
+                  <button type="button" data-layout="1"><i aria-hidden="true"></i>自動スライド</button>
+                </div>
+                <p class="feedback">「動く物語」に戻すと、写真や体験の設定も元に戻ります。</p>
+              </details>
+            </div>
+            <div id="editing-part">
+              <label for="edit-section" id="part-label">編集する場所</label>
+              <select id="edit-section">
+                <option value="header">01　ヘッダー</option>
+                <option value="hero" selected>02　表紙</option>
+                <option value="collection">03　ラインナップ</option>
+                <option value="story">04　詳しい紹介</option>
+                <option value="experience" hidden>05　選んで体験</option>
+                <option value="contact">05　お問い合わせ</option>
+                <option value="footer">06　フッター</option>
+              </select>
+              <div class="variant-picks" role="group" aria-label="選んだ部分のデザイン">
+                <button type="button" data-variant="0">A</button>
+                <button type="button" data-variant="1">B</button>
+                <button type="button" data-variant="2">C</button>
+                <button type="button" id="shuffle-section">別案</button>
+              </div>
+            </div>
+            <div id="copy-pane">
+              <div id="site-name">
+                <label for="edit-name">サイト名</label>
+                <input id="edit-name" required maxlength="120">
+                <label class="motion-toggle" id="rename-hint" hidden>
+                  <input type="checkbox" id="rename-copy"><span></span>
+                </label>
+              </div>
+              <div id="content-fields"></div>
+              <div id="cover-upload" hidden>
+                <div id="cover-tools"></div>
+                <div id="cover-select"></div>
+                <p class="feedback" id="cover-note">JPEG・PNG・WebP。写真はこの端末で縮小し、保存するHTMLに含めます。AIには送りません。</p>
+              </div>
+            </div>
+            <div id="motion-pane" hidden>
+              <label class="motion-toggle"><input type="checkbox" id="section-motion"> この部分を動かす</label>
+              <div class="edit-row effect-row" id="motif-row" hidden>
+                <label for="hero-motif">表紙の演出</label>
+                <select id="hero-motif"></select>
+              </div>
+              <div class="edit-row effect-row">
+                <label for="section-effect">動きの種類</label>
+                <select id="section-effect">
+                  <option value="auto">おすすめ</option>
+                  <option value="float">ふわっと</option>
+                  <option value="wipe">幕を開く</option>
+                  <option value="rhythm">リズミカル</option>
+                </select>
+              </div>
+              <div id="journey-scenes"></div>
+              <p class="feedback" id="motion-hint"></p>
+            </div>
+            <div class="edit-actions">
+              <p class="feedback" id="edit-status" role="status"></p>
+              <button type="submit" class="primary" id="apply-content">変更を反映</button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="preview-head">
+          <h2 id="preview-title" tabindex="-1">プレビュー</h2>
+          <div class="modes" role="group" aria-label="プレビューの表示幅">
+            <button type="button" data-width="1280" aria-pressed="true">PC</button>
+            <button type="button" data-width="768" aria-pressed="false">タブレット</button>
+            <button type="button" data-width="390" aria-pressed="false">スマホ</button>
+          </div>
+          <button class="quiet" type="button" id="expand-preview" aria-pressed="false" aria-label="プレビューを拡大" title="プレビューを拡大">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+          </button>
+        </div>
+        <div id="connection" hidden>
+          <span role="alert"></span>
+          <button class="secondary" type="button" id="reconnect">接続を確認</button>
+        </div>
+        <p class="feedback" role="status" id="generate-status"></p>
+        <p class="feedback" role="status" id="revision-status"></p>
+        <button type="button" class="quiet" id="changes" aria-haspopup="dialog" hidden>修正前と見比べる</button>
+        <div class="pick-guide" id="pick-guide" hidden>
+          <span role="status">直したい文章や写真を押してください。</span>
+          <button type="button" id="cancel-pick" class="quiet">やめる</button>
+        </div>
+        <div class="stage" id="stage" aria-busy="false">
+          <div id="production-wait" class="production-wait" hidden aria-hidden="true">
+            <div class="wait-page"><span id="wait-name"></span></div>
+            <p><strong id="wait-label"></strong><span id="elapsed"></span></p>
+            <p id="wait-tip"></p>
+          </div>
+          <div class="empty" id="empty">
+            <div class="page-shape" aria-hidden="true"><i></i><b></b><b></b></div>
+            <p>生成したサイトがここに表示されます</p>
+          </div>
+          <div class="canvas" id="canvas" hidden>
+            <div class="viewport" id="viewport">
+              <iframe id="preview" title="生成したサイトの開発者プレビュー" sandbox="" referrerpolicy="no-referrer"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="preview-foot">
+          <span class="dimension" id="dimension">表示幅 1,280 px</span>
+          <button id="try-example" class="secondary" type="button" hidden>この作例を無料で編集</button>
+          <label class="cover-choice" for="artwork" hidden>表紙素材
+            <select id="artwork" disabled>
+              <option value="auto">AIの構成を使う</option>
+              <option value="coffee">珈琲とトースト</option>
+              <option value="concert">公演グラフィック</option>
+              <option value="architecture">中庭住宅の模型</option>
+            </select>
+          </label>
+          <button id="pick" class="secondary" type="button" aria-pressed="false" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l17 8-8 1-3 8L3 3Zm9 9 8 8"/></svg>場所を選んで編集
+          </button>
+          <button id="edit-draft" class="secondary" type="button" hidden>この初稿を編集</button>
+          <button id="see-editor" class="secondary" type="button">編集画面へ</button>
+          <div class="save-tools">
+            <button type="button" id="save-project" class="primary" hidden>編集用に保存</button>
+            <button id="download" class="secondary" type="button" hidden disabled>HTMLを保存</button>
+          </div>
+        </div>
+        <p id="artwork-status" class="feedback cover-feedback" role="status"></p>
+        <div class="save-hint" id="save-hint" hidden>
+          <button id="reuse-layout" type="button" class="quiet" aria-controls="new-site" hidden>この構成で新規入力</button>
+          <span id="save-advice"></span>
+        </div>
+        <p id="project-status" class="feedback" role="status"></p>
+      </section>
+      <section class="panel revision-panel" aria-labelledby="revision-title" hidden>
+        <h2 id="revision-title">デザインの修正</h2>
+        <form id="revision-form" autocomplete="off">
+          <div id="scope-picker" hidden>
+            <label for="revision-scope">変更する場所</label>
+            <select id="revision-scope" name="scope">
+              <option value="">すべて</option>
+              <option value="hero">表紙</option>
+              <option value="story">本文</option>
+              <option value="aside">補足</option>
+              <option value="collection">ラインナップ</option>
+              <option value="experience">選んで体験</option>
+              <option value="contact">案内とよくある質問</option>
+              <option value="footer">フッター</option>
+              <option value="hero-art" hidden>表紙の絵</option>
+              <option value="story-art" hidden>本文の絵</option>
+              <option value="aside-art" hidden>補足の絵</option>
+            </select>
+          </div>
+          <label for="revision">追加指示</label>
+          <textarea name="revision" id="revision" rows="2" maxlength="800" required disabled placeholder="例）見出しを大きくして、背景を深い緑に"></textarea>
+          <p id="revision-target" class="feedback"></p>
+          <p id="revision-error" class="feedback" role="alert"></p>
+          <button id="revise" class="secondary" type="submit" disabled><span id="revise-label">修正を反映</span><span>API 1回</span></button>
+        </form>
+      </section>
+    </div>
+    <div class="panel examples" id="examples" hidden>
+      <div class="edit-row"><label for="example-list">従来の作例</label><a href="/studio/designs/" target="_blank" rel="noopener">デザイン10選 ↗</a></div>
+      <div class="offer-picker">
+        <select id="example-list"></select>
+        <button id="load-example" class="secondary" type="button" disabled>作例を開く</button>
+      </div>
+      <p class="feedback">従来の作例は閲覧とHTML保存ができます。</p>
+      <p class="feedback" role="status" id="example-status"></p>
+    </div>
+    <details id="developer-tools">
+      <summary>開発者用　ローカル納品テスト・利用上限</summary>
+      <section class="panel delivery-panel" aria-labelledby="delivery-title">
+        <div class="delivery-draft">
+          <h2 id="delivery-title">購入前確認と納品</h2>
+          <p>現在のデザインを固定し、PCとスマホの確認用画像を作ります。ローカルの購入テストです。料金は発生しません。</p>
+          <button id="create-offer" class="secondary" type="button" disabled>この版の確認画面を作成</button>
+        </div>
+        <div class="delivery-history">
+          <label for="offer-list">保存した版</label>
+          <div class="offer-picker">
+            <select id="offer-list" disabled><option value="">保存した版はありません</option></select>
+            <button id="refresh-offers" class="secondary" type="button">状態を更新</button>
+          </div>
+          <p id="offer-state" class="feedback" role="status"></p>
+          <div class="delivery-actions">
+            <a id="open-review" class="action-link secondary" target="_blank" rel="noopener noreferrer" hidden>購入者の確認画面を開く<span aria-hidden="true"> ↗</span></a>
+            <button id="release-offer" class="secondary" type="button" hidden>模擬購入を確定して納品</button>
+          </div>
+        </div>
+        <p id="offer-feedback" class="feedback" role="status"></p>
+      </section>
+      <p class="limits" id="limits" role="status"></p>
+    </details>
+  </main>
+</body>
+</html>

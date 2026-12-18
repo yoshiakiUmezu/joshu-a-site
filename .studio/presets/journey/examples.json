@@ -1,0 +1,4216 @@
+[
+  {
+    "id": "reef",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "深海水族館",
+      "name": "しおの庭",
+      "mood": "水面から射す光と、深海の静かな青",
+      "mainColor": "#062342",
+      "subColor": "#94e5f0"
+    },
+    "journey": {
+      "enabled": true,
+      "layout": "left",
+      "palette": "deep",
+      "meter": "depth",
+      "glyph": "M3 52 Q22 24 54 34 L65 23 L66 38 Q76 46 81 45 L97 29 Q92 51 97 71 L81 56 Q74 55 61 63 L53 79 L48 67 Q19 73 3 52 Z",
+      "hero": {
+        "subject": "fish",
+        "path": "wave",
+        "touch": "bubbles",
+        "pace": "slow",
+        "density": "full",
+        "action": "泡を浮かべる",
+        "caption": "The Surface"
+      },
+      "story": {
+        "subject": "fish",
+        "path": "wave",
+        "touch": "bubbles",
+        "pace": "flow",
+        "density": "dense",
+        "action": "群れに触れる",
+        "caption": "Silver Current"
+      },
+      "aside": {
+        "subject": "jelly",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "光を灯す",
+        "caption": "Pulse of Light"
+      },
+      "faq": [
+        {
+          "q": "ひと巡りするのに、どれくらいかかりますか？",
+          "a": "大水槽から深海の展示まで約60分。水槽の前でじっくり観察するなら、90分ほどがおすすめです。"
+        },
+        {
+          "q": "水槽の写真を撮ってもいいですか？",
+          "a": "フラッシュを切ってお楽しみください。撮影をお休みしている水槽には、目印を掲示しています。"
+        }
+      ]
+    },
+    "content": {
+      "kicker": "SHIO NO NIWA AQUARIUM",
+      "headline": "光をたどり、\n深い青へ。",
+      "lead": "ジンベエザメの背を見送って、水面から水深1,000mへ。指先で潜る海の旅。",
+      "collection": "深海図鑑",
+      "intro": "ひれ、殻、ちいさな明かり。深い海を生きる三つのかたちを、ひとつずつ眺めてみましょう。",
+      "items": [
+        {
+          "label": "Fins",
+          "title": "メンダコ",
+          "subtitle": "Flapjack octopus",
+          "body": "頭の上でぴょこんと動く、耳のようなもの。実は、泳ぐためのひれです。下からのぞくと、八本の腕をつなぐ膜がドレスのようにひらいています。",
+          "meta": "耳に見えるのは？",
+          "art": "whale",
+          "scene": "octopus"
+        },
+        {
+          "label": "Shell",
+          "title": "オウムガイ",
+          "subtitle": "Chambered nautilus",
+          "body": "渦を巻く殻の内側には、いくつもの小部屋があります。体が入るのは一番外の広い部屋。縞をたどると、小さかった頃の殻に行き着きます。",
+          "meta": "渦の中心へ",
+          "art": "graphic",
+          "scene": "nautilus"
+        },
+        {
+          "label": "Light",
+          "title": "チョウチンアンコウ",
+          "subtitle": "Deep-sea anglerfish",
+          "body": "大きな口の上で、ちいさな明かりが揺れています。獲物をおびき寄せる釣りざおのような仕組み。暗い海では、この一点の光が目印です。",
+          "meta": "明かりの下に大きな口",
+          "art": "graphic",
+          "scene": "angler"
+        }
+      ],
+      "storyTitle": "群れは、\nひとつの波になる。",
+      "story": "一匹が向きを変える。隣の一匹が、それに続く。銀色の帯に、そっと指を置いてみてください。ほどけた群れが、もう一度つながります。",
+      "asideTitle": "闇に咲く、\n透きとおる花。",
+      "aside": "かさをひらいて、閉じて、ふわり。クラゲがひと呼吸するたび、暗い水に淡い光のすじが残ります。消えかけた頃に、またひとつ、青い花が咲きます。",
+      "contactTitle": "ご来館案内",
+      "contact": "水槽の前で、時間を忘れる一日を。開館は10時から18時まで。最終入館は17時、火曜日はお休みです。海岸線「しおみ台」駅から、海辺の遊歩道を歩いて約8分。",
+      "footer": "しおの庭は架空の水族館です。施設情報はすべて作例です。"
+    }
+  },
+  {
+    "id": "atelier",
+    "motif": "breeze",
+    "brief": {
+      "genre": "service",
+      "purpose": "美容室",
+      "name": "凪のアトリエ",
+      "mainColor": "#ede7d4",
+      "subColor": "#805732"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 50 8 C 62 8 70 18 70 30 C 70 42 60 48 50 53 C 40 48 30 42 30 30 C 30 18 38 8 50 8 Z M 50 53 C 40 59 31 68 31 80 C 31 88 39 92 50 92 C 61 92 69 88 69 80 C 69 68 60 59 50 53 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "髪を払う",
+        "caption": "Quiet Sweep"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "sparse",
+        "action": "はさみを閉じる",
+        "caption": "Soft Cut",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {
+              "d": "M50 53 L20 15 Q17 12 18 18 L46 56 Z",
+              "color": "#788692",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                54
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M54 53 L82 15 Q85 12 84 18 L58 56 Z",
+              "color": "#aeb5bb",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                54
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M47 55 L43 61 C35 58 27 62 26 70 C25 79 35 84 43 79 C50 75 51 66 47 55 Z M43 63 C47 69 43 75 38 76 C33 77 30 73 31 69 C32 64 38 61 43 63 Z",
+              "color": "#9ca5aa",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                54
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M55 55 L59 61 C67 58 75 62 76 70 C77 79 67 84 59 79 C52 75 51 66 55 55 Z M59 63 C55 69 59 75 64 76 C69 77 72 73 71 69 C70 64 64 61 59 63 Z",
+              "color": "#788692",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                54
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M46 52 C46 48 54 48 54 52 C54 56 46 56 46 52 Z",
+              "color": "#292923",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M47 52 C47 49 53 49 53 52 C53 55 47 55 47 52 Z",
+              "color": "#d8b66b",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            }
+          ],
+          "gesture": "close",
+          "alt": "金色の支点で交わる銀色の開いたはさみ。左右に刃先、下に二つの指穴。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "くしを通す",
+        "caption": "Comb Through",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {
+              "d": "M12 32 Q12 27 17 27 L86 27 Q90 27 90 32 L90 39 Q90 42 86 42 L17 42 Q12 42 12 38 Z",
+              "color": "#a65331",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M18 30 L81 30 Q84 30 85 32 L20 33 Z",
+              "color": "#f1bd83",
+              "paint": "light",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M17 41 L23 41 L25 72 L21 73 Z M29 41 L35 41 L37 75 L33 76 Z M41 41 L47 41 L48 74 L44 75 Z M53 41 L59 41 L59 72 L55 73 Z M65 41 L71 41 L69 69 L65 70 Z M77 41 L83 41 L79 65 L75 66 Z",
+              "color": "#d28b58",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M23 43 L25 71 M35 43 L37 74 M47 43 L48 73 M59 43 L59 71 M71 43 L69 68 M83 43 L79 64",
+              "color": "#f3c28c",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M12 32 Q12 27 17 27 L86 27 Q90 27 90 32 L90 39 Q90 42 86 42 L17 42 Q12 42 12 38 Z M17 41 L23 41 L25 72 L21 73 Z M29 41 L35 41 L37 75 L33 76 Z M41 41 L47 41 L48 74 L44 75 Z M53 41 L59 41 L59 72 L55 73 Z M65 41 L71 41 L69 69 L65 70 Z M77 41 L83 41 L79 65 L75 66 Z",
+              "color": "#b96a3c",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "start",
+              "press": "right"
+            },
+            {
+              "d": "M12 77 C30 72 44 77 58 73 C70 69 80 72 91 67",
+              "color": "#554b43",
+              "paint": "line",
+              "motion": "trace",
+              "pivot": "start",
+              "press": "trace"
+            }
+          ],
+          "gesture": "travel",
+          "alt": "琥珀色の細長いくし。横長の背から細い歯が等間隔に並ぶ。"
+        }
+      },
+      "faq": [
+        {
+          "q": "髪型の希望がまとまっていなくても相談できますか？",
+          "a": "大丈夫です。普段の身支度で気になるところや、避けたいことを一つ話すところから始められます。写真などを見ながら伝える方法もあります。"
+        },
+        {
+          "q": "初めて行くとき、何を伝えればよいですか？",
+          "a": "普段のセットにかける時間、髪の扱いで困る場面、試してみたい雰囲気を考えておくと、希望を整理しやすくなります。"
+        }
+      ],
+      "cover": "salonlight"
+    },
+    "content": {
+      "kicker": "NAGI ATELIER",
+      "headline": "髪にふれる\n自分に出会う",
+      "lead": "鏡の前で髪の癖や毛先を確かめながら、毎日の身支度に合うスタイルを一緒に探します。",
+      "collection": "髪のこと",
+      "intro": "気になる場所を手がかりに、毛先、分け目、仕上がりの印象を比べてみませんか。",
+      "storyTitle": "毛先を整え\n軽さを知る",
+      "story": "鏡の前で毛先の重さを相談しながら、はさみを入れる位置を一緒に考えます。仕上がりの印象だけでなく、普段の整え方も選ぶ手がかりに。",
+      "asideTitle": "髪を分けて\n癖を見つける",
+      "aside": "朝の身支度でまとまりにくい場所を思い出し、くしを通す向きや分け目を相談。いつもの手順を手がかりに、扱いやすい形を探します。",
+      "contactTitle": "相談の準備",
+      "contact": "朝の身支度で気になることを一つ思い出してみてください。「ここが扱いにくい」と伝えるところから、髪型の相談を始められます。",
+      "footer": "凪のアトリエで、髪との付き合い方を見つける時間を。",
+      "items": [
+        {
+          "label": "毛先の軽さ",
+          "title": "毛先を整えると、髪の動きやまとまり方はどう変わる？",
+          "subtitle": "切る長さだけでなく、普段の整え方も相談の手がかりに。",
+          "body": "毛先が肩に当たると外にはねる、結ぶと重く感じる。そんな日常の場面を伝えれば、どこを整えたいかを話しやすくなります。鏡を見ながら、残したい長さも一緒に考えてみましょう。",
+          "meta": "迷ったら、気になる場面と残したい長さから。",
+          "scene": "photo",
+          "art": "haircut"
+        },
+        {
+          "label": "髪のうねり",
+          "title": "くしを通す向きから、分け目や髪の癖を見つける。",
+          "subtitle": "いつもの朝の手順を振り返り、扱いにくさを言葉に。",
+          "body": "分け目を変えても同じところが浮く、乾かすと片側だけまとまりにくい。普段の動きを伝えると、自分の髪に合う整え方を考えるきっかけになります。",
+          "meta": "朝のセットで困る場所を一つ挙げてみる。",
+          "scene": "photo",
+          "art": "hairwave"
+        },
+        {
+          "label": "相談のひととき",
+          "title": "鏡の前で、なりたい印象と日々の過ごし方をつなぐ。",
+          "subtitle": "仕上がりの好みと、毎日の手入れのしやすさを見比べる。",
+          "body": "好きな雰囲気があっても、毎朝同じように整えられるとは限りません。普段の時間のかけ方や避けたいことも伝えながら、無理なく続けられるスタイルを一緒に探せます。",
+          "meta": "理想の雰囲気と、毎日の手入れを並べて考える。",
+          "scene": "photo",
+          "art": "salonroom"
+        }
+      ]
+    }
+  },
+  {
+    "id": "moon-books",
+    "motif": "prism",
+    "brief": {
+      "genre": "shop",
+      "purpose": "書店",
+      "name": "月明書房",
+      "mainColor": "#ede7d4",
+      "subColor": "#805732"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "left",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 18 18 C 35 10 44 16 50 22 C 58 15 70 11 82 18 L 82 78 C 68 70 58 75 50 82 C 41 74 30 70 18 78 Z M 50 22 L 50 82 Z",
+      "hero": {
+        "subject": "book",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "full",
+        "action": "ページをめくる",
+        "caption": "A Page Turns"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "しおりを引き上げる",
+        "caption": "Between Pages",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {
+              "d": "M18 27 Q49 20 50 27 L50 81 Q36 74 18 80 Z M50 27 Q65 20 82 25 L82 78 Q65 73 50 81 Z",
+              "color": "#6b2417",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M21 28 Q39 23 49 29 L49 77 Q37 72 21 77 Z M51 29 Q65 23 79 27 L79 75 Q64 72 51 77 Z",
+              "color": "#e9d5a5",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M22 28 Q39 23 49 29 L49 75 Q36 70 22 76 Z",
+              "color": "#fff3d3",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M51 29 Q65 23 78 27 L78 74 Q64 71 51 76 Z",
+              "color": "#fff0c9",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M48 28 Q50 27 52 29 L52 79 Q50 81 48 79 Z",
+              "color": "#a65b25",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M27 39 Q38 37 45 40 M27 44 Q38 42 45 45 M27 49 Q38 47 45 50 M27 54 Q38 52 45 55 M27 59 Q38 57 45 60 M55 40 Q65 37 74 38 M55 45 Q65 42 74 43 M55 50 Q65 47 74 48 M55 55 Q65 52 74 53 M55 60 Q65 57 74 58",
+              "color": "#8c6541",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M50 71 Q53 76 48 81 Q46 85 45 91 Q43 94 41 92 Q42 84 46 79 Q49 75 48 71 Z",
+              "color": "#b52228",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": [
+                50,
+                72
+              ],
+              "press": "up"
+            }
+          ],
+          "gesture": "lift",
+          "alt": "左右に開いた本の中央から赤い布のしおりが垂れている"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "眼鏡に光を走らせる",
+        "caption": "Reading Light",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {
+              "d": "M 13 40 C 13 31 20 27 29 29 C 38 31 41 39 38 48 C 35 57 24 60 17 54 C 14 51 13 45 13 40 Z",
+              "color": "#8b6650",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 62 40 C 62 31 69 27 78 29 C 87 31 90 39 87 48 C 84 57 73 60 66 54 C 63 51 62 45 62 40 Z",
+              "color": "#8b6650",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 39 39 Q 50 32 62 39",
+              "color": "#d2a45f",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 14 39 Q 8 37 7 44 L 10 52",
+              "color": "#b9864e",
+              "paint": "line",
+              "motion": "swing",
+              "pivot": [
+                14,
+                39
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M 86 39 Q 93 37 94 44 L 91 52",
+              "color": "#b9864e",
+              "paint": "line",
+              "motion": "swing",
+              "pivot": [
+                86,
+                39
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M 22 37 Q 26 33 31 36 M 71 37 Q 75 33 80 36",
+              "color": "#fff0c9",
+              "paint": "light",
+              "motion": "trace",
+              "pivot": "start",
+              "press": "trace"
+            }
+          ],
+          "gesture": "shine",
+          "alt": "丸いレンズ二つを細い橋でつないだ金色の読書眼鏡"
+        }
+      },
+      "faq": [
+        {
+          "q": "読みたい本が決まっていなくても楽しめますか？",
+          "a": "はい。まずは小説か実用書か、今の気分に近い方から選ぶと探しやすくなります。表紙や冒頭の数頁を手がかりに、気になる一冊を開いてみてください。"
+        },
+        {
+          "q": "候補が二冊あって決められません。",
+          "a": "読み始めたい場面を比べてみましょう。物語の世界に浸りたい日なら小説、すぐ試せる知識が欲しい日なら実用書、というように、読む時間の使い方で選べます。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "月明書房",
+      "headline": "頁をひらく\n夜をえらぶ",
+      "lead": "棚の前で一冊を手に取り、頁をめくる。いまの気分に合う読みものと出会う時間をご案内します。",
+      "collection": "本を選ぶ",
+      "intro": "物語に浸るか、暮らしの知恵を探すか。頁を開いて、今日の読みたい気分を見つけてください。",
+      "storyTitle": "頁のあいだ\n赤いしおり",
+      "story": "棚の前で気になった本を開くと、赤いしおりが頁のあいだから顔を出します。続きを読みたい気持ちごと、今日の一冊を連れて帰ってください。",
+      "asideTitle": "灯りをたよりに\n頁を追う",
+      "aside": "読書眼鏡をかけて、気になる一文の前で立ち止まる夜。頁を追う速さを自分に合わせれば、短い時間でも本の中に深く入れます。",
+      "contactTitle": "選び方",
+      "contact": "迷ったら、読みたい時間と気分をひとつ決めてみてください。物語を味わうか、知りたいことを探すかで、手に取る一冊が変わります。",
+      "footer": "月明書房で、次の一冊との出会いを。",
+      "items": [
+        {
+          "label": "物語を読む",
+          "title": "頁の先へ進む",
+          "subtitle": "小説を開くひととき",
+          "body": "帰り道に物語を一冊選び、冒頭の頁をゆっくり追う。登場人物の声が気になったら、続きを読む理由はもう見つかっています。",
+          "meta": "物語の世界に浸りたい日に",
+          "scene": "pages",
+          "art": "graphic"
+        },
+        {
+          "label": "知恵を探す",
+          "title": "暮らしの手がかり",
+          "subtitle": "実用書から一つ持ち帰る",
+          "body": "知りたいことをひとつ思い浮かべて棚を見る。目当ての項目を開き、明日試せそうな工夫があるかを手元で確かめます。",
+          "meta": "すぐ役立つ発見を求める人へ",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "読む時間を選ぶ",
+          "title": "眼鏡の向こう",
+          "subtitle": "自分の速さで頁を追う",
+          "body": "夜の静かな時間に眼鏡をかけ、短い章から読み始める。最後まで読めるかより、いま心に留まる一文があるかを大切に。",
+          "meta": "短い時間から始めたい日に",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "branch",
+    "motif": "bloom",
+    "brief": {
+      "genre": "service",
+      "purpose": "華道教室",
+      "name": "枝間",
+      "mainColor": "#4c1c29",
+      "subColor": "#ffc371"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "left",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M 50 7 C 45 25 34 31 23 37 C 12 44 13 57 22 61 C 32 65 41 56 50 46 C 59 56 68 65 78 61 C 87 57 88 44 77 37 C 66 31 55 25 50 7 Z",
+      "hero": {
+        "subject": "flower",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "花をひらく",
+        "caption": "First Bloom"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "full",
+        "action": "鋏を閉じる",
+        "caption": "Clean Cut",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {
+              "d": "M 42 58 C 34 43 27 28 21 14 L 27 11 C 35 27 42 42 49 55 Z",
+              "color": "#202126",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 48 55 C 43 63 38 70 32 77 C 28 82 23 80 25 74 C 28 66 36 58 44 53 Z",
+              "color": "#34383b",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 50 57 C 47 42 43 27 39 12 L 47 10 C 51 26 55 42 57 56 Z",
+              "color": "#292b30",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 53 55 C 63 60 70 68 74 76 C 77 82 72 85 67 80 C 60 73 55 65 49 59 Z",
+              "color": "#45494b",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                50,
+                57
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M 42 58 C 34 43 27 28 21 14 M 50 57 C 47 42 43 27 39 12",
+              "color": "#aab0ad",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 48 55 C 39 63 31 72 27 79 M 53 55 C 63 64 70 72 74 80",
+              "color": "#c5cbc5",
+              "paint": "line",
+              "motion": "turn",
+              "pivot": [
+                50,
+                57
+              ],
+              "press": "hingeLeft"
+            },
+            {
+              "d": "M 50 53 C 52 53 54 55 54 57 C 54 59 52 61 50 61 C 48 61 46 59 46 57 C 46 55 48 53 50 53 Z",
+              "color": "#d8b66c",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            }
+          ],
+          "gesture": "close",
+          "alt": "黒い花鋏。二本の長い柄の先で短い刃が重なり、中央の鋲で留まる。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "枝を傾ける",
+        "caption": "Vase Balance",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {
+              "d": "M 29 39 L 71 39 L 67 78 C 66 85 62 89 50 89 C 38 89 34 85 33 78 Z",
+              "color": "#168a88",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 53 41 L 70 41 L 66 78 C 65 84 61 87 53 88 Z",
+              "color": "#106c70",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 28 37 C 28 34 39 32 50 32 C 62 32 72 34 72 37 C 72 41 62 43 50 43 C 39 43 28 41 28 37 Z",
+              "color": "#65b8b2",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 33 37 C 38 35 62 35 67 37 C 62 39 38 39 33 37 Z",
+              "color": "#123f45",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 34 41 C 41 43 59 43 66 41",
+              "color": "#a2dad0",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M 49 39 C 51 32 55 25 59 18 C 61 14 63 11 65 8 L 69 10 C 66 15 63 19 61 23 C 57 30 55 35 54 41 Z",
+              "color": "#80553b",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                38
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M 55 27 C 47 18 38 17 34 19 C 38 27 46 30 55 29 Z",
+              "color": "#7fb96b",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                38
+              ],
+              "press": "hingeRight"
+            },
+            {
+              "d": "M 60 18 C 60 10 67 6 73 7 C 73 14 68 19 61 21 Z",
+              "color": "#92c879",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                38
+              ],
+              "press": "hingeRight"
+            }
+          ],
+          "gesture": "travel",
+          "alt": "口の広い青緑の花器に一本の枝が斜めに差さり、葉が左右に伸びる。"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてで、花の名前を知らなくても大丈夫ですか？",
+          "a": "名前を知らない花でも、枝の長さや曲がり方、花の向きを見て選ぶ手がかりになります。気になる花を一つ決め、どの向きから眺めたいか考えてみてください。"
+        },
+        {
+          "q": "何を準備して参加すればよいですか？",
+          "a": "持ち物や当日の進め方は、参加前に教室へ確認するのが確実です。問い合わせる際は、華道が初めてであることと、知りたいことを一つ添えると相談しやすくなります。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "EDAMA",
+      "headline": "枝先に花\n余白を生ける",
+      "lead": "花を選び、枝の向きを探る。一本の動きが変わるたび、花器の中に自分の景色が見えてきます。",
+      "collection": "生け方の手がかり",
+      "intro": "花の向き、枝の傾き、花器との取り合わせ。気になる入口から選んでください。",
+      "storyTitle": "枝を切る\n切り口を整える",
+      "story": "枝先を切るとき、花鋏の刃が入る角度で枝の向きも変わります。どこで止めるかを考えると、花器に生けた後の姿まで見通せます。",
+      "asideTitle": "花器を選ぶ\n枝を受け止める",
+      "aside": "花器の口に枝を差し、少し傾けると、同じ一本でも見える向きが変わります。口の広さと枝の動きを比べて、落ち着く位置を探します。",
+      "contactTitle": "参加を考える",
+      "contact": "まずは、花を生けるときに気になることを一つ選んでみてください。初めてなら「枝の向きをどう決める？」を手がかりに、教室へ参加方法や準備を問い合わせてみましょう。",
+      "footer": "枝間｜花と枝に向き合う華道教室。",
+      "items": [
+        {
+          "label": "花の向き",
+          "title": "一輪の顔を見つける",
+          "subtitle": "花の正面を決めると、枝の流れも見えてくる。",
+          "body": "花を手に取って、正面を少しずつ変えて眺めます。花びらの重なりがよく見える向きが見つかると、枝をどちらへ流すかも選びやすくなります。",
+          "meta": "迷ったら、いちばん目を留めた向きから。",
+          "scene": "petals",
+          "art": "graphic"
+        },
+        {
+          "label": "枝の切り方",
+          "title": "切る位置で変わる枝の表情",
+          "subtitle": "花鋏を入れる前に、枝先の先を読む。",
+          "body": "枝の曲がりや芽の位置を追ってから、切る場所を決めます。短くするだけでなく、残した枝がどちらへ伸びるかを考えるのが次の一手です。",
+          "meta": "手元では刃の角度と枝の向きを意識。",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "花器との相性",
+          "title": "枝が落ち着く場所を探す",
+          "subtitle": "口の広さと枝の傾き、その組み合わせ。",
+          "body": "枝を花器に入れたとき、傾きが無理なく保てるかを見ます。口元で枝が動きすぎるなら、枝の向きを変えるか、花器との組み合わせを見直します。",
+          "meta": "生けたい枝の動きから考える。",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sail-immersive",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "ヨットスクール",
+      "name": "風の帆",
+      "mainColor": "#133143",
+      "subColor": "#f9cf91"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M 18 82 L 50 14 L 50 82 Z M 54 82 L 54 30 L 84 82 Z M 12 86 L 89 86 L 78 94 L 24 94 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "帆を照らす",
+        "caption": "First Wind",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 6 72 Q 22 67 38 72 Q 55 77 72 71 Q 87 66 96 70 L 96 94 L 6 94 Z","color":"#164865","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 8 79 Q 26 74 42 79 Q 61 84 78 77 Q 88 74 96 76 L 96 94 L 8 94 Z","color":"#26728a","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 20 29 Q 33 18 49 13 L 49 69 Q 34 61 20 29 Z","color":"#f2e9d5","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 53 22 Q 69 33 81 63 L 53 69 Z","color":"#e8a84a","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 49 11 L 49 76 L 52 76 L 52 11 Z","color":"#352f39","paint":"metal","motion":"still","pivot":"center"},
+            {"d":"M 16 72 Q 48 68 86 72 L 77 82 Q 46 85 24 81 Z","color":"#f6f1e5","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 20 73 L 79 73 L 75 77 L 23 77 Z","color":"#b74735","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 27 71 L 27 78 L 31 78 L 31 71 Z M 68 71 L 68 78 L 72 78 L 72 71 Z","color":"#426a71","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 12 61 Q 23 58 34 61 L 40 64 L 27 64 L 20 67 L 10 66 Z","color":"#f5c768","paint":"light","motion":"trace","pivot":"start"},
+            {"d":"M 57 49 Q 67 46 77 50 L 84 54 L 71 52 L 61 53 Z","color":"#fff0b3","paint":"light","motion":"trace","pivot":"start"},
+            {"d":"M 9 58 Q 16 55 23 58 M 77 60 Q 85 57 92 60 M 38 88 Q 49 85 60 88","color":"#a6dce0","paint":"line","motion":"wave","pivot":"center"}
+          ],
+          "gesture": "shine",
+          "alt": "青い海に浮かぶ白い帆のヨット。大きな帆が風を受けている。"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "sparse",
+        "action": "風を送る",
+        "caption": "Windward",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 8 73 Q 24 67 40 73 Q 58 80 78 71 L 94 73 L 94 94 L 8 94 Z","color":"#164865","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 31 20 L 31 74 L 33 74 L 33 20 Z","color":"#433c42","paint":"metal","motion":"still","pivot":"center"},
+            {"d":"M 30 24 Q 17 37 13 64 Q 23 59 30 62 Z","color":"#f2e9d5","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 35 31 Q 53 40 63 64 L 35 70 Z","color":"#e8a84a","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 19 72 Q 48 68 78 72 L 71 81 Q 44 84 26 80 Z","color":"#f6f1e5","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 8 61 Q 18 57 29 60 M 67 60 Q 78 57 90 60","color":"#a6dce0","paint":"line","motion":"trace","pivot":"start"}
+          ],
+          "gesture": "wind",
+          "alt": "風を受けて傾くヨットの帆と、船べりの小さな波。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "dense",
+        "action": "舵輪を回す",
+        "caption": "At The Helm",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 12 20 Q 35 10 57 20 L 57 66 Q 36 73 12 66 Z","color":"#173b50","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 20 28 Q 34 20 49 28 L 49 59 Q 35 65 20 59 Z","color":"#89bdc0","paint":"glass","motion":"still","pivot":"center"},
+            {"d":"M 32 73 L 32 43 L 34 43 L 34 73 Z","color":"#d9c8a0","paint":"metal","motion":"still","pivot":"center"},
+            {"d":"M 22 41 Q 33 30 44 41 Q 53 51 43 60 Q 32 68 22 59 Q 13 50 22 41 Z","color":"#dba747","paint":"metal","motion":"turn","pivot":"center"},
+            {"d":"M 18 50 L 49 50 M 33 36 L 33 64 M 22 40 L 44 60 M 44 40 L 22 60","color":"#f4e8ce","paint":"line","motion":"turn","pivot":"center"},
+            {"d":"M 7 77 Q 23 72 39 77 Q 56 82 74 76 L 93 78 L 93 93 L 7 93 Z","color":"#26728a","paint":"solid","motion":"wave","pivot":"center"}
+          ],
+          "gesture": "spin",
+          "alt": "ヨットの舵輪と、その向こうに見える帆の下端。"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてなら何を基準に選べばいいですか？",
+          "a": "まず、帆の扱いを知りたいのか、舵で進路を変える感覚を知りたいのかを考えてみてください。気になる場面を決めておくと、相談時に希望を伝えやすくなります。"
+        },
+        {
+          "q": "相談の前に考えておくことはありますか？",
+          "a": "ヨットに乗った経験の有無や、知りたいことを一つメモしておくと話がしやすくなります。参加に必要な準備や条件は、相談時に確認してください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "KAZE NO HO",
+      "headline": "風をつかむ\n海へ進もう",
+      "lead": "帆がふくらみ、舵で船首が変わる。風を読むヨットの時間を、帆と進路の二つの視点からたどります。",
+      "collection": "見るポイント",
+      "intro": "帆の形、舵の手応え、風と波。気になる場面からヨットの楽しみを見つけてください。",
+      "storyTitle": "帆が受ける\n風の向き",
+      "story": "ヨットの白い帆が風を受け、船体が波の上で傾きます。風上へ向きを変えると、帆のふくらみと進む向きが変わります。",
+      "asideTitle": "舵を切る\n進路を読む",
+      "aside": "舵輪を握る手に合わせて、ヨットの船首がゆっくり向きを変えます。帆の角度と波の流れを見比べると、進路を選ぶ手がかりが見つかります。",
+      "contactTitle": "相談の準備",
+      "contact": "知りたいことを一つ、乗船経験の有無とあわせて整理しておくと、相談が具体的になります。帆の扱いに関心があるか、舵や進路を知りたいか、自分に近い方を選んで伝えてみてください。参加に必要な準備や条件も、あわせて確認できます。",
+      "footer": "風や海の状況により、ヨットでの体験は変わります。",
+      "items": [
+        {
+          "label": "帆のふくらみ",
+          "title": "風を受ける帆",
+          "subtitle": "風上と風下で変わる、布の張り。",
+          "body": "水面を進むヨットでは、風を受けた帆がふくらみます。風向きに目を向けると、帆の形と船の進み方が結びついて見えてきます。",
+          "meta": "注目点｜帆と風向き",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "舵の手応え",
+          "title": "船首の向きを変える",
+          "subtitle": "舵輪を動かし、進路の変化を追う。",
+          "body": "舵輪を切ると、船首は少しずつ別の向きへ。波の筋と帆の角度を見比べれば、進路を決めるときに何を見ればよいかが分かります。",
+          "meta": "注目点｜舵と船首",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "水面の手がかり",
+          "title": "風と波を読む",
+          "subtitle": "舵の先に広がる海の表情。",
+          "body": "水面に走る波の筋は、風の向きを考える手がかりになります。船上で周囲を見渡すと、目の前の帆だけでなく海全体が進路とつながります。",
+          "meta": "注目点｜波の筋",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sail-folio",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "ヨットスクール",
+      "name": "風の帆",
+      "mainColor": "#e2f2f8",
+      "subColor": "#7c3923"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "right",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 50 5 L 50 92 L 14 92 Z M 53 24 L 53 92 L 88 92 Z M 8 94 L 92 94 L 84 100 L 16 100 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "full",
+        "action": "風を送る",
+        "caption": "First Wind",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 7 83 Q 22 77 37 83 Q 52 89 67 83 Q 82 77 95 82 L 95 94 Q 80 89 65 94 Q 50 99 35 94 Q 20 89 7 94 Z","color":"#3d7890","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 9 92 Q 24 87 39 92 Q 54 97 69 92 Q 84 87 95 91 L 95 97 Q 80 93 65 98 Q 50 100 35 97 Q 20 93 9 98 Z","color":"#244c67","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 77 16 C 84 12 89 16 90 22 C 89 28 84 32 78 28 C 74 24 74 20 77 16 Z","color":"#dc9a55","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 15 17 Q 22 13 29 17 L 26 19 Q 20 17 15 20 Z","color":"#c8d4ce","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 33 27 Q 39 22 46 26 L 43 29 Q 38 27 33 30 Z","color":"#c8d4ce","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 50 14 L 50 79 L 18 79 Z","color":"#f3eee1","paint":"solid","motion":"still","pivot":"start"},
+            {"d":"M 54 27 L 54 79 L 83 79 Z","color":"#d96f4d","paint":"solid","motion":"still","pivot":"start"},
+            {"d":"M 49 10 L 52 10 L 53 81 L 49 81 Z","color":"#594c43","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 79 L 85 79 Q 80 87 67 89 L 31 87 Q 21 85 17 79 Z","color":"#e7e0d0","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 40 85 Q 49 82 59 85 L 58 89 L 39 89 Z","color":"#587b70","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 10 70 Q 24 66 37 70 L 31 72 Q 20 69 10 73 Z","color":"#f0c982","paint":"light","motion":"trace","pivot":"center"}
+          ],
+          "gesture": "wind",
+          "alt": "帆を大きく張った白いヨットが青い波を進む"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "帆をふくらませる",
+        "caption": "Read the Wind",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 8 82 Q 26 76 43 82 Q 61 88 78 82 L 92 83 L 88 93 Q 67 98 47 93 Q 27 88 9 94 Z","color":"#52798a","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 80 17 C 86 14 91 18 91 23 C 90 28 85 31 80 28 C 76 25 76 20 80 17 Z","color":"#d9a15e","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 48 23 L 48 77 L 22 77 Z","color":"#eee7d8","paint":"solid","motion":"still","pivot":"start"},
+            {"d":"M 52 36 L 52 77 L 76 77 Z","color":"#cb7656","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 47 19 L 50 19 L 52 79 L 48 79 Z","color":"#554c43","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 20 77 L 78 77 Q 72 85 60 87 L 35 85 Q 25 83 20 77 Z","color":"#e6ddcb","paint":"solid","motion":"still","pivot":"center"}
+          ],
+          "gesture": "lift",
+          "alt": "小さな帆船の帆が風を受けてふくらむ"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "quick",
+        "density": "dense",
+        "action": "向きを変える",
+        "caption": "Turn and Tack",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 5 75 Q 20 69 35 75 Q 50 81 65 75 Q 80 69 95 75 L 95 94 Q 80 88 65 94 Q 50 100 35 94 Q 20 88 5 94 Z","color":"#4c8491","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 12 88 Q 28 84 42 89 Q 56 94 72 88 Q 84 84 94 88 L 94 96 Q 79 92 65 97 Q 50 100 34 96 Q 21 92 12 97 Z","color":"#263f5c","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 81 12 C 87 10 92 15 91 21 C 90 27 85 29 80 26 C 76 22 77 16 81 12 Z","color":"#e3a05a","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 48 25 L 48 73 L 25 73 Z","color":"#f1eadd","paint":"solid","motion":"still","pivot":"start"},
+            {"d":"M 52 32 C 67 34 75 46 74 61 L 73 73 L 52 73 Z","color":"#d66e4e","paint":"solid","motion":"swing","pivot":"start"},
+            {"d":"M 47 20 L 50 20 L 52 76 L 48 76 Z","color":"#51483f","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 23 73 L 76 73 Q 71 81 59 83 L 36 81 Q 27 79 23 73 Z","color":"#e6dfcf","paint":"solid","motion":"still","pivot":"center"}
+          ],
+          "gesture": "travel",
+          "alt": "舵を切るヨットが波間で向きを変える"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてでも楽しめますか？",
+          "a": "まずは風や波の様子を眺め、帆と舵がどう働くかに注目してみてください。参加を検討する場合は、案内で対象者や必要な準備を確認しましょう。"
+        },
+        {
+          "q": "参加前に何を確認すればよいですか？",
+          "a": "参加方法、持ち物、服装、当日の実施条件を事前に確認すると安心です。水上での活動に不安があれば、相談時に気になる点を具体的に伝えてください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "SAILING",
+      "headline": "帆に風を\n舵で進む",
+      "lead": "帆が風を受け、船首が波を越える。ヨットを動かす風と舵の手がかりを見つけます。",
+      "collection": "三つの帆景",
+      "intro": "帆の形、風の読み方、舵を切る瞬間。気になる場面から眺めてください。",
+      "storyTitle": "風を読む\n帆がふくらむ",
+      "story": "帆船の白い帆が、風を受けてゆっくりふくらみます。海面の筋を目で追うと、進む向きの手がかりが見えてきます。",
+      "asideTitle": "舵を切る\n波を越える",
+      "aside": "舵を切ったヨットが、波のうねりに合わせて船首の向きを変えます。帆の張りが変わる瞬間、風と舵のつながりが見えてきます。",
+      "contactTitle": "参加前に確認",
+      "contact": "参加を考えている方は、案内で参加方法や対象者、持ち物、服装、当日の実施条件をご確認ください。相談する際は、ヨット経験の有無と知りたいことを整理しておくと、確認がスムーズです。",
+      "footer": "風や海の状況により、実際の体験は異なります。",
+      "items": [
+        {
+          "label": "帆と風",
+          "title": "風を受ける帆のふくらみ",
+          "subtitle": "風の通り道を帆の形から探す",
+          "body": "港を出たヨットで、白い帆のふくらみが少しずつ変わります。帆の向きと海面の筋を見比べると、風を受けて進む仕組みが見えてきます。",
+          "meta": "注目点｜帆の張りと風向き",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "舵の手応え",
+          "title": "船首が波を越える瞬間",
+          "subtitle": "舵を切ると進む向きが変わる",
+          "body": "波間で舵を動かすと、船首がゆっくり別の向きを指します。帆の張りも変わるため、舵だけでなく風との組み合わせを確かめられます。",
+          "meta": "注目点｜船首の向き",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "風の兆し",
+          "title": "水面に走る風の筋",
+          "subtitle": "海の表情から次の動きを読む",
+          "body": "出発前、海面を横切る細かな筋に目を凝らします。風が吹く場所と静かな場所の違いを見つけると、帆を上げる前の観察も航海の一部になります。",
+          "meta": "注目点｜波の細かな筋",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sail-poster",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "ヨットスクール",
+      "name": "風の帆",
+      "mainColor": "#133243",
+      "subColor": "#f9a291"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "center",
+      "palette": "indigo",
+      "meter": "progress",
+      "glyph": "M 18 78 L 50 18 L 82 78 Q 50 68 18 78 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "ヨットを走らせる",
+        "caption": "Windward",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {"d":"M 6 78 Q 28 71 50 78 Q 74 85 96 76 L 94 91 Q 70 96 48 89 Q 25 83 7 94 Z","color":"#286b91","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 12 83 Q 29 80 44 85","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"},
+            {"d":"M 61 84 Q 77 88 91 82","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"},
+            {"d":"M 50 19 L 50 76 L 18 72 Z","color":"#f3e7c8","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 53 25 L 53 75 L 82 72 Z","color":"#ed684e","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M 46 76 Q 67 73 88 78 L 80 86 Q 58 88 39 81 Z","color":"#f5f0df","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 50 15 L 50 78","color":"#e5b65a","paint":"metal","motion":"still","pivot":"start"},
+            {"d":"M 30 69 Q 42 66 49 69","color":"#c3e4e5","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 59 66 Q 70 64 77 68","color":"#fff1ca","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 11 59 Q 19 55 27 59","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"},
+            {"d":"M 78 49 Q 86 46 93 50","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"}
+          ],
+          "gesture": "travel",
+          "alt": "青い帆を張った白いヨットが波を進む"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "sparse",
+        "action": "舵を切る",
+        "caption": "Tiller Turn",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 12 77 Q 35 71 54 78 L 81 73 L 88 82 Q 62 90 39 85 L 16 87 Z","color":"#f3e7c8","paint":"solid","motion":"wave","pivot":"center"},
+            {"d":"M 18 80 Q 41 78 58 82","color":"#ed684e","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 55 78 L 77 37 Q 80 34 83 37 L 62 82 Z","color":"#e5b65a","paint":"metal","motion":"swing","pivot":"start"},
+            {"d":"M 69 57 Q 77 52 84 56 Q 88 61 81 65 L 74 64 Z","color":"#d89575","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 77 41 Q 83 35 89 39","color":"#f6cc70","paint":"line","motion":"trace","pivot":"start"}
+          ],
+          "gesture": "spin",
+          "alt": "舵を握る手のそばで舵柄が動く"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "spiral",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "帆を照らす",
+        "caption": "Sail Light",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 17 79 Q 40 73 62 79 L 82 75 L 87 83 Q 62 89 39 85 L 20 87 Z","color":"#f3e7c8","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 50 22 L 50 78 L 22 73 Z","color":"#f3e7c8","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 54 28 L 54 77 L 79 72 Z","color":"#ed684e","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M 50 18 L 50 79","color":"#e5b65a","paint":"metal","motion":"still","pivot":"start"},
+            {"d":"M 57 34 Q 68 43 74 58","color":"#ffd77b","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 11 87 Q 34 82 49 87","color":"#a4d9df","paint":"line","motion":"wave","pivot":"start"}
+          ],
+          "gesture": "shine",
+          "alt": "帆の縁に夕日の橙色が差すヨット"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてのスクール選びでは何を比べればよいですか？",
+          "a": "まず、希望する体験が体験乗船なのか、操船を学ぶことなのかを整理しましょう。対象者や内容、必要な準備を確認し、自分の目的に合うかを比べる手がかりにしてください。"
+        },
+        {
+          "q": "参加前に用意しておくとよいものはありますか？",
+          "a": "服装や持ち物は実施内容や天候で異なります。候補のスクールに確認する項目として、濡れてもよい服、靴、日差しや風への備えが必要かをメモしておくと相談しやすくなります。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "KAZE NO HO",
+      "headline": "帆に風を\n海へ出る",
+      "lead": "帆が風を受けてふくらむ一瞬から、舵を切る手応えまで。ヨットに乗る楽しみを場面ごとにたどります。",
+      "collection": "航海の断片",
+      "intro": "風を受け、舵を切る。ヨットの一日を三つの景色から。",
+      "storyTitle": "舵を切る\n風を読む",
+      "story": "ヨットの舵柄を握ると、船首がすっと向きを変える。風を頬に受けながら小さく舵を切り、進む向きの違いを感じる。",
+      "asideTitle": "帆に差す\n夕日の色",
+      "aside": "ヨットの白い帆を夕日が橙色に染める。波間の光を見つめると、帆の縁に淡い金色が走り、海の色まで変わって見える。",
+      "contactTitle": "参加前に確認",
+      "contact": "ヨットスクールを選ぶときは、体験したいことと参加する人の経験を整理してから、各スクールの案内で対象者、内容、服装、持ち物を確認しましょう。風や天候に備えるものが必要かも、事前に尋ねておくと安心です。",
+      "footer": "海上では天候や安全上の判断が優先されます。参加条件は各スクールの案内をご確認ください。",
+      "items": [
+        {
+          "label": "風を受ける",
+          "title": "帆がふくらむ瞬間",
+          "subtitle": "海面に白い帆が立ち上がる",
+          "body": "岸から見送る人の目の前で、ヨットの帆が風を受けてふくらむ。船体が水を押し分けて進み始めると、海面に細い航跡が伸びていく。",
+          "meta": "風と帆の出会い",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "舵を切る",
+          "title": "船首の向きを変える",
+          "subtitle": "手の動きが進路に伝わる",
+          "body": "舵柄を握る手が少し動くと、ヨットの船首がゆるやかに向きを変える。風を頬に感じながら進路を見つめると、操る手応えが伝わってくる。",
+          "meta": "操船の手応え",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "光を追う",
+          "title": "帆に残る夕日",
+          "subtitle": "白い面に金色が差す",
+          "body": "夕暮れの海で、帆の白さが橙色に染まる。波間の光が揺れるたび、帆の縁にも金色の線が走り、同じ海が少しずつ違う表情を見せる。",
+          "meta": "夕暮れの色",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "inn",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "温泉旅館",
+      "name": "風待ちの宿",
+      "mainColor": "#031c38",
+      "subColor": "#85f5ef"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M 20 54 Q 30 48 40 54 Q 50 60 60 54 Q 70 48 80 54 L 80 68 Q 50 78 20 68 Z M 37 49 Q 31 42 37 35 Q 43 28 37 21Z M 51 49 Q 45 41 51 33 Q 57 25 51 17Z M 65 49 Q 59 42 65 35 Q 71 28 65 21 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "湯けむりを灯す",
+        "caption": "Quiet Steam",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {"d":"M 5 78 Q 28 70 50 76 Q 74 82 95 73 L 95 93 L 5 93 Z","color":"#173c45","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 5 62 Q 20 55 35 61 L 35 79 Q 20 85 5 80 Z","color":"#315b60","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 67 57 Q 81 48 95 56 L 95 78 Q 81 83 67 77 Z","color":"#294e55","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 11 39 L 30 29 L 49 39 L 49 65 L 11 65 Z","color":"#684c40","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 30 29 L 45 34 L 45 60 L 30 65 Z","color":"#9a7052","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 8 39 L 30 25 L 52 39 L 47 42 L 30 32 L 13 43 Z","color":"#d4a875","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 18 46 L 26 46 L 26 55 L 18 55 Z M 35 43 L 42 43 L 42 52 L 35 52 Z","color":"#f0bd70","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 51 61 Q 67 55 83 61 Q 89 64 83 68 Q 67 73 51 68 Q 46 65 51 61 Z","color":"#41a9ac","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 51 65 Q 67 61 84 65 L 82 78 Q 67 84 53 78 Z","color":"#195f69","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 58 60 Q 53 52 59 46 Q 65 39 60 32","color":"#b9e4d8","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 68 58 Q 63 50 69 44 Q 75 38 70 30","color":"#e6d7ae","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 78 60 Q 73 52 79 47 Q 85 42 81 36","color":"#8ed4c9","paint":"line","motion":"rise","pivot":"start"}
+          ]
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "湯面を揺らす",
+        "caption": "Ripple Pause",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 5 78 Q 28 70 50 76 Q 74 82 95 73 L 95 93 L 5 93 Z","color":"#173c45","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 24 Q 30 13 43 24 L 43 42 Q 30 49 17 42 Z","color":"#654c3d","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 13 24 L 30 14 L 47 24 L 43 27 L 30 20 L 17 28 Z","color":"#d7a96f","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 22 30 L 28 30 L 28 37 L 22 37 Z M 33 30 L 39 30 L 39 37 L 33 37 Z","color":"#f2c77f","paint":"light","motion":"breathe","pivot":"center"},
+            {"d":"M 17 59 Q 50 50 83 59 Q 90 62 83 67 Q 50 76 17 67 Q 10 63 17 59 Z","color":"#4bb4b1","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 26 63 Q 50 57 75 63","color":"#d4eee0","paint":"line","motion":"wave","pivot":"center"}
+          ]
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "湯けむりを追う",
+        "caption": "Steam Trail",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M 5 78 Q 28 70 50 76 Q 74 82 95 73 L 95 93 L 5 93 Z","color":"#173c45","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 55 Q 32 45 47 55 L 47 74 Q 32 80 17 74 Z","color":"#315960","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 13 55 L 32 42 L 51 55 L 47 58 L 32 49 L 17 60 Z","color":"#c99a68","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 57 69 Q 70 64 84 69 Q 89 72 84 76 Q 70 81 57 76 Q 52 73 57 69 Z","color":"#318d98","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 60 67 Q 54 57 62 50 Q 70 43 64 34","color":"#a9ddd3","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 73 66 Q 68 59 74 53 Q 80 47 76 41","color":"#f0d7a8","paint":"line","motion":"rise","pivot":"start"}
+          ]
+        }
+      },
+      "faq": [
+        {
+          "q": "初めて訪れる前に、何を決めておけばよいですか？",
+          "a": "まず、湯につかる時間を中心に過ごしたいか、宿の周りも歩きたいかを考えてみてください。滞在の目的が見えると、確認したいことを整理しやすくなります。"
+        },
+        {
+          "q": "持ち物は何を準備すればよいですか？",
+          "a": "普段の旅行に必要なものを基本に、着替えや使い慣れた身の回り品を準備しましょう。宿で用意されるものや利用条件は、訪問前に案内をご確認ください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "KAZEMACHI",
+      "headline": "湯けむりの先へ\n風待ちのひととき",
+      "lead": "湯面に灯りが揺れ、湯けむりが夜へ昇る。風待ちの宿で、温泉の静かな表情を見つける。",
+      "collection": "湯の景色",
+      "intro": "湯面、湯口、宿の灯り。温泉のそばで出会う景色を三つの角度から。",
+      "storyTitle": "湯面に触れ\n波紋を聴く",
+      "story": "湯船の縁に立つと、静かな湯面に灯りが揺れます。指先で水を揺らせば、輪がひとつずつ遠くへ広がります。",
+      "asideTitle": "湯けむりを\n目でたどる",
+      "aside": "湯口から立つ湯けむりは、夜の空気に淡く浮かびます。流れの行方を追ううち、宿の静けさがゆっくり近づきます。",
+      "contactTitle": "訪問前の確認",
+      "contact": "訪問を考えたら、まず希望する過ごし方と日程の候補を整理し、宿の案内で受け入れ状況や利用条件をご確認ください。温泉を中心に過ごすか、周辺も歩くかを決めておくと、必要な準備を考えやすくなります。",
+      "footer": "風待ちの宿で、湯の景色に心を休める。",
+      "items": [
+        {
+          "label": "湯面",
+          "title": "灯りを映す湯",
+          "subtitle": "静かな水面に、ひと筋の揺れ",
+          "body": "夜、湯船の縁から水面をのぞくと、灯りが細く伸びて揺れます。小さな波がその形を変え、同じ景色にとどまりません。",
+          "meta": "水面の表情",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "湯口",
+          "title": "湯けむりの行方",
+          "subtitle": "立ちのぼる白さを目で追う",
+          "body": "湯口から上がる湯けむりは、空気の流れに沿って形を変えます。ひと筋を追っていると、湯の熱が景色の一部になっていきます。",
+          "meta": "立ちのぼる湯気",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "宿の灯り",
+          "title": "夜へにじむ光",
+          "subtitle": "湯上がりに残る、やわらかな余韻",
+          "body": "湯から上がったあと、宿の灯りが夜の静けさに浮かびます。湯けむりの向こうを眺めれば、急がない時間の輪郭が見えてきます。",
+          "meta": "夜のひと息",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rhythm",
+    "motif": "beat",
+    "brief": {
+      "genre": "other",
+      "purpose": "ダンススタジオ",
+      "name": "リズムの庭",
+      "mainColor": "#4c1c29",
+      "subColor": "#ffc371"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M 50 8 C 59 8 65 15 64 24 L 61 31 C 70 35 77 43 79 54 L 92 68 L 81 73 L 70 64 C 70 76 66 87 59 94 L 42 94 C 35 85 31 75 31 64 L 19 74 L 9 67 L 25 51 C 27 41 34 34 43 31 L 40 23 C 39 15 44 9 50 8 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "flow",
+        "density": "full",
+        "action": "腕をひらく",
+        "caption": "First Step",
+        "artwork": {
+          "effect": "burst",
+          "layers": [
+            {"d":"M 0 86 C 22 78 36 81 50 74 C 66 66 79 70 100 59 L 100 100 L 0 100 Z","color":"#382c3b","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 0 0 L 100 0 L 100 57 C 78 63 66 59 50 68 C 34 76 19 70 0 80 Z","color":"#6b3441","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 6 27 C 19 12 34 8 48 14 C 61 20 72 18 91 8 L 96 18 C 79 30 61 34 46 26 C 32 19 20 27 10 39 Z","color":"#d05a4e","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M 50 12 C 56 12 60 17 59 23 C 58 29 54 32 49 31 C 44 30 42 25 43 20 C 44 15 46 12 50 12 Z","color":"#f4c995","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M 44 31 C 50 29 58 32 61 38 L 68 55 C 70 60 66 63 62 60 L 53 47 L 48 59 L 37 70 L 31 66 L 41 49 L 38 40 C 38 36 40 33 44 31 Z","color":"#f1a267","paint":"solid","motion":"swing","pivot":"center"},
+            {"d":"M 44 34 C 36 34 32 40 30 48 L 22 59 C 19 63 23 67 27 64 L 39 54 L 46 42 Z","color":"#f1a267","paint":"solid","motion":"swing","pivot":"center"},
+            {"d":"M 42 57 L 52 55 C 54 64 61 71 67 78 L 76 88 L 68 93 L 53 82 L 44 73 L 37 90 L 27 88 L 31 70 Z","color":"#533b56","paint":"solid","motion":"rise","pivot":"center"},
+            {"d":"M 29 86 L 39 88 L 36 94 L 24 94 Z M 66 89 L 76 85 L 82 92 L 70 95 Z","color":"#f4c995","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 13 46 C 20 42 25 41 31 43 M 67 28 C 74 25 81 24 88 26 M 12 73 C 19 70 23 69 28 70","color":"#ffd889","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 68 43 C 71 40 74 40 77 43 C 74 46 71 46 68 43 Z M 20 34 C 23 31 26 31 29 34 C 26 37 23 37 20 34 Z","color":"#fff0c9","paint":"light","motion":"breathe","pivot":"center"}
+          ]
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "quick",
+        "density": "dense",
+        "action": "足で刻む",
+        "caption": "On The Beat",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 0 72 C 18 62 34 65 50 57 C 66 49 83 53 100 42 L 100 100 L 0 100 Z","color":"#382c3b","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 50 9 C 56 9 60 14 59 20 C 58 26 54 29 49 28 C 44 27 42 22 43 17 C 44 12 46 9 50 9 Z","color":"#f4c995","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M 44 29 C 51 27 58 30 61 36 L 68 51 L 62 56 L 52 45 L 48 57 L 36 65 L 31 60 L 41 45 L 38 37 C 38 33 40 30 44 29 Z","color":"#f1a267","paint":"solid","motion":"swing","pivot":"center"},
+            {"d":"M 42 54 L 53 52 C 55 62 62 69 68 76 L 78 86 L 69 92 L 53 80 L 44 70 L 36 88 L 26 85 L 31 66 Z","color":"#533b56","paint":"solid","motion":"rise","pivot":"center"},
+            {"d":"M 24 84 L 38 86 L 34 92 L 22 91 Z M 68 88 L 79 83 L 84 90 L 71 94 Z","color":"#f4c995","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 18 32 C 26 25 34 25 41 30 M 60 25 C 70 20 79 22 85 29 M 12 45 C 21 38 29 39 36 43 M 66 39 C 75 34 84 36 91 42","color":"#ffd889","paint":"line","motion":"wave","pivot":"center"},
+            {"d":"M 45 33 C 51 31 58 34 61 40 L 66 50 L 60 52 L 52 43 L 48 54 L 39 59 L 35 56 L 43 43 L 40 38 Z","color":"#d05a4e","paint":"glass","motion":"trace","pivot":"center"}
+          ]
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "spiral",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "腕を巡らす",
+        "caption": "A Quiet Turn",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M 0 84 C 25 78 38 82 53 75 C 70 67 83 71 100 62 L 100 100 L 0 100 Z","color":"#382c3b","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 51 13 C 57 13 61 18 60 24 C 59 29 55 32 50 31 C 45 30 43 25 44 20 C 45 16 47 13 51 13 Z","color":"#f4c995","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M 44 32 C 51 30 57 33 60 39 L 65 52 L 60 56 L 52 47 L 48 59 L 37 65 L 33 61 L 42 47 L 39 40 C 39 36 41 33 44 32 Z","color":"#f1a267","paint":"solid","motion":"turn","pivot":"center"},
+            {"d":"M 43 56 L 53 54 C 55 64 61 71 67 78 L 76 88 L 68 93 L 53 82 L 45 72 L 37 89 L 28 87 L 32 69 Z","color":"#533b56","paint":"solid","motion":"swing","pivot":"center"},
+            {"d":"M 29 85 L 39 87 L 36 93 L 25 93 Z M 66 89 L 76 85 L 81 92 L 70 95 Z","color":"#f4c995","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 55 C 24 44 34 40 43 43 C 52 46 59 54 68 51 C 77 48 82 39 87 31","color":"#ffd889","paint":"line","motion":"trace","pivot":"start"},
+            {"d":"M 15 61 C 22 58 27 58 32 61 M 74 64 C 80 61 86 61 91 64","color":"#d05a4e","paint":"light","motion":"breathe","pivot":"center"}
+          ]
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてでも参加できますか？",
+          "a": "経験や希望する動き方を整理しておくと、相談時に自分に合う内容を確かめやすくなります。"
+        },
+        {
+          "q": "どのクラスを選べばよいですか？",
+          "a": "軽く身体を動かしたいのか、振り付けを覚えたいのか、まず楽しみたいことを基準に選んでみてください。"
+        },
+        {
+          "q": "当日は何を準備すればよいですか？",
+          "a": "動きやすい服装や必要な持ち物は、参加を検討するクラスごとに事前に確認しておくと安心です。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "RHYTHM GARDEN",
+      "headline": "身体が鳴る\n一歩を踏む",
+      "lead": "床を踏む音から、いつもの身体に新しいリズムを見つけるダンススタジオ。",
+      "collection": "踊る場面",
+      "intro": "一歩目から、鏡の前の余韻まで。動きの違いを手がかりに選べます。",
+      "storyTitle": "足音が\n弾む夜",
+      "story": "鏡の前でひとり、床を踏む。リズムに合わせて腕を振ると、止まっていた身体が次の一歩を探し始めます。",
+      "asideTitle": "腕が描く\n小さな円",
+      "aside": "鏡の前で腕をゆっくり巡らせる。指先が空気をなぞるたび、肩の力が抜け、身体の軸が静かに見えてきます。",
+      "contactTitle": "参加前の準備",
+      "contact": "まずは、踊ってみたい気分をひとつ思い浮かべてください。音に合わせて身体を動かしたいのか、振り付けを覚えたいのかで、確かめる内容が変わります。希望するクラスや参加方法、当日の服装と持ち物は、スタジオへ問い合わせる際にまとめて確認しておくと安心です。",
+      "footer": "自分のリズムを見つける一歩から。",
+      "items": [
+        {
+          "label": "01｜踏み出す",
+          "title": "床を踏んで\nリズムをつかむ",
+          "subtitle": "つま先が先か、かかとが先か",
+          "body": "音楽に合わせて足を置く。かかとから踏むか、つま先から入るかで、同じ一歩にも軽さや弾みが生まれます。",
+          "meta": "最初の一歩に注目",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "02｜振りを覚える",
+          "title": "腕の先まで\n動きをつなぐ",
+          "subtitle": "手首から肩へ、振りが広がる",
+          "body": "鏡を見ながら腕を伸ばすと、指先の向きが全身の印象を変えます。覚えた振りが自分の動きになる瞬間を追います。",
+          "meta": "動きのつながり",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "03｜余韻を聴く",
+          "title": "止まったあと\n身体に残る音",
+          "subtitle": "静止の一拍に目を留める",
+          "body": "音が止まっても、呼吸や視線には動きの余韻が残ります。最後の姿勢を保つと、踊りの終わり方にも表情が生まれます。",
+          "meta": "終わりの一拍",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "umbrella",
+    "motif": "rain",
+    "brief": {
+      "genre": "other",
+      "purpose": "雨傘の専門店",
+      "name": "晴れ待ち",
+      "mainColor": "#231947",
+      "subColor": "#ffb2ec"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "right",
+      "palette": "indigo",
+      "meter": "progress",
+      "glyph": "M 12 43 Q 14 20 50 16 Q 86 20 88 43 Q 80 36 72 43 Q 64 36 56 43 Q 50 37 44 43 Q 36 36 28 43 Q 20 36 12 43 Z M 50 16 L 50 75 Q 50 87 61 82 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "傘をひらく",
+        "caption": "Rain Pause",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 9 39 Q 15 13 50 11 Q 85 13 91 39 Q 82 33 73 40 Q 64 33 55 40 Q 50 35 45 40 Q 36 33 27 40 Q 18 33 9 39 Z","color":"#f2c45c","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 10 39 Q 20 35 27 40 Q 36 34 45 40 Q 50 35 55 40 Q 64 34 73 40 Q 82 34 90 39","color":"#e97867","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 12 L 50 69","color":"#f5eee2","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 68 Q 50 82 61 78 Q 67 76 64 70","color":"#e97867","paint":"line","motion":"still","pivot":"bottom"},
+            {"d":"M 18 48 Q 14 54 18 58 Q 22 54 18 48 Z","color":"#9ed2dc","paint":"glass","motion":"rise","pivot":"center"},
+            {"d":"M 82 49 Q 78 55 82 59 Q 86 55 82 49 Z","color":"#9ed2dc","paint":"glass","motion":"rise","pivot":"center"},
+            {"d":"M 30 54 Q 27 59 30 62 Q 33 59 30 54 Z","color":"#d5a4c8","paint":"glass","motion":"rise","pivot":"center"},
+            {"d":"M 70 56 Q 67 61 70 64 Q 73 61 70 56 Z","color":"#d5a4c8","paint":"glass","motion":"rise","pivot":"center"},
+            {"d":"M 24 17 Q 30 12 36 12","color":"#fff0bd","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 64 13 Q 72 15 77 20","color":"#fff0bd","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 40 23 Q 45 19 50 19","color":"#fff0bd","paint":"line","motion":"still","pivot":"center"}
+          ]
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "fall",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "sparse",
+        "action": "雨粒を受ける",
+        "caption": "Passing Rain",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M 17 49 Q 23 28 50 26 Q 77 28 83 49 Q 76 44 69 50 Q 62 44 55 50 Q 50 45 45 50 Q 38 44 31 50 Q 24 44 17 49 Z","color":"#78aeb7","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 17 49 Q 25 45 31 50 Q 38 44 45 50 Q 50 45 55 50 Q 62 44 69 50 Q 76 44 83 49","color":"#d8edf0","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 27 L 50 75","color":"#f2e5ca","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 74 Q 50 84 59 81 Q 64 79 62 74","color":"#e97867","paint":"line","motion":"still","pivot":"bottom"},
+            {"d":"M 29 13 L 26 20","color":"#9ed2dc","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 48 8 L 45 16","color":"#9ed2dc","paint":"line","motion":"rise","pivot":"start"},
+            {"d":"M 68 14 L 65 22","color":"#d5a4c8","paint":"line","motion":"rise","pivot":"start"}
+          ]
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "傘をたたむ",
+        "caption": "After the Shower",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 26 58 Q 32 32 50 22 Q 68 32 74 58 Q 50 65 26 58 Z","color":"#e97867","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M 26 58 Q 50 52 74 58","color":"#f2c45c","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 23 L 50 77","color":"#f5eee2","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M 50 76 Q 50 86 59 82 Q 64 80 62 76","color":"#78aeb7","paint":"line","motion":"still","pivot":"bottom"},
+            {"d":"M 34 42 Q 39 35 44 33","color":"#fff0bd","paint":"line","motion":"breathe","pivot":"center"},
+            {"d":"M 56 33 Q 63 38 66 45","color":"#fff0bd","paint":"line","motion":"breathe","pivot":"center"}
+          ]
+        }
+      },
+      "faq": [
+        {
+          "q": "雨傘を選ぶとき、何を比べればよいですか？",
+          "a": "まず、使う場面を思い浮かべてみてください。通勤や通学で持ち歩くなら携帯のしやすさ、雨風の中で使うことが多いなら開いたときの大きさや持ちやすさなど、自分が重視したい点を決めて比べると選びやすくなります。"
+        },
+        {
+          "q": "傘の大きさを決める目安はありますか？",
+          "a": "一人で使うか、荷物も濡らしたくないかを考え、開いた状態の大きさを確かめるのがおすすめです。持ち歩く場面が多い人は、閉じたときの長さや重さもあわせて見てみましょう。"
+        },
+        {
+          "q": "傘を見に行く前に準備できることは？",
+          "a": "普段使うバッグの大きさや、傘を使うことの多い場面を思い出しておくと、必要なサイズや形を絞れます。気になる点を二つほど決めてから、実物を見比べてみてください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "晴れ待ち",
+      "headline": "雨の日にも\n歩く楽しみを",
+      "lead": "雨粒を受ける傘の縁、閉じた先に残る雫。雨の日の歩き方から、あなたに合う一本を考えます。",
+      "collection": "傘を選ぶ",
+      "intro": "使う場面を思い浮かべながら、形や持ち心地に目を向けてみましょう。",
+      "storyTitle": "雨を受け\n歩き出す",
+      "story": "開いた雨傘の縁を、雨粒が細く伝います。傘の下へ入ると、街の音が少し遠のきます。",
+      "asideTitle": "たたむ手に\n残る雫",
+      "aside": "閉じた雨傘の先で、小さな雫が光ります。手元で留め具をとめると、濡れた布が静かにまとまります。",
+      "contactTitle": "選ぶ準備",
+      "contact": "傘を見に行く前に、よく歩く道や使う場面、持ち歩くバッグを思い浮かべてみてください。大きさ、持ちやすさ、閉じたときの扱いやすさなど、気になる点を決めておくと比べやすくなります。実物を確かめる際は、開閉の動きや手に持った感覚にも目を向けてみましょう。",
+      "footer": "雨の日の道に、気に入った傘と出かけるひとときを。",
+      "items": [
+        {
+          "label": "雨を受ける形",
+          "title": "縁から伝う雨粒",
+          "subtitle": "開いた傘が雨を受け止める",
+          "body": "雨の中で傘を開くと、丸い縁を伝った雫がぽたりと落ちます。荷物を濡らしたくない日には、傘の広がりをどこまで求めるか考える手がかりに。",
+          "meta": "使う場面から大きさを考える",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "手に持つ時間",
+          "title": "柄を握る感覚",
+          "subtitle": "歩くあいだ、手元に残るもの",
+          "body": "駅までの道を歩きながら、柄の太さや握りやすさを確かめる場面を想像してみてください。長く持つ日ほど、手に合うかどうかが選ぶ軸になります。",
+          "meta": "持ち歩く距離を思い返す",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "雨上がりの所作",
+          "title": "留め具をとめる",
+          "subtitle": "閉じた傘をまとめるひと手間",
+          "body": "店先で雨がやんだ帰り道、傘を閉じて留め具をとめます。濡れた布をどう扱いたいかまで考えると、使い終わったあとの姿も選ぶポイントに。",
+          "meta": "閉じたときの扱いやすさ",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "balloon",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "気球の体験ツアー",
+      "name": "空の港",
+      "mainColor": "#031c38",
+      "subColor": "#85f5ef"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M50 8 C36 8 27 20 27 34 C27 45 35 54 43 59 L43 77 L57 77 L57 59 C65 54 73 45 73 34 C73 20 64 8 50 8 Z M43 77 L57 77 L60 86 L40 86 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "空へ浮かぶ",
+        "caption": "First Light",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {"d":"M0 82 Q22 72 42 82 Q66 68 100 79 L100 100 L0 100 Z","color":"#263f59","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M0 91 Q24 84 47 92 Q73 81 100 89 L100 100 L0 100 Z","color":"#182d43","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M9 79 Q19 74 29 79 L29 83 L9 83 Z","color":"#e5a45d","paint":"light","motion":"still","pivot":"center"},
+            {"d":"M69 78 Q78 71 87 78 L87 82 L69 82 Z","color":"#f2bd71","paint":"light","motion":"still","pivot":"center"},
+            {"d":"M50 10 C37 10 29 21 29 34 C29 45 37 53 44 58 L56 58 C63 53 71 45 71 34 C71 21 63 10 50 10 Z","color":"#e76c4c","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M50 11 C40 11 34 20 34 32 L50 35 Z","color":"#f3bc66","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M50 11 C60 11 66 20 66 32 L50 35 Z","color":"#f4e3bd","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M34 32 Q50 36 66 32 L64 43 Q50 48 36 43 Z","color":"#d95843","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M44 58 L46 75 L54 75 L56 58 Z","color":"#e9c891","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M43 74 L57 74 L59 84 L41 84 Z","color":"#85563e","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M44 77 L56 77 L57 83 L43 83 Z","color":"#bd8050","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M50 5 Q52 8 50 11 Q48 8 50 5 Z","color":"#fff0b0","paint":"light","motion":"breathe","pivot":"center"}
+          ]
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "雲をかき分ける",
+        "caption": "Cloud Passage",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M5 76 Q25 68 44 76 Q68 64 95 73 L95 100 L5 100 Z","color":"#304d69","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M16 68 Q22 57 31 66 Q39 58 45 68 Q55 64 58 72 L16 72 Z","color":"#d7e3e5","paint":"glass","motion":"wave","pivot":"center"},
+            {"d":"M54 58 C43 58 37 67 37 77 C37 85 43 90 47 93 L53 93 C57 90 63 85 63 77 C63 67 59 58 54 58 Z","color":"#f0a05e","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M54 59 C47 59 43 66 43 73 L54 75 Z","color":"#f6d184","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M47 93 L53 93 L55 98 L45 98 Z","color":"#795540","paint":"solid","motion":"bob","pivot":"center"},
+            {"d":"M50 58 Q52 53 50 49 Q48 53 50 58 Z","color":"#fff0b4","paint":"light","motion":"rise","pivot":"center"}
+          ]
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "空を見渡す",
+        "caption": "Horizon Line",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M4 67 Q25 60 48 67 Q74 58 96 66 L96 100 L4 100 Z","color":"#314d60","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M4 74 Q28 70 49 74 Q75 68 96 73 L96 100 L4 100 Z","color":"#20394d","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M50 15 C36 15 28 26 28 39 C28 49 36 56 43 61 L57 61 C64 56 72 49 72 39 C72 26 64 15 50 15 Z","color":"#e87554","paint":"solid","motion":"breathe","pivot":"center"},
+            {"d":"M50 16 C41 16 35 25 35 36 L50 39 Z","color":"#f4c36f","paint":"solid","motion":"still","pivot":"center"},
+            {"d":"M43 61 L46 79 L54 79 L57 61 Z","color":"#ecd8b1","paint":"line","motion":"still","pivot":"center"},
+            {"d":"M43 78 L57 78 L59 88 L41 88 Z","color":"#80563e","paint":"solid","motion":"bob","pivot":"center"}
+          ]
+        }
+      },
+      "faq": [
+        {
+          "q": "高いところが少し不安です。",
+          "a": "空の高さや景色の感じ方は人それぞれです。参加を考える際は、気球に乗る体験そのものへの不安や気になる点を整理し、案内されている内容を確認してから検討してください。"
+        },
+        {
+          "q": "服装や持ち物はどう選べばよいですか？",
+          "a": "屋外で過ごす場面を想定し、当日の天候や案内に合わせて選ぶのが目安です。必要な持ち物や服装の指定があるか、参加前に確認しておくと準備しやすくなります。"
+        },
+        {
+          "q": "景色を楽しむなら何を意識するとよいですか？",
+          "a": "遠くの地形、雲の近さ、地上の広がりなど、見たいものを一つ決めておくと空の変化に気づきやすくなります。撮影や持ち込みについては事前の案内に従ってください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "SKY HARBOR",
+      "headline": "風をつかみ\n空へ旅立つ",
+      "lead": "気球が地面を離れる朝、雲の高さから見える景色をたどる体験へ。",
+      "collection": "空の景色",
+      "intro": "浮かび上がる瞬間から、遠い地平を見つけるまで。",
+      "storyTitle": "雲を越えて\n風に乗る",
+      "story": "気球の丸い影が雲の縁をすべり、遠くの地面がゆっくり小さくなる。空の広さに目が慣れると、風の流れまで景色に見えてきます。",
+      "asideTitle": "地平を\n見渡して",
+      "aside": "気球の縁から遠くを眺めると、丘の重なりが淡い色の帯になって続きます。目を凝らすほど、近くの雲と遠い地面の距離が際立ちます。",
+      "contactTitle": "参加前の確認",
+      "contact": "気球の体験を検討するときは、参加できる条件、当日の天候による扱い、集合や服装、持ち物について案内を確認しましょう。高所への不安や移動のことなど、気になる点を書き出しておくと、自分に合う体験か判断しやすくなります。具体的な案内を見ながら、まずは「空から何を見てみたいか」を一つ思い描いてみてください。",
+      "footer": "空の景色や体験の内容は、当日の条件や案内によって異なります。",
+      "items": [
+        {
+          "label": "浮上の一瞬",
+          "title": "地面が遠のく",
+          "subtitle": "かごの縁から見下ろす景色",
+          "body": "気球が地面を離れると、見慣れた道や建物が少しずつ小さく見えてきます。浮かび上がる一瞬を境に、景色の広がり方が変わります。",
+          "meta": "視点の変化を楽しむ",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "雲の近く",
+          "title": "白い縁をたどる",
+          "subtitle": "雲と地上のあいだを眺める",
+          "body": "雲のそばでは、白い輪郭の向こうに地上の色がのぞきます。雲の流れを目で追うと、空を進む感覚がゆっくり深まります。",
+          "meta": "空の近さに注目",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "遠い地平",
+          "title": "丘の重なり",
+          "subtitle": "色の帯になって続く眺め",
+          "body": "遠くの丘は、重なるほど淡い色に変わっていきます。近くの雲と地上を見比べれば、ひとつの景色にある距離の違いを発見できます。",
+          "meta": "遠近を見比べる",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tea",
+    "motif": "breeze",
+    "brief": {
+      "genre": "food",
+      "purpose": "日本茶の茶寮",
+      "name": "朝露茶寮",
+      "mood": "白い和紙に、若葉の緑と飴色の朝日",
+      "mainColor": "#254835",
+      "subColor": "#a67c32",
+      "photoPreference": "no"
+    },
+    "journey": {
+      "enabled": true,
+      "layout": "right",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M45 95 Q48 73 43 56 C21 54 9 37 5 15 Q29 17 42 35 Q45 39 48 50 C48 24 66 10 94 5 Q96 40 62 53 L56 55 Q63 42 73 30 Q50 48 51 69 L53 95 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "scatter",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "若葉を散らす",
+        "caption": "Morning Dew"
+      },
+      "story": {
+        "subject": "leaf",
+        "path": "spiral",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "dense",
+        "action": "湯に触れる",
+        "caption": "Unfurling Leaves"
+      },
+      "aside": {
+        "subject": "petal",
+        "path": "rise",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "full",
+        "action": "香りをなぞる",
+        "caption": "After the Sip"
+      },
+      "faq": [
+        {
+          "q": "日本茶に詳しくなくても大丈夫ですか？",
+          "a": "はい。甘いものがお好きか、すっきり飲みたいか。そんなお話から、その日の茶葉を一緒に選びます。"
+        },
+        {
+          "q": "ひとりで過ごせる席はありますか？",
+          "a": "窓に面した一人席があります。茶葉がひらくあいだ、庭を行き来する小鳥を眺められる席です。"
+        }
+      ]
+    },
+    "content": {
+      "kicker": "ASATSUYU SARYO",
+      "headline": "朝を摘んで、\n一杯に。",
+      "lead": "ひとさじの茶葉に、お湯を三度。同じ急須から、少しずつ違う朝がこぼれます。",
+      "collection": "三煎のしおり",
+      "intro": "湯呑みをひとつ、急須をひとつ。ひと口ごとに、お茶のどこに耳を澄ますかを変えてみます。",
+      "items": [
+        {
+          "label": "First",
+          "title": "舌に、朝露。",
+          "subtitle": "一煎目の甘み",
+          "body": "庭先の葉から、朝露がぽとり。少し冷ました湯を急須に注ぎます。最初のひと口は舌の上に留めて、やわらかな甘みが広がるのを待ちます。",
+          "meta": "湯を少し冷まして",
+          "art": "graphic",
+          "scene": "rain"
+        },
+        {
+          "label": "Second",
+          "title": "緑が立つ。",
+          "subtitle": "二煎目の香り",
+          "body": "茶葉はもう十分にひらいています。少し熱めのお湯を注いで、今度は手早く。湯呑みに顔を寄せると、摘みたての草のような青い香り。",
+          "meta": "湯気に顔を寄せて",
+          "art": "graphic",
+          "scene": "glyph"
+        },
+        {
+          "label": "Third",
+          "title": "風のあと。",
+          "subtitle": "三煎目の余韻",
+          "body": "窓から風が通り抜けます。最後は熱いお湯で、さらりと一杯。お菓子をひとかけ口にしたあと、舌に戻ってくるほのかな渋みまでが三煎目。",
+          "meta": "お菓子をひとかけ",
+          "art": "graphic",
+          "scene": "window"
+        }
+      ],
+      "storyTitle": "湯のなかで、\n葉にかえる。",
+      "story": "針のように細い煎茶を、白い器にひとつまみ。湯を注ぐと、折りたたまれていた緑がゆっくりほどけます。葉脈が一本、朝の光に透けました。",
+      "asideTitle": "ひと口の、\nそのあとに。",
+      "aside": "飲み込んだあと、鼻から静かに息を抜きます。青い草の匂いの奥に、白い花を思わせる甘い香り。空になった湯呑みにも、まだ少し残っています。",
+      "contactTitle": "茶寮のご案内",
+      "contact": "朝の光が差し込む窓辺で、ひとつの急須をゆっくりと。三煎のお茶と季節のお菓子をご用意します。開店は朝8時、最後の一服は午後3時です。",
+      "footer": "朝露茶寮は架空の日本茶店です。お品書きと営業時間は作例です。"
+    }
+  },
+  {
+    "id": "roast-folio",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "自家焙煎珈琲店",
+      "name": "凪の焙煎所",
+      "mainColor": "#ede7d4",
+      "subColor": "#805732"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "left",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 25 34 L 75 34 L 70 72 Q 50 84 30 72 Z M 75 42 Q 91 42 86 58 Q 83 67 71 65 L 70 57 Q 81 60 81 53 Q 82 48 74 49 Z M 38 25 Q 32 18 39 12 L 43 18 Q 39 21 44 25 Z M 52 25 Q 46 18 53 12 L 57 18 Q 53 21 58 25 Z M 25 34 L 75 34 Z",
+      "hero": {
+        "subject": "grain",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "豆を灯す",
+        "caption": "Roast Glow"
+      },
+      "story": {
+        "subject": "coffee",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "珈琲を注ぐ",
+        "caption": "First Pour"
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "紋を浮かべる",
+        "caption": "Quiet Mark"
+      },
+      "faq": [
+        {
+          "q": "初めて選ぶなら、何を手がかりにすればよいですか？",
+          "a": "まずは、苦みや酸味など、飲んでみたい味わいをひとつ思い浮かべてみてください。好みが決まっていなければ、普段の飲み方や気になる風味を手がかりに選ぶと、違いを見つけやすくなります。"
+        },
+        {
+          "q": "豆を選ぶとき、どんなことを聞けばよいですか？",
+          "a": "好みの味わいに加えて、飲み方や使う道具が決まっていれば、そのことも伝えると選ぶ視点が定まります。迷っているときは、気になる二つの違いを尋ねてみてください。"
+        }
+      ],
+      "cover": "coffee"
+    },
+    "content": {
+      "kicker": "NAGI ROASTERY",
+      "headline": "香りが満ちる\n一杯に出会う",
+      "lead": "豆の香りに誘われて、今日の一杯を探す。凪の焙煎所で、味わいの違いをたどります。",
+      "collection": "珈琲の景色",
+      "intro": "一杯の前後にある、豆と湯と香りの小さな発見。",
+      "storyTitle": "湯気の向こう\n一滴の朝",
+      "story": "注がれた珈琲が、カップの底からゆっくり広がる。湯気が立ちのぼり、表面に小さな波紋が幾重にも重なる。",
+      "asideTitle": "凪のしるし\nカップの輪郭",
+      "aside": "凪のしるしが、カップの形をゆっくり浮かび上がらせる。湯気のような線が添わり、輪郭が静かに際立つ。",
+      "contactTitle": "好みを伝える",
+      "contact": "訪れる前に、飲みたい味わいや普段の飲み方を思い浮かべておくと、相談の手がかりになります。豆選びで迷ったら、気になる候補とその違いを確かめながら、自分の一杯を探してみてください。",
+      "footer": "凪の焙煎所。珈琲の景色をお届けします。",
+      "items": [
+        {
+          "label": "朝の窓辺",
+          "title": "光のそばの一杯",
+          "subtitle": "窓辺に置いたカップから、朝の香りが立ちのぼる。",
+          "body": "朝、窓辺でカップを両手に包む。珈琲の香りが届くと、いつもの景色の中に、ひと息つく場所が見つかる。",
+          "meta": "朝のひととき",
+          "scene": "window",
+          "art": "coffee"
+        },
+        {
+          "label": "手のひらの温度",
+          "title": "カップを包む",
+          "subtitle": "指先に伝わる温度が、一口目を待つ時間をつくる。",
+          "body": "カップを手のひらで包むと、温かさが指先へ伝わる。湯気を眺めてひと息待つ、その短い間も珈琲の味わいの一部になる。",
+          "meta": "一口目の前",
+          "scene": "cup",
+          "art": "coffeecup"
+        },
+        {
+          "label": "注ぐ手元",
+          "title": "ミルクの白い線",
+          "subtitle": "ミルクが珈琲に触れ、白い筋がゆっくり広がる。",
+          "body": "ミルクが珈琲の表面に注がれる。白い筋が褐色の中を走り、混ざり合うにつれて、カップの表情が少しずつ変わっていく。",
+          "meta": "混ざり合う瞬間",
+          "scene": "photo",
+          "art": "latte"
+        }
+      ]
+    }
+  },
+  {
+    "id": "roast-poster",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "自家焙煎珈琲店",
+      "name": "凪の焙煎所",
+      "mainColor": "#4c1c29",
+      "subColor": "#ffc371"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "center",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M50 12 C68 18 82 34 80 51 C78 70 61 85 45 88 C27 91 16 75 18 57 C20 39 33 20 50 12 Z M50 19 C39 34 34 48 35 62 C36 73 41 80 48 84Z",
+      "hero": {
+        "subject": "coffee",
+        "path": "fall",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "珈琲を注ぐ",
+        "caption": "First Pour"
+      },
+      "story": {
+        "subject": "grain",
+        "path": "spiral",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "一粒を灯す",
+        "caption": "Roast Seed"
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "trails",
+        "pace": "quick",
+        "density": "full",
+        "action": "紋を巡る",
+        "caption": "Bean Mark"
+      },
+      "faq": [
+        {
+          "q": "珈琲豆を選ぶとき、何を手がかりにすればいいですか？",
+          "a": "まずは苦みや酸味など、好みの味わいから考えてみてください。飲む時間や、合わせたい食べものを思い浮かべるのも選ぶ手がかりになります。"
+        },
+        {
+          "q": "初めてでも、好みをうまく伝えられますか？",
+          "a": "「すっきりした味が好き」「ミルクを入れて飲む」など、普段の飲み方を手がかりにできます。好みが決まっていなくても、気になる味わいを言葉にしてみてください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "NAGI ROASTERY",
+      "headline": "湯気の向こうに\n豆の景色",
+      "lead": "注いだ珈琲の香りをたどり、焙煎で変わる豆の表情と、好みに合う一杯の手がかりを見つける。",
+      "collection": "豆を眺める",
+      "intro": "一粒の変化、挽く音、湯を注ぐ瞬間。珈琲の味わいにつながる手元をたどります。",
+      "storyTitle": "焙煎の\nはじまり",
+      "story": "焙煎機の中で、珈琲豆は熱を受けて少しずつ色づく。香ばしい匂いが立ち、豆の表情が変わっていく。",
+      "asideTitle": "豆の\nかたち",
+      "aside": "珈琲豆の紋が、くるりと向きを変えて輪郭を見せる。中央の筋をたどると、一粒ごとの形の違いに気づく。",
+      "contactTitle": "好みを伝える",
+      "contact": "相談するときは、普段の飲み方をひとつ思い出してみてください。ブラックで飲むか、ミルクを加えるか。苦みと酸味のどちらに惹かれるか。まだ決まっていなくても大丈夫です。気になる味の印象を手がかりに、店頭で選び方を確かめてみてください。",
+      "footer": "凪の焙煎所。珈琲豆と焙煎をめぐる、小さな読みもの。",
+      "items": [
+        {
+          "label": "色づく一粒",
+          "title": "熱を受けて変わる豆",
+          "subtitle": "淡い色から、香ばしい色合いへ",
+          "body": "焙煎機の中で豆が回り、熱を受けて色を深めていく。見慣れた一粒の変化を追うと、香りが生まれるまでの時間が見えてきます。",
+          "meta": "見る手がかり｜色と表面",
+          "scene": "glyph",
+          "art": "graphic"
+        },
+        {
+          "label": "湯のひと筋",
+          "title": "カップに広がる香り",
+          "subtitle": "注ぐ手元から、立ちのぼる湯気へ",
+          "body": "窓辺でカップに湯を注ぐと、表面に小さな波紋が広がる。湯気とともに香りが立ち、飲む前のひとときまで珈琲の一部になります。",
+          "meta": "見る手がかり｜注ぐ瞬間",
+          "scene": "cup",
+          "art": "coffee"
+        },
+        {
+          "label": "挽く音",
+          "title": "粒から粉への変化",
+          "subtitle": "手元に残る、細かな手応え",
+          "body": "珈琲豆を挽くと、硬い粒がさらさらとした粉に変わる。挽き目を見比べれば、同じ豆でも淹れ方に合わせて姿を変えることに気づきます。",
+          "meta": "見る手がかり｜粉の細かさ",
+          "scene": "window",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "roast-immersive",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "自家焙煎珈琲店",
+      "name": "凪の焙煎所",
+      "mainColor": "#ede7d4",
+      "subColor": "#805732"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "center",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 50 8 Q 66 25 79 42 Q 92 60 78 78 Q 64 94 50 92 Q 36 94 22 78 Q 8 60 21 42 Q 34 25 50 8 Z",
+      "hero": {
+        "subject": "grain",
+        "path": "fall",
+        "touch": "scatter",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "豆を散らす",
+        "caption": "Quiet Roast"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "紋をなぞる",
+        "caption": "Roast Mark"
+      },
+      "aside": {
+        "subject": "coffee",
+        "path": "fall",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "珈琲を注ぐ",
+        "caption": "Pouring Calm"
+      },
+      "faq": [
+        {
+          "q": "豆を選ぶとき、何を手がかりにすればよいですか？",
+          "a": "まずは普段の飲み方を思い浮かべてみてください。ブラックで飲むか、ミルクを加えるかなど、好みを伝えると選ぶ視点が定まります。"
+        },
+        {
+          "q": "来店前に決めておくとよいことはありますか？",
+          "a": "飲みたい場面や、気になっている味の印象を一つ考えておくと相談しやすくなります。豆を探しているのか、一杯を楽しみたいのかも整理してみてください。"
+        }
+      ],
+      "cover": "coffee"
+    },
+    "content": {
+      "kicker": "NAGI COFFEE ROASTERY",
+      "headline": "豆がほどける\n凪のひととき",
+      "lead": "焙煎豆の香りをたどり、自分の一杯に合う手がかりを見つける。凪の焙煎所で、珈琲と向き合う時間を。",
+      "collection": "豆と一杯",
+      "intro": "焙煎豆からカップまで。香り、湯気、窓辺の光に目を留めてみてください。",
+      "storyTitle": "焙煎の紋\n豆のかたち",
+      "story": "凪の焙煎所の紋は、丸みのある豆の輪郭を静かに見せます。なぞると線が波紋のように広がり、中心の割れ目が浮かびます。",
+      "asideTitle": "湯気の向こう\n一杯の余白",
+      "aside": "湯気の立つ珈琲カップへ、細い流れが落ちていきます。注ぐほど水面に輪が広がり、立ちのぼる湯気がゆっくり揺れます。",
+      "contactTitle": "好みを整理",
+      "contact": "相談や来店の前に、普段の飲み方や探しているものを思い浮かべてみてください。豆選びなら、ブラックかミルク入りか、どんな時間に飲みたいか。一杯を楽しみたいなら、気になる味わいの印象をひとつ。案内や取扱いについては、来店前に確認できる方法をお確かめください。",
+      "footer": "凪の焙煎所。珈琲のある時間を、静かに。",
+      "items": [
+        {
+          "label": "焙煎豆",
+          "title": "豆の割れ目に、香りの予感",
+          "subtitle": "手のひらにのせた一粒から",
+          "body": "朝の支度の途中、豆を手のひらに取る。中央の割れ目を眺め、香りを確かめると、これから淹れる一杯へ意識が向いていきます。",
+          "meta": "手に取って、香りを確かめる",
+          "scene": "glyph",
+          "art": "graphic"
+        },
+        {
+          "label": "窓辺の一杯",
+          "title": "トーストの隣で湯気が揺れる",
+          "subtitle": "ひと息つく朝の景色",
+          "body": "窓辺に置いた珈琲とトースト。外の光を眺めながらカップを持ち上げると、湯気の向こうに、急いでいた気持ちの区切りが見えてきます。",
+          "meta": "窓辺で過ごす朝のひととき",
+          "scene": "window",
+          "art": "coffee"
+        },
+        {
+          "label": "ミルクの一筋",
+          "title": "白い流れが茶色に重なる",
+          "subtitle": "注ぐ手元に目を留めて",
+          "body": "カップへミルクが細く注がれ、珈琲の表面に白い筋を描く。色が混ざる手前の一瞬を見つめると、一杯の表情が少しずつ変わります。",
+          "meta": "ミルクと珈琲の色の移ろい",
+          "scene": "cup",
+          "art": "latte"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ocean-luna",
+    "motif": "breeze",
+    "brief": {
+      "genre": "other",
+      "purpose": "水族館",
+      "name": "深海水族館 しおの庭",
+      "mainColor": "#031c38",
+      "subColor": "#85f5ef"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "left",
+      "palette": "deep",
+      "meter": "depth",
+      "glyph": "M 8 50 Q 24 30 48 39 Q 65 25 82 39 L 96 29 L 91 50 L 96 71 L 82 61 Q 65 75 48 61 Q 24 70 8 50 Z",
+      "hero": {
+        "subject": "spark",
+        "path": "drift",
+        "touch": "bubbles",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "光を漂わせる",
+        "caption": "Blue Hush"
+      },
+      "story": {
+        "subject": "fish",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "群れを揺らす",
+        "caption": "Passing Current"
+      },
+      "aside": {
+        "subject": "jelly",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "灯りをともす",
+        "caption": "Quiet Lanterns"
+      },
+      "faq": [
+        {
+          "q": "暗い生きものを見分けるには？",
+          "a": "まず全体の輪郭を眺め、次に目やひれ、触手など動く部分を追ってみてください。少し待つと、形の違いや泳ぎ方に気づきやすくなります。"
+        },
+        {
+          "q": "どの展示から見ればよいですか？",
+          "a": "泳ぐ姿を追いたい方は魚の動きから、静かな光や形を見つめたい方はクラゲから始めるのがおすすめです。気になった生きものの前で立ち止まり、動きの変化を見比べてみてください。"
+        },
+        {
+          "q": "見学前に準備することはありますか？",
+          "a": "見たい生きものや気になる動きを一つ決めておくと、展示の中で探す楽しみが生まれます。来館前には、利用に必要な案内を公式の情報でご確認ください。"
+        }
+      ],
+      "cover": "whale"
+    },
+    "content": {
+      "kicker": "SHIO NO NIWA",
+      "headline": "深海にゆく\n光を見つける",
+      "lead": "暗い水に目が慣れるころ、魚の群れが青い光を連れて横切る。深海の生きものが見せる、静かな動きと形をたどります。",
+      "collection": "生きもの図鑑",
+      "intro": "泳ぎの軌跡、透ける輪郭、暗がりに灯る光。生きものごとの違いを、目の前の一瞬から見つけてください。",
+      "storyTitle": "群れの道\n光のゆくえ",
+      "story": "魚群が暗い水の中を横切り、青い光の縁をまといます。波紋に触れると群れがゆるやかに向きを変え、遠ざかる光を追って進みます。",
+      "asideTitle": "浮かぶ灯り\n透けるかたち",
+      "aside": "クラゲが水の中をゆっくり昇り、傘の縁に淡い光をにじませます。灯りをともすと光がふくらみ、透けた輪郭が静かに浮かび上がります。",
+      "contactTitle": "来館前の確認",
+      "contact": "見たい生きものや、気になっている動きをひとつ思い浮かべてからお越しください。館内でどこから見始めるか迷ったら、泳ぐ姿を追うか、光や形をじっくり見るかを手がかりに選べます。来館前には、利用に必要な案内を公式の情報でご確認ください。",
+      "footer": "深さを示す演出は、実際の生息水深を表すものではありません。",
+      "items": [
+        {
+          "label": "赤い傘の縁",
+          "title": "メンダコ",
+          "subtitle": "水底近くを漂う、丸い姿の静かな動き。",
+          "body": "暗い水の中、メンダコが小さな傘を揺らして進みます。丸い輪郭がふっと傾く瞬間を見つけると、ゆっくりした移動にも確かな方向があると気づきます。",
+          "meta": "丸い輪郭と、傘の揺れに注目",
+          "scene": "octopus",
+          "art": "graphic"
+        },
+        {
+          "label": "巻いた殻の線",
+          "title": "オウムガイ",
+          "subtitle": "殻の模様をたどると、奥行きが見えてくる。",
+          "body": "オウムガイが水中で向きを変えると、巻いた殻に光がすべり、一本の線がくっきり浮かびます。模様を目で追えば、殻の奥へ続く形を想像できます。",
+          "meta": "殻に走る線と光の移り変わり",
+          "scene": "nautilus",
+          "art": "graphic"
+        },
+        {
+          "label": "灯りの先",
+          "title": "チョウチンアンコウ",
+          "subtitle": "暗がりに浮かぶ小さな明かりを手がかりに。",
+          "body": "チョウチンアンコウの前で、まず小さな灯りに目を留めてみてください。光の先から輪郭へ視線を移すと、暗い水に隠れていた顔つきが少しずつ現れます。",
+          "meta": "灯りから顔へ視線を移す",
+          "scene": "angler",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ikebana",
+    "motif": "bloom",
+    "brief": {
+      "genre": "other",
+      "purpose": "華道教室",
+      "name": "枝間",
+      "mainColor": "#0d362e",
+      "subColor": "#e2ef91"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "left",
+      "palette": "forest",
+      "meter": "progress",
+      "glyph": "M 50 6 Q 47 18 50 30 Q 40 23 31 20 Q 34 31 48 38 Q 36 37 24 41 Q 35 48 48 46 L 48 72 Q 44 63 37 57 Q 34 67 48 78 L 48 92 L 53 92 L 53 76 Q 62 66 66 56 Q 57 59 53 70 L 53 47 Q 66 48 77 41 Q 65 36 54 39 Q 68 31 70 20 Q 59 24 53 33 Q 55 20 50 6 Z M 50 10 Q 57 14 54 22 Q 50 19 50 10 Z",
+      "hero": {
+        "subject": "flower",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "花をひらく",
+        "caption": "First Bloom"
+      },
+      "story": {
+        "subject": "petal",
+        "path": "drift",
+        "touch": "scatter",
+        "pace": "flow",
+        "density": "full",
+        "action": "花びらを散らす",
+        "caption": "Petal Drift"
+      },
+      "aside": {
+        "subject": "leaf",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "葉に波紋を広げる",
+        "caption": "Leaf Vein"
+      },
+      "faq": [
+        {
+          "q": "花を生けたことがなくても楽しめますか？",
+          "a": "花の名前が分からなくても、枝の向きや花の開き具合を眺めるところから楽しめます。どこに目が留まったかを手がかりにすると、自分の好みも見つけやすくなります。"
+        },
+        {
+          "q": "どんな花材があるか、先に知ることはできますか？",
+          "a": "花材は季節やその日の状況で変わります。気になる花や枝があれば、相談や訪問の前にその名前や写真を用意し、当日の花材について確認するとイメージを共有しやすくなります。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "EDAMA",
+      "headline": "枝の間に\n花がひらく",
+      "lead": "枝の向き、花の高さ、空いた場所。生け花の景色をつくる、小さな選択を見つめます。",
+      "collection": "花の景色",
+      "intro": "枝先から足元まで、花と葉がつくる表情を見比べてみてください。",
+      "storyTitle": "花びらの\nゆく先",
+      "story": "一枚の花びらが枝先でひらき、光を受けてふわりと離れる。ゆっくり散る姿を追うと、花の向きが生ける景色を変えていく。",
+      "asideTitle": "葉脈を\nたどる",
+      "aside": "葉の先に寄ると、細い葉脈が枝へ向かって静かに走る。水面のような波紋が広がり、葉の傾きが生む陰影を浮かび上がらせる。",
+      "contactTitle": "訪問前の確認",
+      "contact": "生け花を初めて見る方は、気になった花や枝の写真、知りたいことをひとつ用意しておくと、相談したい内容がまとまりやすくなります。訪問を考えている場合は、事前に利用できる日時や内容を確認し、ご自身の目的に合うか確かめてください。",
+      "footer": "枝間は、枝と花がつくる景色を楽しむ華道教室です。",
+      "items": [
+        {
+          "label": "枝の先のひらき",
+          "title": "蕾が向く\n窓辺のほう",
+          "subtitle": "花がひらく瞬間を、枝の傾きから見る",
+          "body": "朝の窓辺で枝先に目を留めると、蕾が少しずつ花びらを押し広げる。枝の傾きまで眺めれば、一輪が向いた先に景色の入口が見えてくる。",
+          "meta": "見るところ：花の向きと枝先",
+          "scene": "petals",
+          "art": "graphic"
+        },
+        {
+          "label": "水面に残る輪",
+          "title": "雨粒から\n広がる波紋",
+          "subtitle": "水の輪に、花の輪郭が揺れる",
+          "body": "雨上がり、水を張った器のそばで波紋がひろがる。揺れる水面に花の輪郭が重なり、静かな姿にもわずかな動きがあると気づく。",
+          "meta": "見るところ：水面に映る輪郭",
+          "scene": "rain",
+          "art": "graphic"
+        },
+        {
+          "label": "風を受ける葉",
+          "title": "窓を抜ける\n風の通り道",
+          "subtitle": "葉の揺れが、空いた場所を教える",
+          "body": "窓辺の一枝が風を受け、葉の先だけがかすかに揺れる。揺れが止まると、葉と葉のあいだに残した空間がくっきり見えてくる。",
+          "meta": "見るところ：葉の揺れと余白",
+          "scene": "window",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "vinyl",
+    "motif": "beat",
+    "brief": {
+      "genre": "other",
+      "purpose": "レコード店",
+      "name": "針音",
+      "mainColor": "#231947",
+      "subColor": "#ffb2ec"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "center",
+      "palette": "indigo",
+      "meter": "progress",
+      "glyph": "M 50 4 L 61 15 L 77 10 L 84 26 L 96 34 L 89 50 L 96 66 L 84 74 L 77 90 L 61 85 L 50 96 L 39 85 L 23 90 L 16 74 L 4 66 L 11 50 L 4 34 L 16 26 L 23 10 L 39 15 Z",
+      "hero": {
+        "subject": "vinyl",
+        "path": "wave",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "full",
+        "action": "針を落とす",
+        "caption": "Needle Drop"
+      },
+      "story": {
+        "subject": "note",
+        "path": "rise",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "音符を追う",
+        "caption": "First Notes"
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "spiral",
+        "touch": "glow",
+        "pace": "quick",
+        "density": "dense",
+        "action": "紋を灯す",
+        "caption": "Groove Mark"
+      },
+      "faq": [
+        {
+          "q": "レコードを初めて選ぶとき、何を手がかりにすればいいですか？",
+          "a": "まずは、よく聴く音楽や気になる雰囲気を思い浮かべてみてください。ジャケットの印象、曲名、試聴できるかどうかなど、自分が比べやすい手がかりから選ぶと楽しめます。"
+        },
+        {
+          "q": "聴きたいレコードが決まっていないときは？",
+          "a": "決まった一枚がなくても大丈夫です。好きな音楽のジャンルや、家でどんな時間に聴きたいかを手がかりに、気になるものを見比べてみてください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "SHINON",
+      "headline": "針が触れる\n音がめぐる",
+      "lead": "針先が溝をたどり、盤が回る。ジャケットと音を見比べながら、自分の一枚に出会うレコード店。",
+      "collection": "盤をめぐる",
+      "intro": "ジャケットから、針先から。レコードと出会う三つの入口。",
+      "storyTitle": "針先の\n音を聴く",
+      "story": "音符が一つ、暗い盤面から浮かび上がる。針を進めると軌跡が伸び、音の始まりを目で追えます。",
+      "asideTitle": "溝の奥へ\n目を凝らす",
+      "aside": "盤をかたどった針音の紋が、溝の内側へ寄っていく。ひと筋の光が走り、回転の重なりを浮かび上がらせます。",
+      "contactTitle": "選ぶ準備",
+      "contact": "気になる音楽の名前や、聴きたい場面を一つ思い浮かべてからお越しください。候補があれば、アーティスト名や作品名を控えておくと確認しやすくなります。店頭で選ぶときは、ジャケットの印象や曲目など、比べたい手がかりをもとにお確かめください。",
+      "footer": "針音。盤が回る時間を、どうぞゆっくりお楽しみください。",
+      "items": [
+        {
+          "label": "ジャケットの色",
+          "title": "棚の前で、青い表紙が目に留まる",
+          "subtitle": "まずは絵柄から気配を読む",
+          "body": "棚を眺めていた人の目が、青い表紙で止まる。描かれた景色や文字を手がかりに、知らない一枚へ近づいていく。",
+          "meta": "視点：表紙",
+          "scene": "glyph",
+          "art": "graphic"
+        },
+        {
+          "label": "針先の動き",
+          "title": "溝をたどる針が、音を連れてくる",
+          "subtitle": "回転する盤面に耳を澄ます",
+          "body": "針が盤の溝を進み、かすかな揺れが音になる。音楽を選ぶときは、知っている曲だけでなく、耳に残った音色も手がかりになる。",
+          "meta": "視点：再生",
+          "scene": "sound",
+          "art": "graphic"
+        },
+        {
+          "label": "光の当たり方",
+          "title": "盤の縁に、光が細く走る",
+          "subtitle": "傾けた面に現れる表情",
+          "body": "盤を傾けると、表面に沿って光がすべる。溝の輪が少しずつ姿を変え、手に取った一枚を、表紙とは違う角度から眺められる。",
+          "meta": "視点：表面",
+          "scene": "light",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "planet",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "プラネタリウム",
+      "name": "星を編む夜",
+      "mainColor": "#031c38",
+      "subColor": "#85f5ef"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "immersive",
+      "layout": "center",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M 50 4 C 56 22 78 24 96 50 C 78 56 56 78 50 96 C 44 78 22 56 4 50 C 22 44 44 22 50 4 Z",
+      "hero": {
+        "subject": "planet",
+        "path": "orbit",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "軌道を変える",
+        "caption": "Orbital Shift"
+      },
+      "story": {
+        "subject": "spark",
+        "path": "wave",
+        "touch": "scatter",
+        "pace": "flow",
+        "density": "full",
+        "action": "光を散らす",
+        "caption": "Star Current"
+      },
+      "aside": {
+        "subject": "facet",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "結晶を灯す",
+        "caption": "Quiet Prism"
+      },
+      "faq": [
+        {
+          "q": "星の見え方は季節で変わりますか？",
+          "a": "夜空に見える星の位置は、季節や時刻によって移り変わります。どの星を見たいか決めておくと、眺める手がかりになります。"
+        },
+        {
+          "q": "どんな気持ちで星空を眺めればいいですか？",
+          "a": "星の名前を探す楽しみ方も、光の広がりをゆっくり追う楽しみ方もあります。まず気になった星をひとつ見つけて、そこから周囲へ目を移してみてください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "HOSHI WO AMU YORU",
+      "headline": "星をたどる\n夜をめぐる",
+      "lead": "環を持つ惑星のそばから、星の川の向こうまで。夜空にひそむ光の動きをたどります。",
+      "collection": "星の眺め",
+      "intro": "惑星の巡り、星の流れ、ひと粒の光。目を留める場所を変えて、夜空の表情を見つけてください。",
+      "storyTitle": "星の川を\n渡る夜",
+      "story": "光の粒が星の川となって、ゆるやかに横へ流れる。散らすと星は一度広がり、また流れに戻っていく。",
+      "asideTitle": "ひと粒の\n光を追う",
+      "aside": "光の結晶が暗がりにひとつ浮かび、静かに明るさを増す。灯りが満ちると、角のかたちまで見えてくる。",
+      "contactTitle": "見たい星を決める",
+      "contact": "眺めたい星や惑星があれば、名前をひとつ書き留めておきましょう。決めきれないときは、星の並びを探すか、光の動きを味わうかを考えると、夜空の楽しみ方を選ぶ手がかりになります。",
+      "footer": "星の見え方は、季節や時刻によって変わります。",
+      "items": [
+        {
+          "label": "巡る惑星",
+          "title": "環の向こうで",
+          "subtitle": "惑星と衛星の距離",
+          "body": "環を持つ惑星のそばで、小さな衛星が巡る。軌道を追っていると、広い夜空の中にも確かなリズムが見えてきます。",
+          "meta": "見る手がかり：巡る道筋",
+          "scene": "orbit",
+          "art": "graphic"
+        },
+        {
+          "label": "星の流れ",
+          "title": "川面のような星",
+          "subtitle": "散って戻る光",
+          "body": "星空を横切る光の流れを目で追うと、密かな動きが浮かびます。ひと粒を目印にすれば、流れの向きも見つけやすくなります。",
+          "meta": "見る手がかり：流れる向き",
+          "scene": "glyph",
+          "art": "graphic"
+        },
+        {
+          "label": "舞台の光",
+          "title": "暗がりに浮かぶ",
+          "subtitle": "光が照らす輪郭",
+          "body": "暗がりに差す光が、空のひとかけらをそっと照らす。明るい場所から離れた星に目を移すと、見過ごしていた光が姿を現します。",
+          "meta": "見る手がかり：明暗の差",
+          "scene": "light",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "books",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "古書店",
+      "name": "夜と栞",
+      "mainColor": "#231947",
+      "subColor": "#ffb2ec"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "left",
+      "palette": "indigo",
+      "meter": "progress",
+      "glyph": "M 50 6 L 80 18 L 94 50 L 80 82 L 50 94 L 20 82 L 6 50 L 20 18 Z",
+      "hero": {
+        "subject": "book",
+        "path": "fall",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "ページをめくる",
+        "caption": "Night Bookmark"
+      },
+      "story": {
+        "subject": "spark",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "flow",
+        "density": "full",
+        "action": "灯りを追う",
+        "caption": "Reading Light"
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "紋をなぞる",
+        "caption": "Bookplate Mark"
+      },
+      "faq": [
+        {
+          "q": "読みたい本が決まっていなくても楽しめますか？",
+          "a": "題名や著者が決まっていないときは、気になる時代や、読みたい気分を手がかりに選んでみてください。背表紙を眺め、心に留まった一冊からひらく楽しみもあります。"
+        },
+        {
+          "q": "本を選ぶとき、どこから見ればよいですか？",
+          "a": "まずは表紙や題名から気になった本を一冊手に取り、最初の数行を読んでみてください。言葉の調子や読み進めたい気分が、自分に合うかを確かめる手がかりになります。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "Yoru to Shiori",
+      "headline": "夜にひらく\n本と出会う",
+      "lead": "背表紙をたどり、一行に足を止める。夜と栞で、まだ知らない物語の入口を探してみませんか。",
+      "collection": "本との出会い",
+      "intro": "表紙の気配から、ページの奥へ。読む前と読み始めの小さな発見を集めました。",
+      "storyTitle": "灯りを追って\n一行の先へ",
+      "story": "一冊を開くと、文字のそばに小さな光が浮かぶ。目で追ううちに、静かな行間から次の景色が見えてくる。",
+      "asideTitle": "栞のしるし\n本のかたち",
+      "aside": "夜と栞の紋が、ゆっくりと輪を描いて広がる。角のある輪郭をたどると、本をひらく前の静けさが残る。",
+      "contactTitle": "選ぶ準備",
+      "contact": "訪れる前に、読みたい気分をひとつ思い浮かべてみてください。短い物語を探すのか、じっくり読みたいのか。好きな時代や、最近心に残った本があれば、それも選ぶ手がかりになります。店について確認したいことがある場合は、公開されている案内をご確認ください。",
+      "footer": "本との出会い方は人それぞれ。気になる一冊から、ゆっくりページをひらいてください。",
+      "items": [
+        {
+          "label": "表紙の気配",
+          "title": "閉じた表紙に、まだ知らない夜を見つける",
+          "subtitle": "棚の前で背表紙をたどり、目に留まった一冊を手に取る。",
+          "body": "表紙を眺めていた人が本をひらくと、紙の手触りとともに、題名だけでは見えなかった物語の調子が立ち上がります。",
+          "meta": "最初の手がかりは、目に留まった装丁。",
+          "scene": "glyph",
+          "art": "graphic"
+        },
+        {
+          "label": "時計の針",
+          "title": "ページを追ううち、時計の針が先へ進む",
+          "subtitle": "机で一章を読むあいだ、物語の時間と自分の時間が重なる。",
+          "body": "読みかけの本を開いた人のそばで、時計の針がひと目盛り進む。章の終わりに顔を上げると、さっきとは違う時刻が待っています。",
+          "meta": "読む前と後に、時刻を見比べて。",
+          "scene": "clock",
+          "art": "graphic"
+        },
+        {
+          "label": "窓辺の風",
+          "title": "窓から届く風が、しおりの位置を揺らす",
+          "subtitle": "ひと息ついて窓辺へ。読みかけの場所をそっと確かめる。",
+          "body": "窓辺で本を閉じた人が、しおりを挟み直す。通り抜ける風に紙がかすかに鳴り、次に読む一行を思い出させます。",
+          "meta": "ページの続きは、栞の位置から。",
+          "scene": "window",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bread",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "天然酵母のパン屋",
+      "name": "麦の窓",
+      "mainColor": "#4c1c29",
+      "subColor": "#ffc371"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "left",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M 50 8 C 68 20 84 38 88 56 L 82 78 Q 50 96 18 78 L 12 56 C 16 38 32 20 50 8 Z",
+      "hero": {
+        "subject": "bread",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "焼きたてを割る",
+        "caption": "Warm Crumb"
+      },
+      "story": {
+        "subject": "grain",
+        "path": "wave",
+        "touch": "scatter",
+        "pace": "flow",
+        "density": "full",
+        "action": "粒をひらく",
+        "caption": "From Grain"
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "spiral",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "紋をたどる",
+        "caption": "麦のかたち"
+      },
+      "faq": [
+        {
+          "q": "天然酵母のパンは、どこを見て選べばいいですか？",
+          "a": "まずは食べる場面を思い浮かべてみてください。食事に合わせるなら味や食感、軽く食べたいなら大きさなど、自分が大切にしたい点を決めると選びやすくなります。"
+        },
+        {
+          "q": "初めて行くとき、決めておくとよいことは？",
+          "a": "食べる人数や用途、好みの食感を考えておくと相談しやすくなります。気になるパンがある場合は、店頭でその日の内容を確かめてください。"
+        }
+      ],
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "MUGI NO MADO",
+      "headline": "麦の香り\n手のひらへ",
+      "lead": "焼きたてのパンを割ると、湯気とともに現れる気泡。麦から生地へ、手の中で変わる姿をたどります。",
+      "collection": "パンを選ぶ",
+      "intro": "食べる場面を思い浮かべながら、香りや食感、切り口に目を向けてみましょう。",
+      "storyTitle": "粒から生地へ\n手の中の変化",
+      "story": "一粒の麦が挽かれて粉になり、水と合わさって生地へ。手で押すたび、さらりとした粒の姿が、まとまる感触に変わります。",
+      "asideTitle": "麦の紋を\n近くで見る",
+      "aside": "麦の穂をかたどった紋が、線の先までゆっくり姿を見せます。粒が並ぶ輪郭をたどると、パンへ続く麦のかたちが浮かびます。",
+      "contactTitle": "選ぶ準備",
+      "contact": "食べる人数や合わせたい料理、好みの食感を考えておくと、パンを選ぶときの手がかりになります。気になる種類やその日の内容は、訪れる際に店頭でお確かめください。",
+      "footer": "麦の窓は、天然酵母のパン屋を題材にした架空のブランドです。",
+      "items": [
+        {
+          "label": "切り口の気泡",
+          "title": "穴の並びを\n見つける",
+          "subtitle": "断面にあらわれる、生地の表情。",
+          "body": "パンを切ると、断面に大小の気泡があらわれます。ひとつずつ眺めると、同じ生地の中にも異なる空間があり、ひと口目の食感を想像できます。",
+          "meta": "見るところ｜断面の気泡",
+          "scene": "glyph",
+          "art": "graphic"
+        },
+        {
+          "label": "食事に添える",
+          "title": "皿のとなりで\n味わう",
+          "subtitle": "料理と一緒に食べるときの、合わせ方。",
+          "body": "食卓でパンを皿のそばに置き、料理と交互にひと口。味の濃さや食感との組み合わせに目を向けると、食事に合うパンの選び方が見えてきます。",
+          "meta": "考えること｜料理との相性",
+          "scene": "window",
+          "art": "graphic"
+        },
+        {
+          "label": "焼き色の表情",
+          "title": "耳の色から\nたどる",
+          "subtitle": "表面の色と手触りに注目。",
+          "body": "明るいところでパンの耳を眺め、表面にそっと触れてみます。焼き色の濃淡や歯切れの違いを手がかりに、好みの食感を探せます。",
+          "meta": "注目点｜表面の色と感触",
+          "scene": "light",
+          "art": "graphic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pottery-fold",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "陶芸教室",
+      "name": "手と土",
+      "mainColor": "#432313",
+      "subColor": "#f9ab91"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "stack",
+      "layout": "right",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M50 7 C63 7 72 13 73 25 L78 72 Q78 84 66 88 Q50 94 34 88 Q22 84 22 72 L27 25 C28 13 37 7 50 7 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "ripple",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "鉢を立ち上げる",
+        "caption": "Turning Clay",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {
+              "d": "M16 76 L84 76 L90 84 Q50 91 10 84 Z",
+              "color": "#304452",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M10 83 Q50 92 90 83 L88 87 Q50 97 12 87 Z",
+              "color": "#78838a",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M44 71 L56 71 L58 79 L42 79 Z",
+              "color": "#a96542",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M40 68 Q50 71 60 68 L57 76 Q50 78 43 76 Z",
+              "color": "#356d70",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M29 34 Q33 53 39 69 Q50 74 61 69 Q67 53 71 34 Q50 40 29 34 Z",
+              "color": "#277d7d",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M29 34 Q50 40 71 34 Q66 44 50 45 Q34 44 29 34 Z",
+              "color": "#174c50",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M27 33 Q50 40 73 33 L70 29 Q50 35 30 29 Z",
+              "color": "#74b3a5",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M30 29 Q50 35 70 29",
+              "color": "#d5c29a",
+              "paint": "line",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M34 49 Q50 53 66 49 M37 58 Q50 61 63 58",
+              "color": "#a8d4c2",
+              "paint": "line",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M36 43 Q39 51 40 57 M62 46 Q60 53 59 57",
+              "color": "#d1eee0",
+              "paint": "light",
+              "motion": "breathe",
+              "pivot": "center",
+              "press": "expand"
+            }
+          ],
+          "gesture": "lift",
+          "alt": "ろくろの中央に載った、口が広く胴がすぼまる青緑の鉢"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "full",
+        "action": "粘土帯を重ねる",
+        "caption": "Coil by Coil",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {
+              "d": "M27 51 Q50 57 73 51 L69 73 Q50 82 31 73 Z",
+              "color": "#a85f48",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M30 51 Q50 56 70 51 L67 58 Q50 63 33 58 Z",
+              "color": "#633d36",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M22 49 Q50 58 78 49 L75 54 Q50 64 25 54 Z",
+              "color": "#e0a47a",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M26 60 Q50 69 74 60 L72 65 Q50 75 28 65 Z",
+              "color": "#d88b68",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M30 70 Q50 78 70 70 L68 75 Q50 84 32 75 Z",
+              "color": "#c77b5d",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M27 57 Q50 66 73 57 M30 67 Q50 76 70 67",
+              "color": "#f1bd91",
+              "paint": "line",
+              "motion": "trace",
+              "pivot": "center",
+              "press": "trace"
+            },
+            {
+              "d": "M17 53 Q20 47 25 50 L29 56 Q25 60 19 58 Z",
+              "color": "#efc394",
+              "paint": "solid",
+              "motion": "swing",
+              "pivot": [
+                25,
+                55
+              ],
+              "press": "right"
+            }
+          ],
+          "gesture": "assemble",
+          "alt": "口広の粘土器に、土ひもを段々に重ねて指でなじませる"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "高台を削る",
+        "caption": "A Quiet Foot",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {
+              "d": "M25 27 Q30 48 37 70 Q50 76 63 70 Q70 48 75 27 Q50 34 25 27 Z",
+              "color": "#b96b50",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M25 27 Q50 34 75 27 Q68 38 50 39 Q32 38 25 27 Z",
+              "color": "#78483b",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M23 27 Q50 35 77 27 L74 22 Q50 29 26 22 Z",
+              "color": "#e3ae7f",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M39 68 Q50 72 61 68 L59 78 Q50 81 41 78 Z",
+              "color": "#d08a67",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                72
+              ],
+              "press": "wheel"
+            },
+            {
+              "d": "M8 83 L50 63 L54 68 L12 89 Z",
+              "color": "#9b6844",
+              "paint": "solid",
+              "motion": "swing",
+              "pivot": [
+                48,
+                66
+              ],
+              "press": "right"
+            },
+            {
+              "d": "M47 65 Q50 56 60 55 Q64 57 59 66 L53 71 Z",
+              "color": "#d5c49a",
+              "paint": "solid",
+              "motion": "swing",
+              "pivot": [
+                48,
+                66
+              ],
+              "press": "right"
+            },
+            {
+              "d": "M41 69 Q50 72 59 69",
+              "color": "#f0c298",
+              "paint": "line",
+              "motion": "trace",
+              "pivot": [
+                50,
+                70
+              ],
+              "press": "trace"
+            }
+          ],
+          "gesture": "shine",
+          "alt": "裏返した鉢の底を木べらで削り、高台の形を整える"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてでも器を作れますか？",
+          "a": "まずは、ろくろで形を広げるか、粘土を重ねる手びねりにするかを考えてみてください。どちらの方法を体験できるかは、申し込み前に教室へご確認ください。"
+        },
+        {
+          "q": "服装や持ち物は何を準備すればよいですか？",
+          "a": "土がついても差し支えない服装を選び、爪は短めに整えておくと手元を動かしやすくなります。道具や持ち物の指定がある場合は、教室の案内に合わせてください。"
+        }
+      ],
+      "instrument": "fold",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "手と土",
+      "headline": "土を立てる\n手で見つける",
+      "lead": "ろくろの上で土が器へ変わる瞬間から、手びねりや高台削りの手応えまで。作り方の違いをたどります。",
+      "collection": "作り方を選ぶ",
+      "intro": "ろくろ、手びねり、削り。手の動きで変わる器づくりを見比べます。",
+      "storyTitle": "帯を重ねて\n器をつくる",
+      "story": "土をひも状にのばし、器の縁へ一段ずつ重ねます。指で継ぎ目をなじませると、積み上げた跡が器の表情になります。",
+      "asideTitle": "底を整えて\n器を仕上げる",
+      "aside": "器を裏返し、底に残す部分を見極めて削ると、高台の形が現れます。削りくずの手応えから、土の乾き具合にも気づけます。",
+      "contactTitle": "体験を考える",
+      "contact": "ろくろの回転に惹かれるか、粘土を重ねる手仕事に惹かれるか。気になる作り方を一つ決め、教室の案内で体験できる内容や準備を確かめてみてください。",
+      "footer": "土に触れる時間が、いつもの器を眺める目も変えてくれます。",
+      "items": [
+        {
+          "label": "ろくろ",
+          "title": "回転に合わせて土を引き上げる",
+          "subtitle": "形の変化を手の中心で追う",
+          "body": "ろくろの回転と指の圧がそろうと、土の塊が少しずつ器の胴へ変わります。口を広げるか、胴をふくらませるかで、同じ土から違う表情が生まれます。",
+          "meta": "形を整える動きに注目",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "手びねり",
+          "title": "粘土を重ねて器を育てる",
+          "subtitle": "積み目をなじませる指先",
+          "body": "ひも状にした粘土を底のまわりへ重ね、指で継ぎ目をつなぎます。段を残せば手仕事らしさが際立ち、丁寧になじませれば輪郭がなめらかになります。",
+          "meta": "積む順と継ぎ目を見る",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "高台削り",
+          "title": "器の裏に足をつくる",
+          "subtitle": "残す土を見極める仕上げ",
+          "body": "器の底を削ると、置いたときに支える高台が現れます。削る量によって底の厚みや持ち上げたときの印象が変わるため、器を裏返すと作り手の工夫に出会えます。",
+          "meta": "底から使い心地を考える",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "器のどこに惹かれる？",
+        "steps": [
+          {
+            "label": "口縁",
+            "title": "手の跡が残る",
+            "body": "縁を指でゆっくり押し広げると、厚みのわずかな違いが口当たりや姿の印象を左右します。"
+          },
+          {
+            "label": "胴",
+            "title": "土が立つ形",
+            "body": "ろくろの上で土を中心に寄せ、上へ引き上げる動きを思い浮かべると、器の高さとふくらみの関係が見えてきます。"
+          },
+          {
+            "label": "高台",
+            "title": "底に現れる工夫",
+            "body": "器を裏返して底の形を見ると、置いたときの安定感や、器を持ち上げる指のかかり方にも目が向きます。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "camp-dial",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "森のキャンプ場",
+      "name": "ひとつ火",
+      "mainColor": "#134333",
+      "subColor": "#f9b891"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "cinema",
+      "layout": "left",
+      "palette": "forest",
+      "meter": "progress",
+      "glyph": "M50 8 C43 20 30 29 35 43 C24 38 17 49 21 60 C26 73 39 78 50 76 C65 77 79 67 78 54 C77 43 68 37 65 27 C58 33 57 40 58 45 C49 39 55 25 50 8 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "scatter",
+        "pace": "flow",
+        "density": "full",
+        "action": "火を灯す",
+        "caption": "First Flame",
+        "artwork": {
+          "effect": "burst",
+          "layers": [
+            {
+              "d": "M5 47 L12 30 L18 44 L26 22 L34 46 L43 28 L50 46 L60 25 L68 45 L78 23 L86 46 L94 30 L98 50 Z",
+              "color": "#24483c",
+              "paint": "solid",
+              "motion": "breathe",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M8 25 Q18 15 28 22 Q36 13 44 22 M61 20 Q72 12 82 19 Q90 13 96 21",
+              "color": "#66845d",
+              "paint": "line",
+              "motion": "wave",
+              "pivot": "center",
+              "press": "trace"
+            },
+            {
+              "d": "M23 76 Q29 68 36 73 L39 81 Q31 84 24 81 Z M63 74 Q71 67 78 73 L81 81 Q71 84 64 81 Z",
+              "color": "#68776d",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M27 75 L39 59 Q43 57 46 61 L34 79 Z",
+              "color": "#765039",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M71 76 L59 59 Q56 57 52 61 L64 80 Z",
+              "color": "#98613b",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M36 67 L40 63 M62 68 L58 64",
+              "color": "#d09a5d",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "trace"
+            },
+            {
+              "d": "M50 69 C39 66 38 57 43 49 C46 44 48 40 47 34 C57 41 57 48 55 52 C63 48 63 41 62 38 C72 49 69 61 63 66 C60 69 55 70 50 69 Z",
+              "color": "#e87936",
+              "paint": "solid",
+              "motion": "wave",
+              "pivot": [
+                50,
+                68
+              ],
+              "press": "up"
+            },
+            {
+              "d": "M51 66 C45 63 47 57 50 53 C51 51 52 48 51 46 C58 51 60 57 57 62 C56 65 54 66 51 66 Z",
+              "color": "#ffd16b",
+              "paint": "solid",
+              "motion": "breathe",
+              "pivot": [
+                51,
+                65
+              ],
+              "press": "expand"
+            },
+            {
+              "d": "M39 45 C37 43 38 40 40 38 M65 36 C63 34 64 31 66 29 M47 27 C45 25 46 22 48 20",
+              "color": "#ffd77d",
+              "paint": "light",
+              "motion": "rise",
+              "pivot": "start",
+              "press": "trace"
+            },
+            {
+              "d": "M35 42 C33 40 34 38 36 37 M69 31 C67 29 68 27 70 26",
+              "color": "#f6a34e",
+              "paint": "light",
+              "motion": "rise",
+              "pivot": "start",
+              "press": "trace"
+            }
+          ],
+          "gesture": "shine",
+          "alt": "交差した薪の上で橙と金の炎が揺れる焚き火"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "ケトルを持ち上げる",
+        "caption": "Kettle Song",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {
+              "d": "M51 19 C43 14 47 8 53 7 M61 23 C68 18 64 13 60 11",
+              "color": "#c8dbc0",
+              "paint": "line",
+              "motion": "rise",
+              "pivot": "start",
+              "press": "trace"
+            },
+            {
+              "d": "M49 29 Q54 24 59 29 L58 32 L50 32 Z",
+              "color": "#c59a60",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M35 43 Q25 39 15 43 L7 49 Q19 46 34 51 Z",
+              "color": "#283b36",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M34 42 Q34 34 43 33 L63 33 Q73 37 74 49 L72 68 Q68 76 53 77 Q38 76 33 68 Z",
+              "color": "#253b36",
+              "paint": "metal",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M39 42 Q53 37 68 42",
+              "color": "#d3aa6b",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "trace"
+            },
+            {
+              "d": "M64 39 C83 34 87 46 82 61 C80 68 76 70 72 68",
+              "color": "#a87848",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M36 78 Q53 74 72 78",
+              "color": "#e79a45",
+              "paint": "light",
+              "motion": "breathe",
+              "pivot": "center",
+              "press": "expand"
+            }
+          ],
+          "gesture": "lift",
+          "alt": "黒いケトルから湯気が立ち、細い注ぎ口が左へ伸びる"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "quick",
+        "density": "full",
+        "action": "道標を回す",
+        "caption": "Fork in Woods",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {
+              "d": "M45 22 Q50 20 55 22 L57 84 Q50 88 43 84 Z",
+              "color": "#536c4b",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M45 25 L48 24 L49 83 L45 84 Z",
+              "color": "#8a9a66",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M49 31 L77 31 L77 25 L91 38 L77 51 L77 45 L49 45 Z",
+              "color": "#c99a59",
+              "paint": "solid",
+              "motion": "turn",
+              "pivot": [
+                50,
+                38
+              ],
+              "press": "right"
+            },
+            {
+              "d": "M49 48 L23 48 L23 42 L9 55 L23 68 L23 62 L49 62 Z",
+              "color": "#b77c43",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M49 65 L72 65 L72 59 L87 72 L72 85 L72 79 L49 79 Z",
+              "color": "#d9b477",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M49 31 L77 31 L77 25 L91 38 L77 51 L77 45 L49 45 Z M49 48 L23 48 L23 42 L9 55 L23 68 L23 62 L49 62 Z M49 65 L72 65 L72 59 L87 72 L72 85 L72 79 L49 79 Z",
+              "color": "#704d32",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            },
+            {
+              "d": "M55 35 L72 35 M28 53 L44 53 M55 69 L68 69",
+              "color": "#f0d49c",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "hold"
+            }
+          ],
+          "gesture": "spin",
+          "alt": "太い苔色の幹に三枚の矢印板が異なる方向を向いて重なる道標"
+        }
+      },
+      "faq": [
+        {
+          "q": "キャンプが初めてでも楽しめますか？",
+          "a": "まずは焚き火を眺めたり、ケトルで湯を沸かしたり、ひとつの動作から始めてみてください。森で過ごす時間に合わせて、無理のない順番を選べます。"
+        },
+        {
+          "q": "何を持っていくか迷ったら？",
+          "a": "過ごす時間と季節を基準に、必要な衣類や雨具、飲み物などを考えると選びやすくなります。火の扱い方や利用条件は、出発前にキャンプ場の案内でご確認ください。"
+        }
+      ],
+      "instrument": "dial",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "Forest Camping",
+      "headline": "火を囲む夜\n森が目覚める",
+      "lead": "薪の炎を囲む夜から、湯気の立つ朝へ。森の時間に合わせて、ひとつずつ過ごし方を見つけます。",
+      "collection": "過ごし方",
+      "intro": "焚き火、朝の湯沸かし、森の小道。気分に合わせて一日の場面を選べます。",
+      "storyTitle": "湯気の向こう\n朝が動き出す",
+      "story": "冷えた森の朝、ケトルの湯が沸く音を聞きながら、火のそばで一杯の支度を。湯気が流れる先まで、静かな時間が続きます。",
+      "asideTitle": "分かれ道で\n足を止める",
+      "aside": "森の小道が二手に分かれたら、道標の向きをたどって次の景色を選びます。急がず歩けば、鳥の声や葉ずれが道の手がかりに。",
+      "contactTitle": "行き方を決める",
+      "contact": "焚き火を囲む夜にするか、朝の森を歩くか。過ごしたい時間を一つ決めて、季節に合う服装と必要な持ち物を整えてみてください。",
+      "footer": "森の火を囲む時間は、周囲の環境と安全への配慮とともに。利用前に現地の案内をご確認ください。",
+      "items": [
+        {
+          "label": "夜を囲む",
+          "title": "薪の炎を眺める夜",
+          "subtitle": "火のそばで、話す時間も黙る時間も",
+          "body": "夕暮れに焚き火のそばへ腰を下ろし、揺れる炎を眺める。薪が燃える音を聞きながら過ごせば、話の途切れた間まで心地よい夜の一部になります。",
+          "meta": "夜の過ごし方",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "朝を淹れる",
+          "title": "湯気を待つ森の朝",
+          "subtitle": "一杯の支度から、ゆっくり始める",
+          "body": "朝の冷気のなかでケトルを火にかけ、湯が沸く音を待つ。湯気の立つ一杯を手にすれば、歩き出す前の短い休息が、森の朝を覚えておく時間になります。",
+          "meta": "朝の支度",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "道を選ぶ",
+          "title": "木立の先へ歩く",
+          "subtitle": "分かれ道で、次の景色を選ぶ",
+          "body": "森の小道が分かれる場所で道標を見て、歩く先を決める。足元の土や葉の感触を確かめながら進むと、同じ森でも曲がる先ごとに違う気配に出会えます。",
+          "meta": "森の散策",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "火の時間を選ぶなら？",
+        "steps": [
+          {
+            "label": "熾火",
+            "title": "じっくり温める",
+            "body": "火が落ち着いた頃を思い浮かべ、ゆっくり過ごす支度を。炎の勢いより、長く火のそばにいたい夜に向きます。"
+          },
+          {
+            "label": "炎",
+            "title": "手をかざして休む",
+            "body": "薪が燃える時間を中心に予定を組み、火のそばで一息。夕暮れから夜へ移る森の気配を、腰を落ち着けて味わえます。"
+          },
+          {
+            "label": "朝火",
+            "title": "湯を沸かして出発",
+            "body": "朝の一杯を先に決め、湯を沸かす時間を歩き出す目安に。冷たい空気のなか、森の小道へ気持ちよく踏み出せます。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "records-reel",
+    "motif": "beat",
+    "brief": {
+      "genre": "other",
+      "purpose": "レコード店",
+      "name": "針音",
+      "mainColor": "#4c1c29",
+      "subColor": "#ffc371"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "poster",
+      "layout": "center",
+      "palette": "ember",
+      "meter": "progress",
+      "glyph": "M 50 8 C 73 8 92 27 92 50 C 92 73 73 92 50 92 C 27 92 8 73 8 50 C 8 27 27 8 50 8 Z",
+      "hero": {
+        "subject": "vinyl",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "full",
+        "action": "針を落とす",
+        "caption": "First Groove"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "針を進める",
+        "caption": "Needle Trace",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {
+              "d": "M15 50 C15 30 30 15 50 15 C70 15 85 30 85 50 C85 70 70 85 50 85 C30 85 15 70 15 50 Z",
+              "color": "#20283a",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M17 50 C17 32 32 17 50 17 C68 17 83 32 83 50 C83 68 68 83 50 83 C32 83 17 68 17 50 Z",
+              "color": "#8792a1",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M20 50 C20 33 33 20 50 20 C67 20 80 33 80 50 C80 67 67 80 50 80 C33 80 20 67 20 50 Z",
+              "color": "#111827",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M27 50 C27 37 37 27 50 27 C63 27 73 37 73 50 C73 63 63 73 50 73 C37 73 27 63 27 50 Z M32 50 C32 40 40 32 50 32 C60 32 68 40 68 50 C68 60 60 68 50 68 C40 68 32 60 32 50 Z M37 50 C37 43 43 37 50 37 C57 37 63 43 63 50 C63 57 57 63 50 63 C43 63 37 57 37 50 Z",
+              "color": "#778498",
+              "paint": "line",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M41 50 C41 45 45 41 50 41 C55 41 59 45 59 50 C59 55 55 59 50 59 C45 59 41 55 41 50 Z",
+              "color": "#ed9e53",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "center",
+              "press": "down"
+            },
+            {
+              "d": "M78 20 C74 27 70 34 67 41 C65 46 62 49 58 51 L55 48 C60 45 62 42 64 37 C67 30 70 24 73 18 Z",
+              "color": "#d6d4cc",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                78,
+                20
+              ],
+              "press": "right"
+            },
+            {
+              "d": "M55 48 L59 51 L52 56 Z",
+              "color": "#f3bd60",
+              "paint": "metal",
+              "motion": "turn",
+              "pivot": [
+                78,
+                20
+              ],
+              "press": "right"
+            }
+          ],
+          "gesture": "travel",
+          "alt": "黒い溝のあるレコードに、銀色のアームと針が触れる。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "盤を引き出す",
+        "caption": "Sleeve Choice",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {
+              "d": "M 17 12 L 76 12 L 76 88 L 17 88 Z",
+              "color": "#283955",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "start",
+              "press": "hold"
+            },
+            {
+              "d": "M 17 12 L 24 16 L 24 91 L 17 88 Z",
+              "color": "#d7814d",
+              "paint": "solid",
+              "motion": "still",
+              "pivot": "start",
+              "press": "hold"
+            },
+            {
+              "d": "M 38 24 C 56 24 71 39 71 57 C 71 75 56 90 38 90 C 20 90 8 75 8 57 C 8 39 20 24 38 24 Z",
+              "color": "#242d3c",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "bottom",
+              "press": "up"
+            },
+            {
+              "d": "M 38 31 C 52 31 64 43 64 57 C 64 71 52 83 38 83 C 24 83 15 71 15 57 C 15 43 24 31 38 31 Z",
+              "color": "#c88c5e",
+              "paint": "line",
+              "motion": "breathe",
+              "pivot": "center",
+              "press": "expand"
+            },
+            {
+              "d": "M 33 52 C 33 49 35 47 38 47 C 41 47 43 49 43 52 C 43 55 41 57 38 57 C 35 57 33 55 33 52 Z",
+              "color": "#e7c477",
+              "paint": "solid",
+              "motion": "rise",
+              "pivot": "center",
+              "press": "up"
+            }
+          ],
+          "gesture": "lift",
+          "alt": "紺色のレコードジャケットから金色の盤を引き出す"
+        }
+      },
+      "faq": [
+        {
+          "q": "レコードを初めて選ぶなら、何を手がかりにすればいいですか？",
+          "a": "まずは好きな音楽のジャンルや、聴きたい場面を手がかりにしてみてください。軽やかな時間にしたいのか、腰を据えて聴きたいのかを決めると、候補を比べやすくなります。"
+        },
+        {
+          "q": "プレーヤーを持っていなくても楽しめますか？",
+          "a": "レコードはプレーヤーで再生する音楽メディアです。聴くために必要な機材がそろっているか確認してから選ぶと安心です。ジャケットや盤そのものに惹かれる一枚を探す楽しみもあります。"
+        }
+      ],
+      "instrument": "reel",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "RECORD SHOP",
+      "headline": "針が触れる\n音が巡る",
+      "lead": "針が溝に触れ、静けさの中から音が立つ。針音で、いま聴きたい一枚を探しませんか。",
+      "collection": "盤を選ぶ",
+      "intro": "気分と聴く場面を手がかりに、盤との出会いを楽しんでください。",
+      "storyTitle": "溝をたどる\n音の手触り",
+      "story": "針が溝を追うあいだ、レコードの表面から細かな音が立ち上がります。気になる一枚は、まず針が盤に触れる瞬間から聴いてみてください。",
+      "asideTitle": "棚から選ぶ\n一枚を迎える",
+      "aside": "ジャケットを手に取ると、棚の中の一枚が今日の気分に近づきます。まずは惹かれた表紙を選び、盤を取り出すところから始めてください。",
+      "contactTitle": "選び方の手がかり",
+      "contact": "気になるジャンルと、聴きたい場面をひとつ決めてみてください。候補を比べるときは「どんな気分で針を落としたいか」を問いにすると選びやすくなります。",
+      "footer": "針音。レコードとの出会いを、あなたの聴きたい気分から。",
+      "items": [
+        {
+          "label": "針を落とす",
+          "title": "一音目に耳を澄ます",
+          "subtitle": "静けさから音が立つ瞬間",
+          "body": "プレーヤーの前で針を盤に近づけると、溝をたどる音が始まります。好きな曲を聴くときも、最初の一音を待つひとときが、再生ボタンとは違う楽しみになります。",
+          "meta": "聴き始めの場面から選ぶ",
+          "scene": "sound",
+          "art": "graphic"
+        },
+        {
+          "label": "盤を見比べる",
+          "title": "溝の向こうの一枚",
+          "subtitle": "ジャケットと盤を手がかりに",
+          "body": "棚の前では、まず目に留まったジャケットを手に取ってみてください。表題や曲目を眺め、聴きたい気分と重なるかを考えると、知らない一枚にも手を伸ばしやすくなります。",
+          "meta": "気分と曲目を照らし合わせる",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "手入れを知る",
+          "title": "長く聴くために",
+          "subtitle": "再生前の小さな習慣",
+          "body": "盤を扱うときは、溝に触れないよう縁を持つのが基本です。聴き終えたらジャケットに戻し、ほこりや傷を避けて保管する。丁寧な扱いが、次に針を落とす楽しみにつながります。",
+          "meta": "盤の持ち方と保管を意識",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "今の気分に近いのは？",
+        "steps": [
+          {
+            "label": "静かな",
+            "title": "細部まで耳を澄ます",
+            "body": "静かな時間に聴く一枚を選ぶなら、音の隙間や余韻に注目。落ち着いて聴ける場面を思い浮かべて、気になる盤を探してみてください。"
+          },
+          {
+            "label": "軽やか",
+            "title": "足取りに合う音を",
+            "body": "家事や支度の時間に聴くなら、気分が弾む音を手がかりに。思わず動きたくなる一枚を選ぶと、いつもの時間に音楽が加わります。"
+          },
+          {
+            "label": "じっくり",
+            "title": "一面を通して味わう",
+            "body": "まとまった時間があるなら、盤の一面を通して聴く楽しみを。途中で切り替えずに耳を預けると、曲と曲のつながりにも気づけます。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "live-program",
+    "motif": "beat",
+    "brief": {
+      "genre": "event",
+      "purpose": "音楽ライブ",
+      "name": "波止場の夜",
+      "mainColor": "#031c38",
+      "subColor": "#85f5ef"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "program",
+      "layout": "center",
+      "palette": "deep",
+      "meter": "progress",
+      "glyph": "M 12 54 C 24 28 34 28 45 54 C 56 80 66 80 78 48 C 85 30 91 31 94 43 L 86 48 C 79 39 72 66 64 75 C 55 85 48 71 40 54 C 31 34 27 37 19 58 Z",
+      "hero": {
+        "subject": "spark",
+        "path": "wave",
+        "touch": "glow",
+        "pace": "flow",
+        "density": "full",
+        "action": "光の帯を走らせる",
+        "caption": "Amber Current"
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "つまみを回す",
+        "caption": "Sound Check",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M10 20 L90 20 L94 90 Q94 94 90 94 L10 94 Q6 94 6 90 Z","color":"#253247","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M13 24 L87 24 L90 87 L10 87 Z","color":"#34465d","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M18 38 L31 38 M18 42 L31 42 M18 46 L31 46 M69 38 L82 38 M69 42 L82 42 M69 46 L82 46","color":"#d8c7a0","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M20 54 C20 48 25 44 31 44 C37 44 42 48 42 54 C42 60 37 64 31 64 C25 64 20 60 20 54 Z","color":"#c98d61","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M31 46 L31 50","color":"#fff0c5","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M43 52 C43 43 50 37 59 37 C68 37 75 43 75 52 C75 61 68 67 59 67 C50 67 43 61 43 52 Z","color":"#d8b77c","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M59 39 L59 45","color":"#fff5d5","paint":"line","motion":"turn","pivot":[59,52],"press":"wheel"},
+            {"d":"M19 76 L81 76","color":"#111d30","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M53 71 L64 71 L64 81 L53 81 Z","color":"#e3a65c","paint":"metal","motion":"rise","pivot":"center","press":"up"}
+          ],
+          "gesture": "spin",
+          "alt": "暗紺の音響ミキサー。中央の大きなつまみと左右の小さなつまみ、下部に音量フェーダー。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "orbit",
+        "touch": "ripple",
+        "pace": "quick",
+        "density": "dense",
+        "action": "手を打ち鳴らす",
+        "caption": "Hands Together",
+        "artwork": {
+          "effect": "burst",
+          "layers": [
+            {"d":"M6 72 Q20 61 34 70 Q50 60 66 70 Q82 61 94 72 L94 94 L6 94 Z","color":"#17263b","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M22 37 C22 28 28 23 35 23 C42 23 47 28 47 37 C47 44 42 48 35 48 C28 48 22 44 22 37 Z","color":"#bd7953","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M55 37 C55 28 61 23 68 23 C75 23 80 28 80 37 C80 44 75 48 68 48 C61 48 55 44 55 37 Z","color":"#78949a","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M14 90 L17 63 Q20 51 35 50 Q50 51 53 63 L56 90 Z","color":"#b96e4d","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M46 90 L49 63 Q52 51 67 50 Q82 51 85 63 L88 90 Z","color":"#668995","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M25 58 L36 55 L48 30 L53 33 L45 63 L34 70 Z","color":"#d38a5f","paint":"solid","motion":"swing","pivot":[35,58],"press":"up"},
+            {"d":"M72 58 L62 55 L52 30 L47 33 L55 63 L66 70 Z","color":"#85a8ad","paint":"solid","motion":"swing","pivot":[67,58],"press":"up"},
+            {"d":"M46 31 L48 24 L51 20 L54 22 L53 28 L55 19 L59 19 L58 29 L61 22 L64 24 L60 33 L54 37 Z","color":"#e5aa7d","paint":"solid","motion":"swing","pivot":[53,32],"press":"right"},
+            {"d":"M54 31 L52 24 L49 20 L46 22 L47 28 L45 19 L41 19 L42 29 L39 22 L36 24 L40 33 L46 37 Z","color":"#b5c9c7","paint":"solid","motion":"swing","pivot":[47,32],"press":"left"}
+          ],
+          "gesture": "stamp",
+          "alt": "暗い客席に並ぶ二人の人影。上げた腕の手のひらを打ち合わせ、拍手している。"
+        }
+      },
+      "faq": [
+        {
+          "q": "初めてなら、どこに注目すると楽しめますか？",
+          "a": "まずは歌や楽器の音を一つ選んで追ってみてください。慣れてきたら、客席の手拍子や音の重なりにも耳を向けると、同じ曲の別の表情に気づけます。"
+        },
+        {
+          "q": "出演者や開催時間を知りたいときは？",
+          "a": "出演者や開催時間は、案内に掲載された情報をお確かめください。このページでは、ライブで出会える音や客席の楽しみ方をご紹介しています。"
+        }
+      ],
+      "instrument": "reel",
+      "cover": "amberwave"
+    },
+    "content": {
+      "kicker": "Live Music",
+      "headline": "音が走る\n夜が響く",
+      "lead": "暗闇を横切る音、重なる手拍子。ライブの一夜を、耳と客席の両方から味わいます。",
+      "collection": "楽しみ方",
+      "intro": "耳を澄ます場所を変えると、同じ一夜にも違う発見があります。",
+      "storyTitle": "音を整える\nつまみの先",
+      "story": "音響スタッフがミキサーのつまみを少しずつ回すと、重なった音の輪郭が変わっていきます。客席に届く一音の裏側を、耳で追う楽しみもあります。",
+      "asideTitle": "低音が響く\n客席の拍手",
+      "aside": "客席で低音に耳を澄ませていると、隣の手拍子がふっと重なります。知らない人同士のリズムがそろう瞬間も、ライブならではの楽しみです。",
+      "contactTitle": "選び方を見る",
+      "contact": "音の輪郭を追いたいならミキサーの仕事に、場の一体感を味わいたいなら客席の手拍子に目を向けてみてください。",
+      "footer": "波止場の夜。音が重なり、人のリズムが生まれるライブのひとときを。",
+      "items": [
+        {
+          "label": "客席の光",
+          "title": "照明を見上げる",
+          "subtitle": "暗闇を横切る一筋",
+          "body": "演奏に耳を傾けながら、照明が動く瞬間を見上げてみてください。光の変化に客席の視線が集まると、音を聴く時間にもう一つのリズムが加わります。",
+          "meta": "音だけでなく視線も動く",
+          "scene": "photo",
+          "art": "audience"
+        },
+        {
+          "label": "音響の仕事",
+          "title": "ミキサーの調整",
+          "subtitle": "重なりを聴き分ける",
+          "body": "ミキサーのつまみを動かす音響スタッフは、歌や楽器の重なりに耳を澄ませています。客席で一つの楽器を追うと、曲の中でその音が現れる場面を発見できます。",
+          "meta": "一つの音を追ってみる",
+          "scene": "plate2",
+          "art": "sounddesk"
+        },
+        {
+          "label": "拍手の輪",
+          "title": "客席で手を打つ",
+          "subtitle": "隣とリズムがそろう",
+          "body": "曲の拍に合わせて手を打つと、周りの人のリズムが近づいたり離れたりします。決まった形に合わせなくても、自分の拍が場に加わる感覚を楽しめます。",
+          "meta": "場と一緒に刻む",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "今夜の耳を決める",
+        "steps": [
+          {
+            "label": "歌声",
+            "title": "言葉の表情を追う",
+            "body": "歌詞の一節をひとつ選んで耳を傾けると、声の強弱や息継ぎに気づきます。曲の印象が変わる場所を見つけてみてください。"
+          },
+          {
+            "label": "低音",
+            "title": "体に届く響きを聴く",
+            "body": "低音が鳴るたび、胸や足元に伝わる振動を感じてみましょう。歌声とは別のリズムが、曲を支えていることに気づきます。"
+          },
+          {
+            "label": "手拍子",
+            "title": "客席のリズムを拾う",
+            "body": "周りの手拍子がどこから始まり、どの拍でそろうかを聴いてみましょう。客席のリズムが、音楽に加わる瞬間を味わえます。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "lemon-stack",
+    "motif": "breeze",
+    "brief": {
+      "genre": "food",
+      "purpose": "洋菓子店",
+      "name": "レモンと水曜日",
+      "mainColor": "#f8ede2",
+      "subColor": "#7c6623"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "stack",
+      "layout": "left",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 50 5 C 62 20 83 37 80 58 C 77 79 62 94 48 94 C 32 93 18 78 18 59 C 18 38 38 20 50 5 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "タルトをひらく",
+        "caption": "Lemon Tart",
+        "artwork": {
+          "effect": "prism",
+          "layers": [
+            {"d":"M 12 69 Q 50 77 88 69 L 84 80 Q 50 90 16 80 Z","color":"#b8793d","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 15 54 Q 50 63 85 54 L 88 68 Q 50 78 12 68 Z","color":"#e9ad56","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 17 48 Q 50 57 83 48 L 85 57 Q 50 67 15 57 Z","color":"#f8dc66","paint":"solid","motion":"breathe","pivot":"center","press":"expand"},
+            {"d":"M 27 51 Q 47 57 69 52","color":"#fff2ac","paint":"line","motion":"trace","pivot":"start","press":"trace"},
+            {"d":"M 50 56 L 64 72 L 62 83 L 50 80 Z","color":"#fff4d5","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 8 83 Q 50 96 92 83","color":"#8eb9b0","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 57 37 C 64 29 75 31 78 38 C 74 46 64 48 57 37 Z","color":"#f5c83f","paint":"solid","motion":"turn","pivot":"center","press":"wheel"},
+            {"d":"M 71 34 Q 78 27 85 30 Q 81 37 71 34 Z","color":"#54876c","paint":"solid","motion":"swing","pivot":"start","press":"hingeLeft"},
+            {"d":"M 26 33 C 29 30 33 30 35 33 C 33 37 29 37 26 33 Z","color":"#f6b849","paint":"light","motion":"breathe","pivot":"center","press":"expand"}
+          ],
+          "gesture": "open",
+          "alt": "レモン色のタルトを切り分け、白いクリームの断面がのぞく"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "sparse",
+        "action": "泡立て器を回す",
+        "caption": "Cream Whisk",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M 15 69 Q 50 78 85 69 L 78 91 Q 50 97 22 91 Z","color":"#c9794c","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 22 67 Q 50 74 78 67 Q 70 82 30 81 Z","color":"#f1d45f","paint":"solid","motion":"wave","pivot":"center","press":"right"},
+            {"d":"M 67 13 L 73 15 L 52 59 L 48 57 Z","color":"#9b6848","paint":"solid","motion":"swing","pivot":[67,13],"press":"hingeLeft"},
+            {"d":"M 48 55 C 41 48 43 39 51 38 C 59 38 60 48 52 55 C 45 51 46 44 52 43 C 57 44 57 50 52 54","color":"#a6b9b4","paint":"metal","motion":"turn","pivot":[51,47],"press":"wheel"},
+            {"d":"M 49 57 Q 44 62 51 66 Q 58 62 53 57 Z","color":"#fff0a4","paint":"light","motion":"rise","pivot":"start","press":"down"},
+            {"d":"M 14 68 Q 50 78 86 68","color":"#f5d9b0","paint":"line","motion":"still","pivot":"center","press":"hold"}
+          ],
+          "gesture": "travel",
+          "alt": "泡立て器の先で黄色いクリームがゆっくり落ちる"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "drift",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "ケーキを持ち上げる",
+        "caption": "Paper Bag",
+        "artwork": {
+          "effect": "mist",
+          "layers": [
+            {"d":"M12 44 L88 44 L92 82 L8 82 Z","color":"#c5a77f","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M12 44 L28 48 L25 76 L8 82 Z","color":"#e2cda9","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M88 44 L72 48 L75 76 L92 82 Z","color":"#e2cda9","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M12 44 Q50 51 88 44 L76 54 Q50 60 24 54 Z","color":"#9f8061","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M34 18 Q50 15 66 18 L70 58 Q50 65 30 58 Z","color":"#c47a3e","paint":"solid","motion":"rise","pivot":"center","press":"up"},
+            {"d":"M35 19 Q50 16 65 19 L66 27 Q50 31 34 27 Z","color":"#9a572f","paint":"solid","motion":"rise","pivot":"center","press":"up"},
+            {"d":"M39 32 Q49 28 60 32 Q51 36 40 35 Z","color":"#f1cf69","paint":"solid","motion":"rise","pivot":"center","press":"up"},
+            {"d":"M62 28 L66 28 L70 57 Q66 59 62 60 Z","color":"#9b572f","paint":"solid","motion":"rise","pivot":"center","press":"up"}
+          ],
+          "gesture": "lift",
+          "alt": "開いた紙袋から持ち上がる、角の丸い縦長レモンケーキ。上面に焼き色の割れ目がある。"
+        }
+      },
+      "faq": [
+        {
+          "q": "タルトとレモンケーキ、どちらを選ぶ？",
+          "a": "食後にクリームの酸味を味わいたいならタルト、持ち帰って手で割るひとときを楽しみたいならレモンケーキ。食べる場面を先に決めると選びやすくなります。"
+        },
+        {
+          "q": "初めて選ぶとき、何を手がかりにすればいい？",
+          "a": "ひと口目に感じたいものを決めてみてください。クリームのなめらかさならタルト、焼き菓子の香りと割る手応えならレモンケーキが選ぶ目安になります。"
+        }
+      ],
+      "instrument": "dial",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "PATISSERIE",
+      "headline": "レモン香る\n水曜のおやつ",
+      "lead": "タルトの艶やかなひと口か、袋を開ける焼き菓子か。レモンの甘酸っぱさに出会う時間をお届けします。",
+      "collection": "レモン菓子",
+      "intro": "ひと口目のなめらかさと、持ち帰る香り。",
+      "storyTitle": "手元で混ぜる\n艶が変わる",
+      "story": "作り手が泡立て器を動かすと、レモンクリームに筋が生まれ、すくった先からゆっくり落ちます。タルトのひと口目を待つ間、仕立ての手元にも目が向きます。",
+      "asideTitle": "袋をひらく\n香りを待つ",
+      "aside": "家に着いて紙袋を開けると、レモンケーキの焼き目から甘い香りが立ちます。割れ目を手で割れば、ひと息つくおやつの時間が始まります。",
+      "contactTitle": "選び方の目安",
+      "contact": "食後に味わうならタルト、家でひと息つくならレモンケーキ。食べる場面を決めて、各項目の紹介へお進みください。",
+      "footer": "レモンのおやつが、今日のひと休みに寄り添います。",
+      "items": [
+        {
+          "label": "レモンタルト",
+          "title": "艶やかクリーム",
+          "subtitle": "食後にひと口、なめらかな余韻",
+          "body": "フォークを入れると、レモンクリームの艶が切り口に現れます。食後のひと口をゆっくり味わいたい日に、なめらかさと甘酸っぱさの移り変わりを楽しめます。",
+          "meta": "食後のデザート向き",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "レモンケーキ",
+          "title": "焼き目の香り",
+          "subtitle": "紙袋を開ける、おやつの合図",
+          "body": "紙袋を開けたら、まず焼き目の香りをひと息。手で割ると中のやわらかさが伝わり、家や仕事の合間に気持ちを切り替える小さなおやつになります。",
+          "meta": "持ち帰りのひと休みに",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "レモンの選び方",
+          "title": "食べる場面で",
+          "subtitle": "いま食べるか、あとで味わうか",
+          "body": "食後にクリームを味わうならタルト、あとで袋を開ける楽しみならレモンケーキ。食べる時間を先に思い浮かべると、二つの違いが選ぶ手がかりになります。",
+          "meta": "用途から比べる",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "レモンの香りは？",
+        "steps": [
+          {
+            "label": "ほのか",
+            "title": "焼き目の甘い香り",
+            "body": "紙袋を開けた瞬間、焼き目の香りをひと息。まずはレモンの気配をそっと味わいます。"
+          },
+          {
+            "label": "華やか",
+            "title": "皮の香りが広がる",
+            "body": "ひと口目の前に香りを確かめてから味わうと、甘さの奥にあるレモンらしさが見つかります。"
+          },
+          {
+            "label": "濃厚",
+            "title": "酸味までじっくり",
+            "body": "タルトのクリームを少しずつ口に運び、甘さと酸味の移り変わりを追います。余韻までゆっくりどうぞ。"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "press-folio",
+    "motif": "stars",
+    "brief": {
+      "genre": "other",
+      "purpose": "活版印刷と製本の工房",
+      "name": "手ざわり印刷室",
+      "mainColor": "#f8ede2",
+      "subColor": "#7c4f23"
+    },
+    "journey": {
+      "enabled": true,
+      "format": "folio",
+      "layout": "right",
+      "palette": "paper",
+      "meter": "progress",
+      "glyph": "M 22 12 L 68 12 L 68 27 L 84 27 L 84 72 L 67 72 L 67 88 L 23 88 L 23 72 L 8 72 L 8 27 L 22 27 Z",
+      "hero": {
+        "subject": "glyph",
+        "path": "rise",
+        "touch": "glow",
+        "pace": "slow",
+        "density": "full",
+        "action": "紙へ押し刷る",
+        "caption": "印圧の朝",
+        "artwork": {
+          "effect": "echo",
+          "layers": [
+            {"d":"M 25 57 L 34 57 L 32 88 L 23 88 Z","color":"#39434a","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 65 57 L 75 57 L 78 88 L 68 88 Z","color":"#39434a","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 28 28 L 69 28 L 72 61 L 64 69 L 34 69 L 26 61 Z","color":"#343c42","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 35 49 L 64 49 L 64 55 L 35 55 Z","color":"#c58648","paint":"metal","motion":"rise","pivot":[50,49],"press":"down"},
+            {"d":"M 36 56 L 63 56 L 63 59 L 36 59 Z","color":"#f1dfb6","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 39 53 L 43 53 L 43 55 L 39 55 Z M 45 53 L 49 53 L 49 55 L 45 55 Z M 51 53 L 55 53 L 55 55 L 51 55 Z M 57 53 L 60 53 L 60 55 L 57 55 Z","color":"#6e3a2d","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 24 25 L 73 25 L 73 32 L 24 32 Z","color":"#39434a","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 47 26 L 53 26 L 53 36 L 47 36 Z","color":"#d1a66c","paint":"metal","motion":"still","pivot":[50,29],"press":"hold"},
+            {"d":"M 49 28 L 53 28 L 76 15 L 79 19 L 53 34 L 49 34 Z","color":"#9b6040","paint":"metal","motion":"swing","pivot":[50,29],"press":"hingeRight"},
+            {"d":"M 45 25 C 45 22 47 20 50 20 C 53 20 55 22 55 25 C 55 28 53 30 50 30 C 47 30 45 28 45 25 Z","color":"#e0b66f","paint":"metal","motion":"turn","pivot":[50,25],"press":"wheel"},
+            {"d":"M 37 61 Q 50 65 63 61","color":"#ba603f","paint":"line","motion":"trace","pivot":"start","press":"trace"}
+          ],
+          "gesture": "stamp",
+          "alt": "黒い鋳鉄の活版印刷機。上部の長いレバーと中央の平らな圧盤の下に紙がある。"
+        }
+      },
+      "story": {
+        "subject": "glyph",
+        "path": "wave",
+        "touch": "trails",
+        "pace": "flow",
+        "density": "dense",
+        "action": "活字を並べる",
+        "caption": "活字を組む",
+        "artwork": {
+          "effect": "thread",
+          "layers": [
+            {"d":"M15 38 L85 38 L85 72 L15 72 Z","color":"#744a34","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M15 67 L85 67 L85 72 L15 72 Z","color":"#c49a5e","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M15 38 L85 38 L85 43 L15 43 Z M15 38 L20 38 L20 72 L15 72 Z M80 38 L85 38 L85 72 L80 72 Z","color":"#d2ad6d","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M23 44 L33 44 L33 64 L23 64 Z M35 44 L45 44 L45 64 L35 64 Z M47 44 L57 44 L57 64 L47 64 Z M59 44 L69 44 L69 64 L59 64 Z M71 44 L77 44 L77 64 L71 64 Z","color":"#34383b","paint":"metal","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M25 48 L31 48 L31 50 L25 50 Z M37 48 L43 48 L43 50 L37 50 Z M49 48 L55 48 L55 50 L49 50 Z M61 48 L67 48 L67 50 L61 50 Z M72 48 L76 48 L76 50 L72 50 Z","color":"#b69b72","paint":"line","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M22 77 L78 77 L78 83 L22 83 Z","color":"#bb8151","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M29 77 L29 80 M38 77 L38 80 M47 77 L47 80 M56 77 L56 80 M65 77 L65 80 M74 77 L74 80","color":"#f0d5a7","paint":"line","motion":"still","pivot":"center","press":"hold"}
+          ],
+          "gesture": "assemble",
+          "alt": "真鍮の組版ステッキに鉛の活字が横一列に収まり、木の定規が添えられている。"
+        }
+      },
+      "aside": {
+        "subject": "glyph",
+        "path": "fall",
+        "touch": "ripple",
+        "pace": "slow",
+        "density": "sparse",
+        "action": "冊子をひらく",
+        "caption": "糸で綴じる",
+        "artwork": {
+          "effect": "current",
+          "layers": [
+            {"d":"M 16 23 Q 34 18 49 27 L 49 78 Q 33 69 16 75 Z","color":"#f1e3c4","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 51 27 Q 66 18 84 23 L 84 75 Q 67 69 51 78 Z","color":"#fff0d1","paint":"solid","motion":"wave","pivot":[50,50],"press":"hingeRight"},
+            {"d":"M 49 27 Q 50 50 49 78 L 51 78 Q 50 50 51 27 Z","color":"#b97650","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 46 38 C 46 36 48 35 50 36 C 52 37 52 39 50 40 C 48 41 46 40 46 38 Z M 46 51 C 46 49 48 48 50 49 C 52 50 52 52 50 53 C 48 54 46 53 46 51 Z M 46 64 C 46 62 48 61 50 62 C 52 63 52 65 50 66 C 48 67 46 66 46 64 Z","color":"#704838","paint":"solid","motion":"still","pivot":"center","press":"hold"},
+            {"d":"M 48 38 Q 55 43 49 51 Q 44 57 50 64","color":"#b04f3c","paint":"line","motion":"trace","pivot":"start","press":"trace"},
+            {"d":"M 23 35 Q 34 30 43 35 M 23 43 Q 34 38 43 43 M 23 51 Q 34 46 43 51 M 59 35 Q 70 30 78 35 M 59 43 Q 70 38 78 43","color":"#b9a789","paint":"line","motion":"still","pivot":"center","press":"hold"}
+          ],
+          "gesture": "open",
+          "alt": "開いた小冊子の背に糸綴じの穴が並び、中央の折り目から糸が渡る。"
+        }
+      },
+      "faq": [
+        {
+          "q": "活版印刷と一般的な印刷の違いは何ですか？",
+          "a": "活版印刷は、組んだ活字などの凸版にインキをつけ、紙へ圧をかけて刷る方法です。文字の凹凸やインキの乗り方は紙や条件で異なります。"
+        },
+        {
+          "q": "製本の違いはどこを見ればよいですか？",
+          "a": "まず本を開いたときの開き具合と、背の仕立てに注目してください。綴じ方で開きやすさや見え方が変わるため、用途や手に取る場面を基準に比べると選びやすくなります。"
+        }
+      ],
+      "instrument": "fold",
+      "cover": "graphic"
+    },
+    "content": {
+      "kicker": "Letterpress Studio",
+      "headline": "活字が紙へ\n言葉が立つ",
+      "lead": "活字を組み、紙に圧を残し、糸で頁をつなぐ。印刷と製本の手仕事に出会う工房です。",
+      "collection": "手仕事を見る",
+      "intro": "刷る、組む、綴じる。工程ごとの手の動きから、紙の表情を見比べます。",
+      "storyTitle": "文字を組む\n一字ずつ",
+      "story": "組版台の前では、活字を一字ずつ拾って行に並べます。鏡文字の列が版になり、紙に刷った瞬間、読める言葉へ反転する。その確かめまでが組版の面白さです。",
+      "asideTitle": "糸がつなぐ\n頁のあいだ",
+      "aside": "綴じた小冊子を開くと、背の糸が頁を支え、折り目に沿って紙が静かに返ります。手製本では、開きやすさと背の表情が、綴じ方によって変わります。",
+      "contactTitle": "選び方を見る",
+      "contact": "刷りの手応えを知りたいなら活版印刷、開き方や背の仕立てが気になるなら製本から。まずは惹かれる手仕事の見出しを選んでください。",
+      "footer": "紙に残る圧と、頁をつなぐ手仕事をお楽しみください。",
+      "items": [
+        {
+          "label": "活字を組む",
+          "title": "鉛活字の組版",
+          "subtitle": "一字ずつ拾い、行を整える",
+          "body": "組版台に向かい、活字を一字ずつ選んで行へ並べる。刷った紙では鏡文字が言葉に変わり、字間や行の揃い方まで目に入ります。版ができるまでの確かな手順を追えます。",
+          "meta": "並びと字間に注目",
+          "scene": "plate1",
+          "art": "graphic"
+        },
+        {
+          "label": "紙へ刷る",
+          "title": "活版印刷の一枚",
+          "subtitle": "圧が紙に残す手応え",
+          "body": "印刷機の圧盤が紙へ触れると、インキの文字が一枚に定着します。刷り見本を比べるなら、色だけでなく紙肌に残る凹凸や線の輪郭も見どころです。",
+          "meta": "凹凸と濃淡を比べる",
+          "scene": "plate2",
+          "art": "graphic"
+        },
+        {
+          "label": "糸で綴じる",
+          "title": "糸綴じの小冊子",
+          "subtitle": "背から頁へ伝わる開き",
+          "body": "折り丁を重ねて糸で綴じた本は、開くと背の近くまで頁が見渡せます。手に取る場面を思い浮かべながら、開きやすさと背の仕立てを見比べると選ぶ軸が見つかります。",
+          "meta": "開き方と背を見る",
+          "scene": "plate3",
+          "art": "graphic"
+        }
+      ],
+      "experience": {
+        "title": "紙の違いを見つける",
+        "steps": [
+          {
+            "label": "厚い紙",
+            "title": "圧の跡が際立つ",
+            "body": "紙の表面に残る凹凸を指先でそっと確かめると、活字が触れた位置と圧の深さに気づけます。"
+          },
+          {
+            "label": "薄い紙",
+            "title": "裏面にも表情",
+            "body": "紙を透かして眺めると、インキの濃淡や表裏の気配が見えてきます。光にかざす角度を変えてみてください。"
+          },
+          {
+            "label": "ざらつく紙",
+            "title": "インキの乗り方",
+            "body": "指先で紙肌をなぞり、文字の濃淡と見比べてみましょう。表面の違いが刷り上がりにどう映るか探せます。"
+          }
+        ]
+      }
+    }
+  }
+]

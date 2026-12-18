@@ -1,0 +1,8 @@
+.folio #faq{padding:0}
+.folio #faq h3{border-top:1px solid var(--rule);padding-top:.75em}
+.folio #faq h3,.folio #faq>div{grid-area:auto}
+.folio #footer{background:var(--page);color:var(--ink)}
+.folio .rise{border-block:3px double;padding:2em 0;text-align:left}
+.folio .seal,.folio #contact .kicker,.folio #faq summary span{color:var(--stamp,var(--ink))}
+.folio .up{margin-left:auto;writing-mode:vertical-rl}
+.folio .rise:is(:hover,:focus-visible) .round{background:var(--ink);color:var(--page)}

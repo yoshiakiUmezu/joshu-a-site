@@ -1,0 +1,17 @@
+/* A manual choice changes just this chapter. The format controls the others. */
+@media(prefers-reduced-motion:no-preference){
+ [data-effect=float]{--entry:lift-type}
+ [data-effect=wipe]{--entry:unmask-type}
+ [data-effect=rhythm]{--entry:step-type}
+ body.js:not(.paused) [data-effect] :is(.brand,nav a,h1 i,.scene-text.in h2 b,.in .atlas-head h2,.in article:not([hidden]) h3,.title.in h2,.in .routes a,details[open] p),
+ body.js:not(.paused) #experience.entered[data-effect] :is(h2,.selected h3),
+ body.js:not(.paused) #footer.in[data-effect] .signature{
+   animation:var(--entry) .94s var(--ease) calc(.06s + var(--n,0)*45ms) backwards!important
+ }
+ [data-effect] :is(nav,.routes) a:nth-child(2),[data-effect] h2 b+b{--n:3}
+ [data-effect] :is(nav,.routes) a:nth-child(3){--n:5}
+ [data-effect] :is(nav,.routes) a:nth-child(n+4){--n:7}
+ @keyframes lift-type{from{opacity:0;translate:0 .84em;filter:blur(9px)}}
+ @keyframes unmask-type{from{clip-path:inset(0 100% 0 0);translate:-.25em 0}to{clip-path:inset(-9%)}}
+ @keyframes step-type{0%{opacity:0;transform:perspective(520px) rotateX(-80deg) translateY(.35em)}42%{transform:perspective(520px) rotateX(18deg) translateY(-.12em)}67%{transform:perspective(520px) rotateX(-7deg)}}
+}
