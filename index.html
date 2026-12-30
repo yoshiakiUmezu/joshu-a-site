@@ -439,6 +439,7 @@
 
     footer {
       display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 20px;
       flex-wrap: wrap;
@@ -446,6 +447,28 @@
       border-top: 1px solid var(--line);
       color: var(--muted-2);
       font-size: 12px;
+    }
+
+    .footer-end {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .project-lock {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-block: -10px;
+      border-radius: 8px;
+      color: var(--muted);
+    }
+
+    .project-lock:hover,
+    .project-lock:focus-visible {
+      background: var(--panel-2);
+      color: var(--accent-strong);
     }
 
     @media (max-width: 900px) {
@@ -625,7 +648,15 @@
   <div class="shell">
     <footer>
       <span>© 2026 助手A</span>
-      <span>joshu-a.com</span>
+      <span class="footer-end">
+        joshu-a.com
+        <a class="project-lock" href="https://joshua-private-projects.assistant-a.chatgpt.site/" rel="nofollow noreferrer" aria-label="案件管理（本人専用）" title="案件管理（本人専用）">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="4.5" y="10" width="15" height="11" rx="2.5" />
+            <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2" />
+          </svg>
+        </a>
+      </span>
     </footer>
   </div>
 </body>
