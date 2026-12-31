@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { buildProducts } from '../scripts/build-products.mjs';
 import { checkSite } from '../scripts/check-release.mjs';
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,6 +17,10 @@ function fixture(t) {
   fs.mkdirSync(path.join(root, 'assets'));
   fs.cpSync(path.join(source, 'assets'), path.join(root, 'assets'), { recursive: true });
   fs.cpSync(path.join(source, 'learning'), path.join(root, 'learning'), { recursive: true });
+  // Keep synthetic releases isolated from the live catalog.
+  fs.mkdirSync(path.join(root, 'docs'));
+  fs.copyFileSync(path.join(source, 'docs', 'product-page-template.md'), path.join(root, 'docs', 'product-page-template.md'));
+  buildProducts({ root });
   return root;
 }
 
@@ -54,7 +59,19 @@ function addTestProduct(root) {
   return path.join(product, 'index.html');
 }
 
-test('current unpublished site passes and stays product-free', t => {
+test('the published studio links to a working free editor without paid templates', () => {
+  const result = checkSite(source);
+  assert.deepEqual(result.errors, []);
+  assert.ok(result.pages.includes('products/homepage-studio/index.html'));
+  assert.match(fs.readFileSync(path.join(source,'products/homepage-studio/index.html'),'utf8'), /data-primary-cta href="https:\/\/joshu-a\.com\/studio\/"/);
+  const js = fs.readFileSync(path.join(source,'studio/studio.js'),'utf8');
+  const {mode,items} = JSON.parse(js.split('const bundle=')[1].split(';\n')[0]);
+  assert.equal(mode, 'lite');
+  assert.deepEqual(items.filter(t => t.source).map(t => t.id), ['blank']);
+  for(const item of items.filter(t => t.thumb)) assert.ok(fs.statSync(path.join(source,'studio',item.thumb)).size);
+});
+
+test('unpublished fixture passes and stays product-free', t => {
   const root = fixture(t);
   const result = checkSite(root);
   assert.deepEqual(result.errors, []);
@@ -65,9 +82,10 @@ test('current unpublished site passes and stays product-free', t => {
 
 test('valid temporary product passes and missing sitemap/CTA/OG are caught', t => {
   const root = fixture(t);
+  const sitemapBefore = fs.readFileSync(path.join(root, 'sitemap.xml'));
   const product = addTestProduct(root);
   assert.deepEqual(checkSite(root).errors, []);
-  fs.writeFileSync(path.join(root, 'sitemap.xml'), fs.readFileSync(path.join(source, 'sitemap.xml')));
+  fs.writeFileSync(path.join(root, 'sitemap.xml'), sitemapBefore);
   fs.writeFileSync(product, fs.readFileSync(product, 'utf8').replace(`data-primary-cta href="${fixtureCta}"`, 'data-primary-cta href=""').replace('assets/fixture-og.png', 'assets/missing-og.png'));
   const errors = checkSite(root).errors.join('\n');
   assert.match(errors, /sitemap.xml: missing/);

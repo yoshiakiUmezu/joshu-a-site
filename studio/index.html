@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; frame-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<title>ホームページ制作室 ｜ 助手A</title>
+<meta name="description" content="原稿と写真から1ページのホームページを無料で作成。ブラウザ内で編集して、下書きとHTMLを保存できます。">
+<link rel="canonical" href="https://joshu-a.com/studio/">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="./studio.css"></head>
+<body>
+<header class="bar"><div class="wrap"><button id="home"><i aria-hidden="true"></i>助手A<span>ホームページ制作室</span></button><div class="flex"><small id="badge"></small><button id="read">下書きを開く</button><input type="file" id="load" accept=".json,application/json" hidden><button id="help" aria-label="使い方">?</button></div></div></header>
+<main id="lobby" class="wrap">
+<section class="hero">
+<div><p class="eyebrow">JOSHU A　/　WEB STUDIO</p><h1>あなたの一枚を、<br>ここから。</h1><p>文章と写真で、1ページのホームページを無料で作成。<br>登録不要。編集したページをHTMLで保存できます。</p>
+<div class="flex"><button class="primary" id="new">＋　無料で作る</button><a href="#collection">見本を見る ↓</a></div></div>
+<div id="fan" aria-hidden="true"></div></section>
+<section id="collection">
+<div class="flex spread"><div><p class="eyebrow">COLLECTION</p><h2>デザイン見本 <small id="num"></small></h2></div>
+<input type="search" id="search" aria-label="テンプレートを検索" placeholder="業種・用途で検索"></div>
+<div id="filters" class="flex"></div><div id="grid"></div>
+<p hidden id="empty">該当するテンプレートがありません。<button id="clear">検索をリセット</button></p></section>
+<footer><p id="info"></p><a href="/">← 助手A トップ</a>　<a href="/products/homepage-studio/">使い方と動作環境</a></footer>
+</main>
+<main id="editor" hidden><div class="toolbar flex spread"><div class="flex"><button id="back">← 一覧</button><strong id="name"></strong></div><div class="flex"><button id="save">下書き保存</button><button class="primary" id="export">HTML保存 ↓</button></div></div>
+<div class="space">
+<aside><div class="tabs flex"><button id="editTab" aria-pressed="true">編集</button><button id="previewTab">プレビュー</button></div>
+<div id="fields"><h2>ページ構成</h2><p class="hint">各項目を開いて、文章や画像を変えられます。</p><div id="brief"></div><div id="map"></div><button id="plus">＋　セクション追加</button><div id="contact"></div><small id="note"></small></div></aside>
+<section class="canvas" aria-label="完成イメージ">
+<div class="flex"><button id="pc">PC</button><button id="mobile">スマホ</button><button id="full">拡大 ↗</button></div>
+<div id="stage"><iframe title="サイトのプレビュー" sandbox=""></iframe></div>
+</section></div></main>
+<dialog id="modal" aria-labelledby="dialogTitle"><form method="dialog"><button class="x" aria-label="閉じる">×</button></form><div id="detail"></div></dialog>
+<div id="message" role="status"></div>
+<script src="./studio.js"></script></body></html>
