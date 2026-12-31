@@ -28,11 +28,13 @@
     {"title":"HTMLと下書きの保存","description":"閲覧用のHTMLと再編集用のJSONを別々に保存できます。閉じる前に下書きを保存してください。"}
   ],
   "faq":[
-    {"question":"どこまで無料ですか？","answer":"自由制作、プレビュー、HTML・下書きの保存が無料です。12種類のデザイン見本は閲覧専用です。購入や課金はありません。"},
+    {"question":"どこまで無料ですか？","answer":"自由制作、プレビュー、HTML・下書きの保存が無料です。一覧の12種類は見本です。専用デザインのFrame Indexは別商品で、無料版の利用中に料金が発生することはありません。"},
     {"question":"写真や文章はどこに保存されますか？","answer":"制作室は原稿と写真をサーバーに送信しません。端末上の保存ファイルに内容が含まれます。自動保存や端末間の同期はありません。"},
     {"question":"保存すると公開されますか？","answer":"保存しただけでは公開されません。公開する場合はご自身で設置先を用意し、権利や掲載内容を確認のうえ閲覧用HTMLのみを設置してください。"},
     {"question":"スマホでも使えますか？","answer":"狭い画面では編集とプレビューを切り替えます。ファイルの保存や読み込みができないアプリ内ブラウザでは、PC版Chromeをご利用ください。"}
   ],
+  "relatedArticles": [{"title":"作品集テンプレート Frame Index の詳細","url":"/studio/frame-index/"}],
+  "legalLinks": {"terms":"/studio/terms/", "privacy":"/studio/privacy/", "sellerInformation":"/studio/legal/", "support":"mailto:contact@joshu-a.com"},
   "releaseDate": "2026-12-31",
   "lastModified": "2026-12-31"
 }

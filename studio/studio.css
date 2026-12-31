@@ -15,3 +15,4 @@ dialog{width:min(640px,94vw);max-height:90dvh;background:#202024;color:white;out
 #brief button{margin-top:8px;width:100%}
 
 #brief button:last-child{background:var(--lime);color:#101112} #info a{display:inline-block;margin-top:12px} .bar .wrap{height:72px} .bar{min-height:72px} .hero .flex{flex-wrap:wrap} @media(max-width:760px){.bar .wrap,.bar{height:62px;min-height:62px}}
+.studio-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px}.studio-links a{font-size:13px}

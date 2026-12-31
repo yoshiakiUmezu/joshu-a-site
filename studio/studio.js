@@ -28,13 +28,17 @@ $('help').onclick=()=>{
  ])node('p',line,d);
 };
 $('badge').textContent=single?'Frame Index':'無料版';
-$('info').textContent=lite?'自由制作は無料です。デザイン見本は架空の内容です。購入と自動公開の機能はありません。':'検討用の見本です。架空の名称・金額・連絡先は差し替えてください。決済・公開・外部AIの呼び出しはありません。';
+$('info').textContent=lite?'自由制作は無料です。デザイン見本は架空の内容です。Frame Index の詳細は商品ページで確認できます。':'検討用の見本です。架空の名称・金額・連絡先は差し替えてください。決済・公開・外部AIの呼び出しはありません。';
 $('new').onclick=()=>start(lookup('blank'));
 function showProduct(t){
  const d=dialog(t.name);
  picture(d,t);node('p',t.genre+'　／　'+t.style,d);
  node('h3','ページ構成',d);node('p',t.map.join('　→　'),d);
  node('small','1ページ ｜ PC・スマホ対応 ｜ HTML形式',d);
+ if(t.id==='folio'){
+  node('a','Frame Index の機能・価格を見る →',d,{href:'/studio/frame-index/',className:'out'});
+  node('small','購入手続きは始まりません。',d);return;
+ }
  if(t.source)btn(d,'このデザインで作る　→',()=>{$('modal').close();start(t)}).className='primary';
  else if(t.listing){
   node('a','BOOTHで商品を見る　¥'+t.listing.yen.toLocaleString('ja-JP')+' ↗',d,{href:t.listing.url,target:'_blank',rel:'noopener noreferrer',className:'out'});
@@ -51,7 +55,7 @@ function draw(){
  for(const t of result){
   const card=btn($('grid'),null,()=>showProduct(t));card.className='card';picture(card,t).alt='';
   const box=node('div',null,card,{className:'flex spread'}),intro=node('div',null,box);
-  node('b',t.name,intro);node('span',t.genre+'　/　'+(lite?(t.listing?'¥'+t.listing.yen.toLocaleString('ja-JP'):'見本'):t.style),intro);node('em','↗',box);
+  node('b',t.name,intro);node('span',t.genre+'　/　'+(t.id==='folio'?'商品詳細':lite?(t.listing?'¥'+t.listing.yen.toLocaleString('ja-JP'):'見本'):t.style),intro);node('em','↗',box);
  }
  for(const b of $('filters').children)pressed(b,b.textContent===category);
 }

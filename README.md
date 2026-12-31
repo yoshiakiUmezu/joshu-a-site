@@ -1,7 +1,7 @@
 # joshu-a-site
 Official website for 助手A
 
-静的HTMLの公式サイト。公開製品の情報が揃ってから、詳細ページと購入・ダウンロード・利用先を追加します。
+静的HTMLを中心とする公式サイト。公開製品の情報が揃ってから、詳細ページと購入・ダウンロード・利用先を追加します。
 
 「触れるホログラム地球儀」のデータ、ニュース更新と動作確認は[教材の運用手順](docs/learning-hologram-globe.md)にまとめています。
 
@@ -15,6 +15,10 @@ Official website for 助手A
 - `_headers`はリポジトリ内のMarkdown文書だけをnoindexにします。
 
 ホスティングはCloudflare Pagesを継続する。[ChatGPT Sites](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)は監視対象とし、独自ドメイン、SEO/OG、カスタムヘッダー、GitHub/コード連携、export/import、公開上限、料金、ホスティング制御、移行性を再評価する。これらがCloudflare Pagesと同等以上と確認できた場合に限り、移行を検討する。
+
+### 販売者情報の開示
+
+`_routes.json` で Pages Functions の適用先を `/studio/disclosure` に限定する。個人の販売者を対象とし、正規ホストでのみ動作。Turnstile のサイトキーは本番変数 `TURNSTILE_SITE_KEY` に、対応する `TURNSTILE_SECRET` と `SELLER_NAME`、`SELLER_ADDRESS`、`SELLER_PHONE` はそれぞれ本番の暗号化されたシークレットに登録して再デプロイする。プレビューに設定しない。ビルド時の値の展開・ログ出力・静的ファイルへの埋め込みは禁止。設定がない場合は503。販売開始前に管理者が実際の開示ファイルを端末で確認する。障害時はメール窓口で遅滞なく対応する。
 
 ## 公開方針
 
