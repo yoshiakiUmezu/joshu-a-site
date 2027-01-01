@@ -104,7 +104,12 @@ test('multiple products support VideoGame schema, optional sections and legal/su
     faq: [{ question: '質問 fixture', answer: '回答 fixture' }],
     updates: [{ date: '2026-02-01', summary: 'fixtureの更新情報' }],
     relatedArticles: [{ title: '関連記事 fixture', url: 'https://joshu-a.com/' }],
-    legalLinks: { privacy: 'https://joshu-a.com/', support: 'mailto:contact@joshu-a.com' }
+    legalLinks: {
+      terms: '/?page=terms&lang=ja',
+      privacy: '/?page=privacy',
+      sellerInformation: '/?page=legal',
+      support: 'mailto:contact@joshu-a.com'
+    }
   });
   addAssets(root, app.slug);
   addAssets(root, game.slug);
@@ -120,7 +125,10 @@ test('multiple products support VideoGame schema, optional sections and legal/su
   assert.match(gamePage, /"@type"\s*:\s*\[\s*"VideoGame"\s*,\s*"SoftwareApplication"\s*\]/);
   assert.match(gamePage, /質問 fixture/);
   assert.match(gamePage, /修正情報|更新情報/);
-  assert.match(gamePage, /mailto:contact@joshu-a.com/);
+  assert.ok(gamePage.includes('<a href="https://joshu-a.com/?page=terms&amp;lang=ja">利用条件</a>'));
+  assert.ok(gamePage.includes('<a href="https://joshu-a.com/?page=privacy">プライバシー</a>'));
+  assert.ok(gamePage.includes('<a href="https://joshu-a.com/?page=legal">販売者情報</a>'));
+  assert.ok(gamePage.includes('<a href="mailto:contact@joshu-a.com">サポート</a>'));
   assert.deepEqual(checkSite(root).errors, []);
 });
 
@@ -145,6 +153,7 @@ for (const { name, mutate, expected } of [
   { name: 'unsupported product type fails', mutate: data => { data.productType = 'Book'; }, expected: /productType must be/ },
   { name: 'published product requires releaseDate', mutate: data => { delete data.releaseDate; }, expected: /releaseDate is required/ },
   { name: 'http CTA fails', mutate: data => { data.ctaUrl = 'http://itch.io/fixture'; }, expected: /ctaUrl must use HTTPS/ },
+  { name: 'legal links reject javascript URLs', mutate: data => { data.legalLinks = { terms: 'javascript:void(0)' }; }, expected: /legalLinks\.terms must use HTTPS/ },
   { name: 'broken internal CTA fails', mutate: data => { data.ctaUrl = 'https://joshu-a.com/missing-destination/'; }, expected: /points to a missing local page/ },
   { name: 'empty CTA fails', mutate: data => { data.ctaUrl = ''; }, expected: /ctaUrl is required/ },
   { name: 'price amount and display mismatch fails', mutate: data => { data.priceAmount = 500; }, expected: /priceDisplay does not match priceAmount/ },

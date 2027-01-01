@@ -275,8 +275,7 @@ function renderProduct(template, product) {
     FAQ_QUESTION: product.faq[0]?.question ?? '',
     FAQ_ANSWER: product.faq[0]?.answer ?? '',
     RELATED_ARTICLE_URL: product.relatedArticles[0]?.url ?? '',
-    RELATED_ARTICLE_TITLE: product.relatedArticles[0]?.title ?? '',
-    LEGAL_LINKS: legalMarkup
+    RELATED_ARTICLE_TITLE: product.relatedArticles[0]?.title ?? ''
   };
   const jsonValues = {
     SCHEMA_TYPE_JSON: schemaType,
@@ -293,6 +292,7 @@ function renderProduct(template, product) {
     return jsonLiteral(jsonValues[key]);
   });
   template = template.replace(/\{\{([A-Z_]+)\}\}/g, (token, key) => {
+    if (key === 'LEGAL_LINKS') return legalMarkup;
     if (!Object.hasOwn(values, key)) fail(`product template has unsupported token ${token}`);
     return escapeHtml(values[key]);
   });
